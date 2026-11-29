@@ -9,6 +9,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import type { ReactNode } from 'react';
 
 import { PlatformNav } from '../../../components/platform/platform-nav';
+import { StepUpHost } from '../../../components/security/step-up';
 import { en } from '../../../i18n/messages';
 import { SIDEBAR_COOKIE } from '../../../lib/navigation';
 import { getPlatformEvents } from '../../../lib/server/platform';
@@ -41,7 +42,7 @@ export default async function PlatformLayout({ children }: PlatformLayoutProps) 
 
   const [cookieStore, review] = await Promise.all([
     cookies(),
-    // Until they set up a second step the API answers nothing here, and the page says so (907).
+    // Until the session passes two-step the API answers nothing here, and the page says so (907).
     needsPlatformTwoFactor(user)
       ? null
       : // `listed` matters: an event nobody asked to list is not waiting for anyone (decision 307).
@@ -111,6 +112,7 @@ export default async function PlatformLayout({ children }: PlatformLayoutProps) 
                 </main>
               </div>
 
+              <StepUpHost />
               <ToastProvider />
             </div>
           </PendingWorkProvider>

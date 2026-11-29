@@ -37,13 +37,17 @@ function useLinkedAccounts(isWanted: boolean) {
   });
 }
 
-export type ConnectedAccountsPanelProps = { methods: SignInMethods };
+export type ConnectedAccountsPanelProps = {
+  methods: SignInMethods;
+  /** The address or mobile a code goes to, which stays a way in whatever is connected here. */
+  contact: string;
+};
 
 /**
- * Google and Apple never join an existing account by themselves (decision 248), so this is where
- * someone with a password adds them. Linking needs the same email address on both sides.
+ * Google and Apple beside the code everyone signs in with (ADR 0015). Either can be connected or
+ * disconnected at any time, because the code to the address or the mobile is always a way in.
  */
-export function ConnectedAccountsPanel({ methods }: ConnectedAccountsPanelProps) {
+export function ConnectedAccountsPanel({ methods, contact }: ConnectedAccountsPanelProps) {
   const t = useTranslations('security.connected');
   const { runAuthCall } = useAuthCalls();
   const providers = SOCIAL_PROVIDERS.filter((provider) => methods[provider]);
@@ -92,7 +96,7 @@ export function ConnectedAccountsPanel({ methods }: ConnectedAccountsPanelProps)
   }
 
   return (
-    <Panel description={t('description')} title={t('title')}>
+    <Panel description={t('description', { contact })} title={t('title')}>
       {shown && <Problem message={shown} />}
       <ul className="flex flex-col divide-y divide-separator">
         {providers.map((provider) => {

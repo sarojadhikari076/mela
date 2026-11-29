@@ -1,141 +1,133 @@
 import { describe, expect, it, jest } from '@jest/globals';
+import type { CodeContact, CodeOutcome } from '@mela/native/contact-code';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 
 import { renderScreen } from '../../../test/render';
 
-import type { SignInFields, SignInResult } from './sign-in';
-import { SignInScreen } from './sign-in-screen';
+import { SignInScreen, type SignInScreenProps } from './sign-in-screen';
 
-function signInAnswering(...results: SignInResult[]) {
-  const answers = [...results];
+const went = (): Promise<CodeOutcome> => Promise.resolve({ problem: null });
 
-  return jest.fn((_fields: SignInFields) =>
-    Promise.resolve(answers.shift() ?? { problem: null, needsCode: false }),
-  );
+function calls(overrides: Partial<SignInScreenProps['calls']> = {}) {
+  return {
+    sendCode: jest.fn((_contact: CodeContact) => went()),
+    signInWithCode: jest.fn((_contact: CodeContact, _code: string) => went()),
+    ...overrides,
+  };
 }
 
-async function enterPassword(email = 'manager@mela.com') {
-  await fireEvent.changeText(screen.getByLabelText('Email'), email);
-  await fireEvent.changeText(screen.getByLabelText('Password'), 'Admin@123');
-  await fireEvent.press(screen.getByText('Sign in'));
+async function showWith(given = calls(), props: Partial<SignInScreenProps> = {}) {
+  const onSignedIn = jest.fn();
+
+  await renderScreen(<SignInScreen calls={given} onSignedIn={onSignedIn} {...props} />);
+
+  return { given, onSignedIn };
 }
 
-describe('the sign-in screen', () => {
-  it('signs in with the email, tidied, and the password', async () => {
-    const onSignIn = signInAnswering();
+describe('signing in to Mela Business (ADR 0015)', () => {
+  it('emails a code, then signs in with it', async () => {
+    const { given, onSignedIn } = await showWith();
 
-    await renderScreen(<SignInScreen onForgotPassword={jest.fn()} onSignIn={onSignIn} />);
-    await enterPassword(' Manager@Mela.com ');
+    await fireEvent.changeText(screen.getByLabelText('Email address'), ' Asha@Example.com ');
+    await fireEvent.press(screen.getByText('Email me a code'));
 
-    await waitFor(() => {
-      expect(onSignIn).toHaveBeenCalledWith({ email: 'manager@mela.com', password: 'Admin@123' });
-    });
-  });
+    expect(given.sendCode).toHaveBeenCalledWith({ email: 'asha@example.com' });
+    expect(await screen.findByText(/We sent a 6-digit code to Asha@Example.com/)).toBeTruthy();
 
-  it("signs in from the keyboard's Return on the password", async () => {
-    const onSignIn = signInAnswering();
-
-    await renderScreen(<SignInScreen onForgotPassword={jest.fn()} onSignIn={onSignIn} />);
-    await fireEvent.changeText(screen.getByLabelText('Email'), 'manager@mela.com');
-    await fireEvent(screen.getByLabelText('Email'), 'submitEditing');
-    await fireEvent.changeText(screen.getByLabelText('Password'), 'Admin@123');
-    expect(onSignIn).not.toHaveBeenCalled();
-    await fireEvent(screen.getByLabelText('Password'), 'submitEditing');
-
-    await waitFor(() => {
-      expect(onSignIn).toHaveBeenCalledWith({ email: 'manager@mela.com', password: 'Admin@123' });
-    });
-  });
-
-  it('says what is missing before asking the API', async () => {
-    const onSignIn = signInAnswering();
-
-    await renderScreen(<SignInScreen onForgotPassword={jest.fn()} onSignIn={onSignIn} />);
+    await fireEvent.changeText(screen.getByLabelText('Code'), '482 913');
     await fireEvent.press(screen.getByText('Sign in'));
 
-    expect(await screen.findByText('Enter your email address')).toBeTruthy();
-    expect(screen.getByText('Enter your password')).toBeTruthy();
-    expect(onSignIn).not.toHaveBeenCalled();
-  });
-
-  it('shows the problem the API gave', async () => {
-    const onSignIn = signInAnswering({
-      problem: 'That email or password isn’t right.',
-      needsCode: false,
-    });
-
-    await renderScreen(<SignInScreen onForgotPassword={jest.fn()} onSignIn={onSignIn} />);
-    await enterPassword();
-
-    expect(await screen.findByRole('alert')).toBeTruthy();
-    expect(screen.getByText('That email or password isn’t right.')).toBeTruthy();
-  });
-
-  it('asks for the two-step code next, and sends it with the email and password', async () => {
-    const onSignIn = signInAnswering({ problem: null, needsCode: true });
-
-    await renderScreen(<SignInScreen onForgotPassword={jest.fn()} onSignIn={onSignIn} />);
-    await enterPassword();
-
-    await fireEvent.changeText(
-      await screen.findByLabelText('Code from your app, or a backup code'),
-      '123 456',
-    );
-    await fireEvent.press(screen.getByText('Verify'));
-
     await waitFor(() => {
-      expect(onSignIn).toHaveBeenLastCalledWith({
-        email: 'manager@mela.com',
-        password: 'Admin@123',
-        code: '123456',
-      });
+      expect(given.signInWithCode).toHaveBeenCalledWith({ email: 'asha@example.com' }, '482913');
     });
+    expect(onSignedIn).toHaveBeenCalled();
   });
 
-  it('reads in Nepali', async () => {
-    await renderScreen(
-      <SignInScreen onForgotPassword={jest.fn()} onSignIn={signInAnswering()} />,
-      'ne',
-    );
+  it('texts a code to a mobile, read in its country, and says where it went', async () => {
+    const { given } = await showWith();
 
-    expect(screen.getByText('मेला बिजनेस')).toBeTruthy();
-    expect(screen.getByText('साइन इन')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Mobile'));
+    await fireEvent.changeText(screen.getByLabelText('Mobile number'), '9841000001');
+    await fireEvent.press(screen.getByText('Text me a code'));
+
+    expect(given.sendCode).toHaveBeenCalledWith({ phone: '9841000001', country: 'NP' });
+    expect(await screen.findByText(/\+977 984-1000001/)).toBeTruthy();
   });
 
-  it('adds another account under its own heading, with a way back', async () => {
+  it('has no password anywhere', async () => {
+    await showWith();
+
+    expect(screen.queryByLabelText('Password')).toBeNull();
+    expect(screen.queryByText('Forgot password?')).toBeNull();
+  });
+
+  it('says why a code was refused, and stays on it', async () => {
+    const refused = calls({
+      signInWithCode: jest.fn(() => Promise.resolve({ problem: 'That code didn’t work.' })),
+    });
+    const { onSignedIn } = await showWith(refused);
+
+    await fireEvent.changeText(screen.getByLabelText('Email address'), 'owner@mela.com');
+    await fireEvent.press(screen.getByText('Email me a code'));
+    await fireEvent.changeText(await screen.findByLabelText('Code'), '123456');
+    await fireEvent.press(screen.getByText('Sign in'));
+
+    expect(await screen.findByText('That code didn’t work.')).toBeTruthy();
+    expect(onSignedIn).not.toHaveBeenCalled();
+  });
+
+  it('asks for nothing it can tell is wrong: no address, a short code', async () => {
+    const { given } = await showWith();
+
+    await fireEvent.press(screen.getByText('Email me a code'));
+    expect(screen.getByText('Enter an email address like you@example.com')).toBeTruthy();
+    expect(given.sendCode).not.toHaveBeenCalled();
+
+    await fireEvent.changeText(screen.getByLabelText('Email address'), 'owner@mela.com');
+    await fireEvent.press(screen.getByText('Email me a code'));
+    await fireEvent.changeText(await screen.findByLabelText('Code'), '12');
+    await fireEvent.press(screen.getByText('Sign in'));
+
+    expect(await screen.findByText('Enter the 6-digit code we sent you')).toBeTruthy();
+    expect(given.signInWithCode).not.toHaveBeenCalled();
+  });
+
+  it('fills in the address an invitation is for, and goes back to change it', async () => {
+    await showWith(calls(), { initialEmail: 'door@mela.com' });
+
+    expect(screen.getByDisplayValue('door@mela.com')).toBeTruthy();
+
+    await fireEvent.press(screen.getByText('Email me a code'));
+    await fireEvent.press(await screen.findByText('Use another email'));
+
+    expect(screen.getByLabelText('Email address')).toBeTruthy();
+  });
+
+  it('offers the other way round, and the terms a new account agrees to', async () => {
+    const press = jest.fn();
+    const onOpenTerms = jest.fn();
+
+    await showWith(calls(), {
+      heading: 'Create your account',
+      onOpenTerms,
+      onSwitch: { label: 'I have an account', press },
+    });
+
+    expect(screen.getByText('Create your account')).toBeTruthy();
+
+    await fireEvent.press(screen.getByText('Organiser terms'));
+    await fireEvent.press(screen.getByText('I have an account'));
+
+    expect(onOpenTerms).toHaveBeenCalledWith('organiser-terms');
+    expect(press).toHaveBeenCalled();
+  });
+
+  it('has a way back when it is not the only way in', async () => {
     const onCancel = jest.fn();
 
-    await renderScreen(
-      <SignInScreen
-        onForgotPassword={jest.fn()}
-        heading="Add another account"
-        lead="You'll stay signed in to this one."
-        onCancel={onCancel}
-        onSignIn={signInAnswering()}
-      />,
-    );
+    await showWith(calls(), { heading: 'Add another account', onCancel });
     await fireEvent.press(screen.getByText('Cancel'));
 
-    expect(screen.getByText('Add another account')).toBeTruthy();
-    expect(screen.getByText("You'll stay signed in to this one.")).toBeTruthy();
     expect(onCancel).toHaveBeenCalled();
-  });
-
-  it('offers no way back when signing in is the only way in', async () => {
-    await renderScreen(<SignInScreen onForgotPassword={jest.fn()} onSignIn={signInAnswering()} />);
-
-    expect(screen.queryByText('Cancel')).toBeNull();
-  });
-
-  it('asks for a reset link with the address typed so far', async () => {
-    const onForgotPassword = jest.fn();
-
-    await renderScreen(
-      <SignInScreen onForgotPassword={onForgotPassword} onSignIn={signInAnswering()} />,
-    );
-    await fireEvent.changeText(screen.getByLabelText('Email'), ' manager@mela.com ');
-    await fireEvent.press(screen.getByText('Forgot password?'));
-
-    expect(onForgotPassword).toHaveBeenCalledWith('manager@mela.com');
   });
 });

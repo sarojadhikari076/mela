@@ -206,6 +206,50 @@
         ]
       }
     },
+    "/v1/account": {
+      "patch": {
+        "operationId": "AccountController_update",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAccountDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto_Output"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Account"
+        ]
+      }
+    },
     "/v1/account/contacts": {
       "get": {
         "operationId": "AccountController_listContacts",
@@ -465,6 +509,27 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AccountFamilySessionsDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Account"
+        ]
+      }
+    },
+    "/v1/account/invitations": {
+      "get": {
+        "operationId": "AccountController_invitations",
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountInvitationListDto_Output"
                 }
               }
             }
@@ -2009,6 +2074,57 @@
             }
           },
           "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Contacts"
+        ]
+      }
+    },
+    "/v1/contacts/import": {
+      "post": {
+        "operationId": "ContactsController_import",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportContactsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportedContactsDto_Output"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto_Output"
+                }
+              }
+            }
+          },
+          "422": {
             "description": "",
             "content": {
               "application/json": {
@@ -4141,6 +4257,46 @@
         ]
       }
     },
+    "/v1/invites/{code}": {
+      "get": {
+        "operationId": "PublicInvitationsController_read",
+        "parameters": [
+          {
+            "name": "code",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto_Output"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicInvitationDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Family"
+        ]
+      }
+    },
     "/v1/issues/{reference}": {
       "get": {
         "operationId": "ReporterIssuesController_find",
@@ -4517,65 +4673,6 @@
             }
           },
           "409": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDto_Output"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "cookie": []
-          }
-        ],
-        "tags": [
-          "Identity"
-        ]
-      }
-    },
-    "/v1/me/password": {
-      "post": {
-        "operationId": "MyPasswordController_set",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SetPasswordDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "204": {
-            "description": ""
-          },
-          "401": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDto_Output"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDto_Output"
-                }
-              }
-            }
-          },
-          "422": {
             "description": "",
             "content": {
               "application/json": {
@@ -6161,6 +6258,182 @@
             }
           },
           "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Occasions"
+        ]
+      }
+    },
+    "/v1/occasions/{occasionId}/invitations": {
+      "post": {
+        "operationId": "OccasionGuestsController_sendInvitations",
+        "parameters": [
+          {
+            "name": "occasionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-family-token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendInvitationsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SentInvitationsDto_Output"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto_Output"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto_Output"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto_Output"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto_Output"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Occasions"
+        ]
+      }
+    },
+    "/v1/occasions/{occasionId}/invite-link": {
+      "post": {
+        "operationId": "OccasionsController_inviteLink",
+        "parameters": [
+          {
+            "name": "occasionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-family-token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InviteLinkDto_Output"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto_Output"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto_Output"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto_Output"
+                }
+              }
+            }
+          },
+          "409": {
             "description": "",
             "content": {
               "application/json": {
@@ -29479,6 +29752,9 @@
               },
               "PLAN_DUE": {
                 "type": "boolean"
+              },
+              "INVITATION": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -29494,7 +29770,8 @@
               "HOUSEHOLD_ANSWERED",
               "BLESSING_WAITING",
               "PROBLEM_REPLY",
-              "PLAN_DUE"
+              "PLAN_DUE",
+              "INVITATION"
             ],
             "additionalProperties": false
           }
@@ -29577,25 +29854,14 @@
               },
               "PLAN_DUE": {
                 "type": "boolean"
+              },
+              "INVITATION": {
+                "type": "boolean"
               }
             },
             "additionalProperties": false
           }
         },
-        "additionalProperties": false
-      },
-      "SetPasswordDto": {
-        "type": "object",
-        "properties": {
-          "password": {
-            "type": "string",
-            "minLength": 12,
-            "maxLength": 128
-          }
-        },
-        "required": [
-          "password"
-        ],
         "additionalProperties": false
       },
       "RegisterDeviceDto": {
@@ -30085,9 +30351,6 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
             "nullable": true
           },
-          "hasPassword": {
-            "type": "boolean"
-          },
           "twoFactor": {
             "type": "object",
             "properties": {
@@ -30096,11 +30359,15 @@
               },
               "enforced": {
                 "type": "boolean"
+              },
+              "passed": {
+                "type": "boolean"
               }
             },
             "required": [
               "enabled",
-              "enforced"
+              "enforced",
+              "passed"
             ],
             "additionalProperties": false
           },
@@ -30489,7 +30756,6 @@
           "name",
           "email",
           "activeOrganizationId",
-          "hasPassword",
           "twoFactor",
           "platformRole",
           "language",
@@ -42801,6 +43067,22 @@
         },
         "additionalProperties": false
       },
+      "InviteLinkDto_Output": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "code"
+        ],
+        "additionalProperties": false
+      },
       "CeremonyInputDto": {
         "type": "object",
         "properties": {
@@ -54041,6 +54323,10 @@
                   "type": "string",
                   "nullable": true
                 },
+                "email": {
+                  "type": "string",
+                  "nullable": true
+                },
                 "rsvp": {
                   "type": "object",
                   "properties": {
@@ -54068,6 +54354,33 @@
                   "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
                   "nullable": true
                 },
+                "sent": {
+                  "type": "object",
+                  "properties": {
+                    "at": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    },
+                    "via": {
+                      "type": "string",
+                      "enum": [
+                        "APP",
+                        "EMAIL",
+                        "SMS"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "at",
+                    "via"
+                  ],
+                  "additionalProperties": false,
+                  "nullable": true
+                },
+                "reachable": {
+                  "type": "boolean"
+                },
                 "hasPass": {
                   "type": "boolean"
                 },
@@ -54086,8 +54399,11 @@
                 "name",
                 "invited",
                 "phone",
+                "email",
                 "rsvp",
                 "textedAt",
+                "sent",
+                "reachable",
                 "hasPass",
                 "link",
                 "contactId"
@@ -54142,6 +54458,11 @@
               "AU",
               "NZ"
             ]
+          },
+          "email": {
+            "default": "",
+            "type": "string",
+            "maxLength": 254
           }
         },
         "required": [
@@ -54172,6 +54493,10 @@
             "type": "string",
             "nullable": true
           },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
           "rsvp": {
             "type": "object",
             "properties": {
@@ -54199,6 +54524,33 @@
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
             "nullable": true
           },
+          "sent": {
+            "type": "object",
+            "properties": {
+              "at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              "via": {
+                "type": "string",
+                "enum": [
+                  "APP",
+                  "EMAIL",
+                  "SMS"
+                ]
+              }
+            },
+            "required": [
+              "at",
+              "via"
+            ],
+            "additionalProperties": false,
+            "nullable": true
+          },
+          "reachable": {
+            "type": "boolean"
+          },
           "hasPass": {
             "type": "boolean"
           },
@@ -54217,8 +54569,11 @@
           "name",
           "invited",
           "phone",
+          "email",
           "rsvp",
           "textedAt",
+          "sent",
+          "reachable",
           "hasPass",
           "link",
           "contactId"
@@ -54469,6 +54824,133 @@
         ],
         "additionalProperties": false
       },
+      "SendInvitationsDto": {
+        "type": "object",
+        "properties": {
+          "householdIds": {
+            "minItems": 1,
+            "maxItems": 600,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "SentInvitationsDto_Output": {
+        "type": "object",
+        "properties": {
+          "queued": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "unreachable": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "queued",
+          "unreachable"
+        ],
+        "additionalProperties": false
+      },
+      "PublicInvitationDto_Output": {
+        "type": "object",
+        "properties": {
+          "function": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "WEDDING",
+                  "ENGAGEMENT",
+                  "BRATABANDHA",
+                  "PASNI",
+                  "BIRTHDAY",
+                  "PUJA",
+                  "MEMORIAL",
+                  "CORPORATE",
+                  "COLLEGE",
+                  "OTHER"
+                ]
+              },
+              "date": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                "nullable": true
+              },
+              "setting": {
+                "type": "string",
+                "enum": [
+                  "HOME",
+                  "VENUE",
+                  "UNDECIDED"
+                ]
+              },
+              "place": {
+                "type": "object",
+                "properties": {
+                  "localLevelId": {
+                    "type": "integer",
+                    "exclusiveMinimum": true,
+                    "maximum": 9007199254740991,
+                    "minimum": 0
+                  },
+                  "ward": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 33,
+                    "nullable": true
+                  }
+                },
+                "required": [
+                  "localLevelId",
+                  "ward"
+                ],
+                "additionalProperties": false,
+                "nullable": true
+              },
+              "venueName": {
+                "type": "string",
+                "nullable": true
+              }
+            },
+            "required": [
+              "name",
+              "kind",
+              "date",
+              "setting",
+              "place",
+              "venueName"
+            ],
+            "additionalProperties": false
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PLANNING",
+              "DONE",
+              "CANCELLED"
+            ]
+          }
+        },
+        "required": [
+          "function",
+          "status"
+        ],
+        "additionalProperties": false
+      },
       "HeadcountDto_Output": {
         "type": "object",
         "properties": {
@@ -54556,6 +55038,10 @@
                   "type": "string",
                   "nullable": true
                 },
+                "email": {
+                  "type": "string",
+                  "nullable": true
+                },
                 "tags": {
                   "type": "array",
                   "items": {
@@ -54568,6 +55054,7 @@
                 "name",
                 "invited",
                 "phone",
+                "email",
                 "tags"
               ],
               "additionalProperties": false
@@ -54623,6 +55110,11 @@
               "NZ"
             ]
           },
+          "email": {
+            "default": "",
+            "type": "string",
+            "maxLength": 254
+          },
           "tags": {
             "maxItems": 8,
             "type": "array",
@@ -54662,6 +55154,10 @@
             "type": "string",
             "nullable": true
           },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
           "tags": {
             "type": "array",
             "items": {
@@ -54674,7 +55170,92 @@
           "name",
           "invited",
           "phone",
+          "email",
           "tags"
+        ],
+        "additionalProperties": false
+      },
+      "ImportContactsDto": {
+        "type": "object",
+        "properties": {
+          "country": {
+            "type": "string",
+            "enum": [
+              "NP",
+              "GB",
+              "IE",
+              "US",
+              "CA",
+              "AU",
+              "NZ"
+            ]
+          },
+          "contacts": {
+            "minItems": 1,
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "phone": {
+                  "default": "",
+                  "type": "string",
+                  "maxLength": 40
+                },
+                "email": {
+                  "default": "",
+                  "type": "string",
+                  "maxLength": 254
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "tag": {
+            "default": "",
+            "anyOf": [
+              {
+                "type": "string",
+                "const": ""
+              },
+              {
+                "type": "string",
+                "maxLength": 30
+              }
+            ]
+          }
+        },
+        "required": [
+          "country",
+          "contacts"
+        ],
+        "additionalProperties": false
+      },
+      "ImportedContactsDto_Output": {
+        "type": "object",
+        "properties": {
+          "added": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "alreadyKept": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "added",
+          "alreadyKept"
         ],
         "additionalProperties": false
       },
@@ -54701,6 +55282,10 @@
                 "type": "string",
                 "nullable": true
               },
+              "email": {
+                "type": "string",
+                "nullable": true
+              },
               "tags": {
                 "type": "array",
                 "items": {
@@ -54713,6 +55298,7 @@
               "name",
               "invited",
               "phone",
+              "email",
               "tags"
             ],
             "additionalProperties": false
@@ -54786,6 +55372,24 @@
           "contact",
           "invitations"
         ],
+        "additionalProperties": false
+      },
+      "UpdateAccountDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "ne"
+            ]
+          }
+        },
         "additionalProperties": false
       },
       "AccountContactListDto_Output": {
@@ -54993,6 +55597,149 @@
         },
         "required": [
           "items"
+        ],
+        "additionalProperties": false
+      },
+      "AccountInvitationListDto_Output": {
+        "type": "object",
+        "properties": {
+          "invitations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "householdId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "link": {
+                  "type": "string"
+                },
+                "token": {
+                  "type": "string"
+                },
+                "householdName": {
+                  "type": "string"
+                },
+                "invited": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "rsvp": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991,
+                  "nullable": true
+                },
+                "function": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "WEDDING",
+                        "ENGAGEMENT",
+                        "BRATABANDHA",
+                        "PASNI",
+                        "BIRTHDAY",
+                        "PUJA",
+                        "MEMORIAL",
+                        "CORPORATE",
+                        "COLLEGE",
+                        "OTHER"
+                      ]
+                    },
+                    "date": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                      "nullable": true
+                    },
+                    "setting": {
+                      "type": "string",
+                      "enum": [
+                        "HOME",
+                        "VENUE",
+                        "UNDECIDED"
+                      ]
+                    },
+                    "place": {
+                      "type": "object",
+                      "properties": {
+                        "localLevelId": {
+                          "type": "integer",
+                          "exclusiveMinimum": true,
+                          "maximum": 9007199254740991,
+                          "minimum": 0
+                        },
+                        "ward": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 33,
+                          "nullable": true
+                        }
+                      },
+                      "required": [
+                        "localLevelId",
+                        "ward"
+                      ],
+                      "additionalProperties": false,
+                      "nullable": true
+                    },
+                    "venueName": {
+                      "type": "string",
+                      "nullable": true
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "kind",
+                    "date",
+                    "setting",
+                    "place",
+                    "venueName"
+                  ],
+                  "additionalProperties": false
+                },
+                "sentAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                  "nullable": true
+                },
+                "sentVia": {
+                  "type": "string",
+                  "enum": [
+                    "APP",
+                    "EMAIL",
+                    "SMS",
+                    null
+                  ],
+                  "nullable": true
+                }
+              },
+              "required": [
+                "householdId",
+                "link",
+                "token",
+                "householdName",
+                "invited",
+                "rsvp",
+                "function",
+                "sentAt",
+                "sentVia"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "invitations"
         ],
         "additionalProperties": false
       },
@@ -55898,10 +56645,12 @@
                   "maximum": 9007199254740991
                 },
                 "phone": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
+                  "type": "string",
+                  "nullable": true
+                },
+                "email": {
+                  "type": "string",
+                  "nullable": true
                 },
                 "tags": {
                   "type": "array",
@@ -55919,6 +56668,7 @@
                 "name",
                 "invited",
                 "phone",
+                "email",
                 "tags",
                 "createdAt"
               ],
@@ -59246,7 +59996,6 @@
                   "items": {
                     "type": "string",
                     "enum": [
-                      "password",
                       "google",
                       "apple"
                     ]
@@ -59359,7 +60108,6 @@
                 "items": {
                   "type": "string",
                   "enum": [
-                    "password",
                     "google",
                     "apple"
                   ]

@@ -1,4 +1,4 @@
-import { LANGUAGES, DEFAULT_LANGUAGE } from '@mela/contracts';
+import { LANGUAGES, DEFAULT_LANGUAGE, signInLinkFragment } from '@mela/contracts';
 import { renderSignInCodeEmail, signInCodeSms } from '@mela/emails';
 import { Injectable, Logger, type OnModuleInit } from '@nestjs/common';
 import { symmetricDecrypt } from 'better-auth/crypto';
@@ -22,12 +22,13 @@ const facts = {
 };
 
 const requestedSchema = z.union([
-  z.object({ email: z.email(), ...facts }),
+  z.object({ email: z.email(), signInPage: z.url().nullable().default(null), ...facts }),
   z.object({ phone: z.string().startsWith('+'), ...facts }),
 ]);
 
 /**
- * Sends a buyer's sign-in code from the worker (decision 1034), as Find my tickets' codes go:
+ * Sends anyone's sign-in code from the worker (decision 1034, ADR 0015), an emailed one with a
+ * button that signs in on the web page that asked, as Find my tickets' codes go:
  * within an address's hourly and daily limits, or a number's and Mela's daily ceiling, counted
  * once for the job however often it retries (decisions 803 and 814). A code over a limit is
  * dropped, and the sign-in screen offers another later.
@@ -57,22 +58,26 @@ export class SignInCodeHandler implements OnModuleInit {
     const minutes = SIGN_IN_CODE_MINUTES;
 
     if ('email' in contact) {
-      if ((await this.allowance.takeAddress(contact.email, sendScopeName())) !== 'ALLOWED') {
+      if (!(await this.mayEmail(contact.email))) {
         this.logger.warn('A sign-in code was not emailed: the address has had enough for now');
 
         return;
       }
 
+      const { email, signInPage } = contact;
+      const link =
+        signInPage === null ? null : `${signInPage}#${signInLinkFragment({ email, code })}`;
+
       await this.email.send({
-        to: contact.email,
+        to: email,
         tag: 'sign-in-code',
-        ...(await renderSignInCodeEmail({ site: this.email.site, language, code, minutes })),
+        ...(await renderSignInCodeEmail({ site: this.email.site, language, code, minutes, link })),
       });
 
       return;
     }
 
-    const allowed = await this.allowance.take(contact.phone, sendScopeName());
+    const allowed = await this.mayText(contact.phone);
 
     if (allowed !== 'ALLOWED') {
       this.logger.warn(`A sign-in code was not texted: ${allowed}`);
@@ -89,5 +94,29 @@ export class SignInCodeHandler implements OnModuleInit {
     if (result.outcome === 'REFUSED') {
       this.logger.warn(`A sign-in code was refused by ${result.provider}: ${result.reason}`);
     }
+  }
+
+  /**
+   * Whether the mobile may be texted one more code, within its hourly and daily allowance, which
+   * also keeps what Mela pays for texts in bounds; as for an address, only where rate limits are
+   * on, since on a machine with them off every browser test signs in to the same seeded mobiles.
+   */
+  private mayText(phone: string): ReturnType<CodeAllowance['take']> {
+    return this.env.get('RATE_LIMITS') === 'on'
+      ? this.allowance.take(phone, sendScopeName())
+      : Promise.resolve('ALLOWED');
+  }
+
+  /**
+   * Whether the address may be emailed one more code, within its five an hour and twenty a day
+   * (decision 803). Since every sign-in is a code (ADR 0015), the allowance holds wherever
+   * rate limits are on, as everywhere deployed must be, and not on a machine with them off, where
+   * every browser test and the owner's own testing sign in to the same few addresses all day.
+   */
+  private async mayEmail(email: string): Promise<boolean> {
+    return (
+      this.env.get('RATE_LIMITS') !== 'on' ||
+      (await this.allowance.takeAddress(email, sendScopeName())) === 'ALLOWED'
+    );
   }
 }

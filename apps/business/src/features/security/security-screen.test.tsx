@@ -30,14 +30,10 @@ const LAPTOP: SignedInDevice = {
 
 async function openSecurity(overrides: Partial<SecurityScreenProps> = {}) {
   const props: SecurityScreenProps = {
-    email: 'admin@mela.com',
-    hasPassword: true,
     twoStep: 'off',
     connected: [],
     devices: [THIS_PHONE, LAPTOP],
     timeZone: 'Asia/Kathmandu',
-    onChangePassword: jest.fn(),
-    onEmailPasswordLink: jest.fn(),
     onOpenTwoStep: jest.fn(),
     onDisconnect: jest.fn(),
     onSignOutDevice: jest.fn(),
@@ -51,31 +47,14 @@ async function openSecurity(overrides: Partial<SecurityScreenProps> = {}) {
 }
 
 describe('Settings › Security', () => {
-  it('changes the password, and opens two-step verification', async () => {
+  it('opens two-step verification, and has no password to change', async () => {
     const props = await openSecurity();
 
-    await fireEvent.press(screen.getByText('Change password'));
     await fireEvent.press(screen.getByText('Off'));
 
-    expect(props.onChangePassword).toHaveBeenCalled();
     expect(props.onOpenTwoStep).toHaveBeenCalled();
-    expect(screen.getByText('Off')).toBeTruthy();
-  });
-
-  it('emails a link to choose a password to someone who signs in with Google alone', async () => {
-    const props = await openSecurity({
-      hasPassword: false,
-      connected: [{ provider: 'google', accountId: 'g-1' }],
-    });
-
-    await fireEvent.press(screen.getByText('Email me a link'));
-
-    expect(props.onEmailPasswordLink).toHaveBeenCalled();
-    expect(
-      screen.getByText(
-        'You sign in with Google or Apple, so there’s no password. To add one, we email a link to admin@mela.com.',
-      ),
-    ).toBeTruthy();
+    expect(screen.queryByText('Password')).toBeNull();
+    expect(screen.queryByText('Change password')).toBeNull();
   });
 
   it('says a role of theirs needs two-step verification', async () => {
@@ -87,7 +66,7 @@ describe('Settings › Security', () => {
     ).toBeTruthy();
   });
 
-  it('disconnects Google while a password stays to sign in with', async () => {
+  it('disconnects Google, a code staying to sign in with', async () => {
     const google = { provider: 'google', accountId: 'g-1' } as const;
     const { onDisconnect } = await openSecurity({ connected: [google] });
 
@@ -99,15 +78,13 @@ describe('Settings › Security', () => {
     expect(screen.getByText('Not connected')).toBeTruthy();
   });
 
-  it('never lets go of the last way in', async () => {
-    const { onDisconnect } = await openSecurity({
-      hasPassword: false,
-      connected: [{ provider: 'apple', accountId: 'a-1' }],
-    });
+  it('lets go of a connected account even when it is the only one, as a code signs in anyway', async () => {
+    const apple = { provider: 'apple', accountId: 'a-1' } as const;
+    const { onDisconnect } = await openSecurity({ connected: [apple] });
 
     await fireEvent.press(screen.getByText('Apple'));
 
-    expect(onDisconnect).not.toHaveBeenCalled();
+    expect(onDisconnect).toHaveBeenCalledWith(apple);
   });
 
   it('lists this phone first, and signs out another device or every other one', async () => {

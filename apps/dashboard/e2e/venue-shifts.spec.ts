@@ -1,5 +1,5 @@
 import { createOrganisation, signUpAndConfirm } from './sign-up';
-import { expect, organiserEmail, PASSWORD, test } from './support';
+import { expect, organiserEmail, test } from './support';
 
 /**
  * A new palace's first steps on Halls and prices (decision 827): the usual three shifts in one
@@ -16,7 +16,6 @@ test('a new palace adds the usual shifts in one press, and its first package sta
   await signUpAndConfirm(page, {
     name: 'Gita Karki',
     email: organiserEmail().replace('@', '+shifts@'),
-    password: PASSWORD,
   });
   await createOrganisation(page, {
     name: `Mandap ${organiserEmail().replace(/\D/g, '')}`,

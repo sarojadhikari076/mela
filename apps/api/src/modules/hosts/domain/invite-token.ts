@@ -1,5 +1,7 @@
 import { createHmac } from 'node:crypto';
 
+import { storefrontPath } from '@mela/contracts';
+
 import { sameBytes } from '#core/crypto/same-bytes.js';
 
 /** 96 bits, as a quote's link carries: past guessing, and short enough for a text. */
@@ -26,4 +28,12 @@ export function verifyInvite(householdId: string, key: string, secret: string): 
   const expected = signature(householdId, secret);
 
   return sameBytes(given, expected);
+}
+
+/**
+ * The household's own link: the storefront's Nepali page, as its guests read first, with its key
+ * after the `#`. The same every time, so a link the family shared and one Mela sent agree.
+ */
+export function inviteLinkOf(webUrl: string, householdId: string, secret: string): string {
+  return `${webUrl}${storefrontPath('ne', `/i/${householdId}`)}#${signInvite(householdId, secret)}`;
 }

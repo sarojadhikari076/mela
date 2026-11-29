@@ -17,7 +17,7 @@ export default function SecurityRoute() {
   const { organisation } = useActiveOrganisation();
   const devices = useQuery(devicesQuery);
   const connected = useQuery(connectedQuery);
-  const actions = useSecurityActions({ email: user?.email ?? '', devices: devices.data });
+  const actions = useSecurityActions({ devices: devices.data });
 
   if (user === null) {
     return null;
@@ -35,13 +35,7 @@ export default function SecurityRoute() {
       <SecurityScreen
         connected={connected.data}
         devices={devices.data}
-        email={user.email}
-        hasPassword={user.hasPassword}
-        onChangePassword={() => {
-          router.push('/change-password');
-        }}
         onDisconnect={actions.disconnect}
-        onEmailPasswordLink={actions.emailPasswordLink}
         onOpenTwoStep={() => {
           router.push('/two-step');
         }}

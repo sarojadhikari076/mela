@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { PASSWORD_MAX_LENGTH, signInSchema, signUpSchema } from './auth.js';
+import { signInLinkSchema } from './auth.js';
 import { checkoutDetailsSchema } from './checkout.js';
 import { eventDetailsSchema } from './event.js';
 import { updateOrderBuyerSchema } from './orders.js';
@@ -68,31 +68,13 @@ describe('singleLine', () => {
 });
 
 describe('where the inputs are bounded', () => {
-  it('refuses a sign-in password longer than a password can be', () => {
-    const email = 'a@example.com';
-
-    expect(
-      signInSchema.safeParse({ email, password: 'x'.repeat(PASSWORD_MAX_LENGTH) }).success,
-    ).toBe(true);
-    expect(
-      signInSchema.safeParse({ email, password: 'x'.repeat(PASSWORD_MAX_LENGTH + 1) }).success,
-    ).toBe(false);
-  });
-
-  it('refuses a sign-in email longer than an address can be', () => {
+  it('refuses a sign-in link’s address longer than an address can be', () => {
     const email = `${'a'.repeat(EMAIL_MAX_LENGTH)}@example.com`;
 
-    expect(signInSchema.safeParse({ email, password: 'x' }).success).toBe(false);
-  });
-
-  it('refuses a line break in a name on sign-up', () => {
-    const result = signUpSchema.safeParse({
-      name: 'Mary\nBcc: someone@example.com',
-      email: 'mary@example.com',
-      password: 'a long enough password',
-    });
-
-    expect(result.success).toBe(false);
+    expect(signInLinkSchema.safeParse({ email, code: '123456' }).success).toBe(false);
+    expect(signInLinkSchema.safeParse({ email: 'a@example.com', code: '123456' }).success).toBe(
+      true,
+    );
   });
 
   it('refuses a phone number or VAT number a megabyte long', () => {

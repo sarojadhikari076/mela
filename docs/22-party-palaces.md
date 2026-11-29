@@ -294,8 +294,8 @@ member's role. What the venue reads from it (P2b's headcount, P2c's arrivals) ar
 
 1. The venue shares the family's page from the booking, as WhatsApp or Viber text written in
    Nepali, from the manager's own phone, at no cost (rule 6). The link is
-   `/ne/f/<booking>`, which opens nothing by itself, and since A3 opens the booking's function in
-   the dashboard's Mine, signed in by a code to the family's mobile (decisions 1124 and 1125).
+   `/ne/f/<booking>`, which opens nothing by itself, and opens the booking's function in the
+   storefront's `/me`, signed in by a code to the family's mobile (decisions 1124, 1128), or in Mela.
 2. The page asks for a mobile and texts a six-digit code, the way Find my tickets does
    (decisions 455, 803 and 814): one live code a number, a minute between codes, five tries, the
    number's hourly and daily caps and Mela's daily ceiling, with the same answer whether or not

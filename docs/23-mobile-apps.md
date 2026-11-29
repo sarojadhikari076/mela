@@ -10,7 +10,7 @@ what each app holds, how it is built and why.
 |---|---|---|
 | For | Buyers, families, their households and relatives abroad | Organisers, palace staff, door staff, box office sellers, and Mela's own staff |
 | Brings to the phone | The storefront (`apps/web`) | The dashboard (`apps/dashboard`), its console included, and the door app (`apps/door`) |
-| Signs in with | A buyer account: email and password, a code by email or text, Google or Apple. Browsing, guest checkout and every link work without one | The staff account the dashboard uses, two-step included |
+| Signs in with | One account, signed in or up by a code by email or text (Google and Apple with M0); no password (ADR 0015). Browsing, guest checkout and every link work without one | The same account, the same codes, and two-step per session before protected work |
 | Works offline | Tickets and their QR codes, the family pages last seen, the gift table | The door (scan, search, passes), and the bookings, functions and orders last seen |
 | Built | Second | First, aimed at the first paying palace (MP) |
 | Bundle id | `com.melatickets.app` | `com.melatickets.business` |
@@ -50,7 +50,7 @@ the storefront, dashboard and door app have. These are the things the web can't 
 | The staff app's name | Mela Business | 979 |
 | Mela's own console in the app? | All of it | 974 |
 | How does the buyer app keep someone's tickets? | Buyer accounts | 973 |
-| Ways for buyers to sign in | Email and password, a code by email, a code by text, Google, Apple | 973 |
+| Ways for buyers to sign in | A code by email, a code by text, Google, Apple; no password (ADR 0015) | 973, 1129 |
 | Buyer accounts on the web too? | Yes, one account across web and app | 973 |
 | Buying without an account? | Yes, guest checkout stays | 973 |
 | Paying for builds | Expo's free tier, with builds on the owner's Mac when it runs out | 978 |
@@ -64,12 +64,12 @@ add none of their own except a phone's settings (app lock, notifications).
 
 | Area | Screens | From | Phase |
 |---|---|---|---|
-| Shell | Sign in (email and password, Google, Apple, two-step or backup code), forgot and reset password, accept an invitation, switch organisation, switch account (up to eight, decisions 615 and 991), language, theme, app lock, delete account, sign out | Dashboard's `(auth)`, `(password)`, `(invite)`, `(add-account)`, `/switch`, `/account` | M1 |
+| Shell | Sign in or up by a code (ADR 0015), two-step or a backup code before protected work, accept an invitation, switch organisation, switch account (up to eight, decisions 615 and 991), language, theme, app lock, delete account, sign out | Dashboard's `(auth)`, `(invite)`, `(add-account)`, `/switch`, `/account` | M1 |
 | The palace's day | Today: the forward book with saait months, today's functions, dues. The calendar: BS month, week strip and hall timeline, holding a slot. Enquiries, appointments, holds, the waitlist. A booking: the quote and its sharing by SMS, WhatsApp or Viber, the hold, instalments, changes after agreement. Money: recording and voiding a payment, the receipt shared or printed, takings by cashier, dues and reminders. Functions and the function sheet. Headcount, arrivals and sharing the family's page | `/`, `/venue/calendar`, `/venue/bookings`, `/venue/functions`, `/venue/money` | M2 |
 | The door | Events and functions to scan, gates, the scanner, manual search, letting in a whole order, undo, household passes ("how many?", late arrivals), stats, conflicts, sync state, signing out with unsent scans | `apps/door` | M3 |
 | Box office | Choose an event and tickets, the buyer, how they paid, the sale's QR printed at 80 mm or sent, takings (built, decision 1008) | `apps/door`'s box office | M4 |
 | The organiser on the go | Home: sales sentence, figures, chart, needs you, coming up, recent orders, live while open (built, decision 1009). Orders and attendees: search, the order with resend, edits, invoice and refund. Audience (built, decision 1010). Issues: inbox, replies, logging one (built, decision 1011). An event's overview, lifecycle actions and refund run (built, decision 1012); its door team and gates, arrivals, guests with CSV import, box office allocations (built, decision 1013). Finance, payouts and statements, entertainment tax (built, decision 1014, in the Money tab) | Dashboard's `/`, `/orders`, `/audience`, `/issues`, `/events/[slug]/*`, `/finance`, `/payouts` | M5 |
-| Setup | Sign up and create an organisation. The new-event wizard. Tickets as reorderable lists in place of the drag board, with releases, sales rules and images. Options, capacity pools, promotions and batches. Event settings and images, preview. Venue setup: halls and parts, shifts, price card, packages, add-ons, peak prices, terms. Organisation settings: general, branding, public profile, payments with Stripe's onboarding in an in-app browser, the rupee check, tax, plan, team and invitations, activity. Account: profile, preferences, notifications, security (password, two-step, linked Google and Apple, devices), organisations | Dashboard's `/sign-up`, `/organizations/new`, `/events/new`, `/events/[slug]/*`, `/venue`, `/settings/*`, `/account/*` | M6; sign-up (1022), the account (1017) with the start page (1028), the team (1018), every organisation settings page (1019, 1021, 1025-1027), venue setup (1020), event setup (1023) built; promo code batches stay the web's |
+| Setup | Sign up and create an organisation. The new-event wizard. Tickets as reorderable lists in place of the drag board, with releases, sales rules and images. Options, capacity pools, promotions and batches. Event settings and images, preview. Venue setup: halls and parts, shifts, price card, packages, add-ons, peak prices, terms. Organisation settings: general, branding, public profile, payments with Stripe's onboarding in an in-app browser, the rupee check, tax, plan, team and invitations, activity. Account: profile, preferences, notifications, security (two-step, linked Google and Apple, devices), organisations | Dashboard's `/sign-up`, `/organizations/new`, `/events/new`, `/events/[slug]/*`, `/venue`, `/settings/*`, `/account/*` | M6; sign-up (1022), the account (1017) with the start page (1028), the team (1018), every organisation settings page (1019, 1021, 1025-1027), venue setup (1020), event setup (1023) built; promo code batches stay the web's |
 | Mela's console | Every `/platform` page, behind platform roles and two-step, in English as on the web | Dashboard's `/platform/*` | M7; every page built (1029-1032), "View as organiser" the web's |
 
 ### Mela
@@ -77,14 +77,19 @@ add none of their own except a phone's settings (app lock, notifications).
 Built so far (decisions 1035 to 1039): Discover, Tickets, Functions, Account and Search; an
 event's page, listings, organiser, artist, venue and city pages; choosing tickets and checkout to
 Stripe's sheet; an order's QR codes (offline too), its calendar entry, sharing, PDF and invoice;
-signing in by code or password, Find my tickets, and an account's contacts; links from the
+signing in or up by a code (decision 1129), Find my tickets, and an account's proved mobiles and addresses; links from the
 storefront (1040); tickets kept on the phone without an account (1041); and the families and
 guests rows below (1042 to 1045); help and rights (1048, 1049, 1051); pushes (1050); and a
 family's own functions planned on Mela in the Functions tab, each with its plan to tick off, its
 ceremonies and its vendors and money (1114, K1.7's first step), starting one (1115), and its
 plan kept on the phone (1117). Since A5 (1127) every function is the account's, read on its
 session: signed out, Functions asks to sign in, and every guest list invites from the account's
-contacts.
+contacts. Since decisions 1128 to 1132 (ADR 0015) Mela is the takers' app the storefront's `/me`
+mirrors: Contacts kept by hand or brought in from the phone's address book (`expo-contacts`, only
+those picked leave the phone), Send invitations on every guest list (to a guest's Mela app, else
+by email, else by text), each household saying how it was sent, the function's public invitation
+shared from the share sheet, and the account's own Invitations in the Functions tab beside those
+opened on the phone.
 
 | Area | Screens | From | Phase |
 |---|---|---|---|
@@ -93,7 +98,8 @@ contacts.
 | Discover | Home, events with filters, an event page, organiser, artist, venue and city pages, sharing | `/`, `/events`, `/e/[slug]`, `/o`, `/artists`, `/venues`, `/cities` | B3 |
 | Checkout | Tickets, details (email or mobile, tickets by SMS with a phone code, names, billing, promo code, the hold's timer and an ended hold), paying, a free order, confirming, done | `/e/[slug]/checkout/[id]` | B4 |
 | Families | My functions, a palace's and the family's own (1114); starting one (1115); its plan (1117); a function's page with its plan, ceremonies and money; the family's page (the day in BS and AD, money and receipts, headcount, households, delegates, sharing); accepting a quote; receipts; the gift table, offline; the sagun ledger; setting up the page from abroad | `/f`, `/f/[bookingId]/*`, `/functions/[occasionId]`, `/q/[quoteId]`, `/receipts/[receiptId]` | B5, K1.7 |
-| Guests | A household's invitation and pass; the page from abroad and its blessings | `/i/[householdId]`, `/a/[key]` | B5 |
+| Guests | A household's invitation and pass; the account's Invitations; the page from abroad and its blessings | `/i/[householdId]`, `/me/invitations`, `/a/[key]` | B5, A |
+| Contacts | The account's contacts, by hand or from the phone's address book; inviting from them; sending invitations; sharing a function's invitation | `/me/contacts`, `/invite/[code]` | A |
 | Help and rights | Reporting a problem and following it, complaints to Mela, my data (export and erase), legal pages | `/e/[slug]/help`, `/issues/[reference]`, `/complaints`, `/my-data`, legal pages | B6 |
 
 ### Phase K, planned (doc 24)
@@ -148,7 +154,7 @@ These were the current versions on npm on 20 November 2026. M1 pins the newest s
 | Network state | expo-network | 58 | Online state for TanStack Query, Better Auth's client and the sync loops (decision 989) |
 | Live updates | `expo/fetch` streaming | 58 | The dashboard's server-sent events while the app is open, read by `useLive` with Expo's `TextDecoderStream` (decision 1009); push while it's closed |
 | Push | expo-notifications with Expo's push service | 58 | One way to send to Apple and Google, from the worker (decision 977) |
-| Device | expo-haptics, expo-audio, expo-print, expo-sharing, expo-clipboard, expo-calendar, expo-image-picker, expo-web-browser, expo-local-authentication, expo-screen-capture, expo-background-task | 58 | Scan feedback; printing and sharing; images, and CSV imports through expo-file-system's own picker (decision 1013); Stripe onboarding and wallet pages in an in-app browser; app lock; no screenshots of codes or the ledger; sending queued work in the background |
+| Device | expo-haptics, expo-audio, expo-print, expo-sharing, expo-clipboard, expo-calendar, expo-contacts, expo-image-picker, expo-web-browser, expo-local-authentication, expo-screen-capture, expo-background-task | 58 | Scan feedback; printing and sharing; picking people from the phone's address book to invite, only those picked sent (decision 1131, `Contact.getAllDetails` from the SDK's new API); images, and CSV imports through expo-file-system's own picker (decision 1013); Stripe onboarding and wallet pages in an in-app browser; app lock; no screenshots of codes or the ledger; sending queued work in the background |
 | Errors | `@sentry/react-native` | ~8.28, Expo's pin | The platform's error tool, with release health and source maps. Not installed yet: 8.28.1 aborts a React Native 0.88 debug build, so it waits for the release builds (decision 994, doc 20) |
 | Builds and updates | EAS Build, Submit and Update, on the free tier; local builds on the Mac | n/a | Decision 978 |
 | Tests | Vitest; jest-expo with React Native Testing Library; Maestro | The repo's 5.0 / 58 / 14.1 / current | Decision 980. Jest runs Reanimated's web code, with React Native Web as a test-only dependency (decision 983) |
@@ -204,16 +210,19 @@ packages/
 
 - **Mela Business**
   - Better Auth with its Expo plugin. The session cookie lives in the secure store.
-  - Email and password, or Google and Apple through their native sheets. Then the two-step code or
-    a backup code.
+  - A code emailed or texted, which signs in or up (ADR 0015, decision 1129); Google and Apple
+    through their native sheets once M0's credentials exist. An owner's, admin's or finance's code
+    session passes the authenticator app once, or a backup code, before protected work
+    (decision 1130).
   - Up to eight accounts, and switching organisation, both as on the dashboard. The accounts are
     a sheet from the initials on home: switch, add another, Settings, sign out of one or all. A
     switch starts every screen afresh as the new account (decision 991); with the encrypted cache,
     each account's answers live in its own database.
   - App lock with Face ID or a fingerprint, offered at first sign-in and asked again after five
     minutes away. It is the phone's, like the theme, and the language the account's (decision 990).
-- **Mela.** Buyer accounts, described below. Browsing, guest checkout and every link work signed
-  out.
+- **Mela.** Buyer accounts, described below, signing in or up by a code emailed or texted and
+  nothing else (decision 1129); Mela does no organisation's protected work, so it never asks for
+  two-step. Browsing, guest checkout and every link work signed out.
 - **Signing out** deletes that person's database, its key and the cached reads. A session the API
   refuses does the same on next contact, whether `GET /v1/me` refuses it or Better Auth, reading
   the session again, finds none; the next account on the phone takes over (decision 994). In both
@@ -222,17 +231,15 @@ packages/
   install signs the last one's session out and forgets its theme and lock (decision 994).
 - **Invitations** open in the app at the dashboard's path, `/invite#token`: join as the invitee,
   switching to or adding their account first if another is in use (decision 994).
-- **A first password.** An account made by a code meets `SIGN_IN_METHOD_NEEDED` creating an
-  organisation or joining a team; the sheet shows `FirstPasswordForm` in its place, sets the
-  password, and carries on with what was asked (decision 1058).
+- **No password anywhere** (decision 1129): an account made by a code may create an organisation
+  or join a team as it is, so decision 1058's first password is gone.
 
 ### Buyer accounts (decision 973, ADR 0012)
 
 - **One user table.** A buyer account is a Better Auth user with no organisation. Someone who also
   works for an organiser has one account and uses it in both apps.
-- **Five ways in:**
-  - email and password;
-  - a code by email, through Better Auth's email OTP plugin, which the dashboard already uses;
+- **Four ways in, and no password** (ADR 0015):
+  - a code by email, through Better Auth's email OTP plugin, which every app uses;
   - a code by text, through Better Auth's phone-number plugin. It sends through `SmsSender`, within
     `CodeAllowance`'s limits and only to `SMS_COUNTRIES`;
   - Google;
@@ -319,7 +326,7 @@ opens the web when the app isn't installed, and email and SMS links stay as they
 | Link | Opens |
 |---|---|
 | `melatickets.com` `/e/<slug>` (not its checkout or help), `/orders/*`, `/o/*`, `/artists/*`, `/venues/*`, `/cities/*`, `/events`, `/find-tickets`, each under `/ne` too (built, decision 1040); `/f`, `/f/<booking>` and its `/table`, `/gifts` and `/abroad`, `/i/*`, `/q/*`, `/receipts/*`, `/a/<key>` (not `/screen`), the same way (built, decision 1042); `/issues/*`, `/my-data` with B6 | Mela |
-| `app.melatickets.com` `/venue/*`, `/reset-password`, `/invite`, and `/switch` into a venue page (iOS only: Android can't match a query); `door.melatickets.com` (M3) | Mela Business |
+| `app.melatickets.com` `/venue/*`, `/invite`, and `/switch` into a venue page (iOS only: Android can't match a query); `door.melatickets.com` (M3) | Mela Business |
 
 Mela Business claims only the dashboard pages it has a screen for (decision 1002), so a link to an
 event or a setting stays in the browser rather than opening an app that can't show it. The app
@@ -328,13 +335,12 @@ Functions tab; a venue page it lacks at Today), and `/switch?org=&to=` makes the
 organisation the one in use first. The paths live in `@mela/contracts` (`native-links.ts`), which
 the dashboard's files, the app's mapping (`+native-intent.tsx`) and a test of `app.config.ts` all
 read. The dashboard serves the files once `APPLE_TEAM_ID` and `ANDROID_CERT_FINGERPRINTS` are set
-on its host, and Not found until then; Apple's file also lets the app's sign-in fill the
-dashboard's saved passwords, and Google's lets Android do the same.
+on its host, and Not found until then.
 
 A link's fragment (`#token`, `#key`) reaches the app intact, so a token never moves into a query
 string. Expo Router drops a native link's fragment, so a screen reads it from the link itself
-(`lib/link.ts`, decision 992). The password reset link, `/reset-password#token`, is the first:
-Mela Business already answers it at that path, through its own scheme until these files exist.
+(`lib/link.ts`, decision 992). The team invitation, `/invite#token`, is the one Mela Business
+answers at that path, through its own scheme until these files exist.
 
 ### Push (decision 977)
 

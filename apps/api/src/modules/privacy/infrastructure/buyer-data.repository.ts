@@ -64,7 +64,7 @@ export class BuyerDataRepository {
   addressBookOf(userId: string) {
     return this.prisma.contact.findMany({
       where: { userId },
-      select: { name: true, invited: true, phone: true, tags: true, createdAt: true },
+      select: { name: true, invited: true, phone: true, email: true, tags: true, createdAt: true },
       orderBy: [{ name: 'asc' }, { id: 'asc' }],
     });
   }

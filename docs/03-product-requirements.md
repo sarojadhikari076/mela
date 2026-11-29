@@ -28,9 +28,10 @@ Milestones are defined in doc 12: **M1** demo slice, **M2** private alpha, **MN*
 | Feature | Pri | Milestone |
 |---|---|---|
 | Sign up with email, Google, Apple, or passkey | M | M1 |
-| Anyone signs up or in on the dashboard by a code texted to a mobile or emailed, and with no organisation lands in Mine, their own workspace (ADR 0014, decision 1123) | M | A1 |
-| Reset a forgotten password from an emailed link | M | M1 |
-| Change a password while signed in, or add one to a Google or Apple account | M | M1 |
+| Anyone signs up or in, in every app, by a code emailed (with a button that signs in at a press) or texted, or Google or Apple; nobody has a password (ADR 0015, decision 1129) | M | A |
+| Owners, admins, finance and Mela staff pass the authenticator app once per code session before protected work (decision 1130) | M | A |
+| A family's functions, contacts and invitations are the storefront's `/me` and Mela's, never the dashboard's (decision 1128) | M | A |
+| Contacts come from the phone's address book or are added by hand; Send invitations reaches each guest in the Mela app, by email or by text; a function's invitation can be shared publicly (decisions 1131, 1132) | M | A |
 | Create organization, profile, logo, brand colour | M | M1 |
 | Connect Stripe with guided onboarding and status | M | M1 |
 | Invite team members with roles | M | M2 |

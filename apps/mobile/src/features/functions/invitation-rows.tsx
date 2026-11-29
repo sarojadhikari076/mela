@@ -3,16 +3,17 @@ import { Section } from '@mela/native/ui/section';
 import { useTranslations } from 'use-intl';
 
 import { FunctionLeaf } from '../../shared/family/function-leaf';
-import type { KeptInvitation } from '../../shared/kept-invitations';
+import type { InvitationRow } from '../../shared/family/use-invitations';
 
 type InvitationRowsProps = {
-  invitations: readonly KeptInvitation[];
-  onOpen: (invitation: KeptInvitation) => void;
+  invitations: readonly InvitationRow[];
+  onOpen: (invitation: InvitationRow) => void;
 };
 
 /**
- * The invitations opened on this phone, each led by its day: a household's way back to its answer
- * and its pass without the family's link.
+ * The account's invitations, sent to its mobiles or addresses, and those opened on this phone
+ * (ADR 0015), each led by its day: a household's way back to its answer and its pass without the
+ * family's link.
  */
 export function InvitationRows({ invitations, onOpen }: InvitationRowsProps) {
   const t = useTranslations('functions');
@@ -32,8 +33,8 @@ export function InvitationRows({ invitations, onOpen }: InvitationRowsProps) {
               onOpen(invitation);
             }}
             pressOpens="page"
-            subtitle={t('invitedAs', { household: invitation.householdName })}
-            title={t('invitedBy', { family: invitation.familyName })}
+            subtitle={invitation.subtitle}
+            title={invitation.title}
           />
         ))}
       </ListCard>

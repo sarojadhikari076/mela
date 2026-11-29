@@ -1,51 +1,41 @@
-import { DEFAULT_LANGUAGE, runAuthCallWith } from '@mela/contracts';
+import { DEFAULT_LANGUAGE } from '@mela/contracts';
 import { openURL } from 'expo-linking';
 import { useRouter } from 'expo-router';
-import { useLocale } from 'use-intl';
+import { useMemo } from 'react';
+import { useLocale, useTranslations } from 'use-intl';
 
-import { signIn } from '../features/auth/sign-in';
-import { SignUpScreen } from '../features/auth/sign-up-screen';
+import { signInCalls } from '../features/auth/sign-in';
+import { SignInScreen } from '../features/auth/sign-in-screen';
 import { WEB_URL } from '../lib/config';
 import { auth } from '../shared/session';
 import { useAuthMessages } from '../shared/use-auth-messages';
 
 /**
- * A new account (decision 1022): made by Better Auth, its address confirmed by the emailed code,
- * then signed in with the same password, where the app's home offers to set up an organisation.
+ * A new account (decision 1022, ADR 0015): the same code that signs in makes it, so this is the
+ * sign-in screen in other words and with the terms a new account agrees to. Their name comes next
+ * if the account has none, then their organisation.
  */
 export default function SignUpRoute() {
+  const t = useTranslations('signUp');
   const router = useRouter();
   const locale = useLocale();
   const messages = useAuthMessages();
+  const calls = useMemo(() => signInCalls(auth, messages), [messages]);
 
   return (
-    <SignUpScreen
+    <SignInScreen
+      calls={calls}
+      heading={t('heading')}
+      lead={t('lead')}
       onOpenTerms={(page) => {
         // English at the web's plain addresses, Nepali under `/ne` (decision 440).
         void openURL(`${WEB_URL}${locale === DEFAULT_LANGUAGE ? '' : `/${locale}`}/${page}`);
       }}
-      onResend={(email) =>
-        runAuthCallWith(
-          () => auth.emailOtp.sendVerificationOtp({ email, type: 'email-verification' }),
-          messages,
-        )
-      }
-      onSignIn={() => {
-        router.replace('/sign-in');
-      }}
-      onSignUp={(values) => runAuthCallWith(() => auth.signUp.email(values), messages)}
-      onVerify={async ({ email, password }, otp) => {
-        const problem = await runAuthCallWith(
-          () => auth.emailOtp.verifyEmail({ email, otp }),
-          messages,
-        );
-
-        if (problem !== null) {
-          return problem;
-        }
-
-        // A new account has no two-step yet, so the password alone signs it in.
-        return (await signIn(auth, { email, password }, messages)).problem;
+      onSwitch={{
+        label: t('haveAccount'),
+        press: () => {
+          router.replace('/sign-in');
+        },
       }}
     />
   );

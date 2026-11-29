@@ -61,7 +61,7 @@ export default async function EventsPage({ searchParams }: EventsPageProps) {
   const organization = await getActiveMembership();
 
   if (!organization) {
-    redirect('/mine');
+    redirect('/welcome');
   }
 
   const query = readListParams(listEventsQuerySchema, await searchParams);

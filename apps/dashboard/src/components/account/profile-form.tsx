@@ -3,24 +3,19 @@
 import { toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, meControllerUpdate } from '@mela/api-client';
-import { signUpSchema } from '@mela/contracts';
 import { Form, FormTextField } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import type { z } from 'zod';
 
 import { browserApi } from '../../lib/browser/browser-api';
 import { useProblem } from '../../lib/browser/use-problem';
 import { useResolver } from '../../lib/browser/use-resolver';
+import { nameSchema, type NameValues } from '../../lib/name-schema';
 import { SaveBar } from '../../shared/forms/save-bar';
 
-/** The rule sign-up holds a name to, so the two can't drift. */
-const profileSchema = signUpSchema.pick({ name: true });
-const RESOLVER = zodResolver(profileSchema);
-
-type ProfileValues = z.infer<typeof profileSchema>;
+const RESOLVER = zodResolver(nameSchema);
 
 export type ProfileFormProps = { name: string };
 
@@ -33,13 +28,13 @@ export function ProfileForm({ name }: ProfileFormProps) {
   const sayProblem = useProblem();
   const router = useRouter();
   const [problem, setProblem] = useState<string | null>(null);
-  const { control, handleSubmit, formState, reset } = useForm<ProfileValues>({
+  const { control, handleSubmit, formState, reset } = useForm<NameValues>({
     resolver: useResolver(RESOLVER),
     defaultValues: { name },
     mode: 'onTouched',
   });
 
-  async function save(values: ProfileValues) {
+  async function save(values: NameValues) {
     setProblem(null);
 
     const result = await attempt(() => meControllerUpdate({ client: browserApi, body: values }));

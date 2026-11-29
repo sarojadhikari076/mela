@@ -8,16 +8,19 @@ import { Injectable } from '@nestjs/common';
 
 import { EnvService } from '#core/config/env.service.js';
 
-import { TwoFactorRequiredError } from '../domain/identity-errors.js';
-import { hasLastingSignIn } from '../domain/sign-in-methods.js';
+import { TwoFactorRequiredError, TwoStepNeededError } from '../domain/identity-errors.js';
+import { hasPassed, type SessionStrength } from '../domain/session-strength.js';
 
-import { refusal } from './sign-in-method-policy.js';
 import { UserDirectory } from './user-directory.js';
 
 /** Better Auth adds this to the session's user once its two-factor plugin is on. */
 export type SessionUser = { id: string; twoFactorEnabled?: boolean | null };
 
-/** Doc 09: owners, admins and finance need a second factor. Doc 14, decision 249. */
+/**
+ * Doc 09: owners, admins and finance, and Mela staff, need a second factor for protected work
+ * (decisions 249, 270 and 596). Since nobody has a password (ADR 0015), it is the session that
+ * passes it: a code's session with the authenticator app, once; Google's or Apple's as it is.
+ */
 @Injectable()
 export class TwoFactorPolicy {
   private readonly enforced: boolean;
@@ -31,58 +34,44 @@ export class TwoFactorPolicy {
 
   async describe(
     user: SessionUser,
-  ): Promise<Pick<CurrentUser, 'hasPassword' | 'twoFactor' | 'platformRole'>> {
-    const [hasPassword, access] = await Promise.all([
-      this.users.hasPassword(user.id),
-      this.users.platformAccess(user.id),
-    ]);
+    session: SessionStrength,
+  ): Promise<Pick<CurrentUser, 'twoFactor' | 'platformRole'>> {
+    const access = await this.users.platformAccess(user.id);
 
+    return { twoFactor: this.twoFactorOf(user, session), platformRole: access?.role ?? null };
+  }
+
+  /**
+   * Mela staff can see every organisation, so they need two-step wherever owners do, whatever
+   * their own organisations. Doc 14, decision 270.
+   */
+  assertForPlatform(user: SessionUser, session: SessionStrength): void {
+    const twoFactor = this.twoFactorOf(user, session);
+
+    if (needsPlatformTwoFactor({ twoFactor })) {
+      throw this.refusal(twoFactor.enabled);
+    }
+  }
+
+  /** Free for almost everyone: only a privileged role's unchecked code session is stopped. */
+  assert(user: SessionUser, session: SessionStrength, role: OrganizationRole): void {
+    const twoFactor = this.twoFactorOf(user, session);
+
+    if (needsTwoFactor({ twoFactor }, role)) {
+      throw this.refusal(twoFactor.enabled);
+    }
+  }
+
+  private twoFactorOf(user: SessionUser, session: SessionStrength): CurrentUser['twoFactor'] {
     return {
-      hasPassword,
-      twoFactor: { enabled: user.twoFactorEnabled === true, enforced: this.enforced },
-      platformRole: access?.role ?? null,
+      enabled: user.twoFactorEnabled === true,
+      enforced: this.enforced,
+      passed: hasPassed(session),
     };
   }
 
-  /**
-   * Mela staff can see every organisation, so they need 2FA wherever owners do, whatever
-   * their own organisations. Doc 14, decision 270.
-   */
-  async assertForPlatform(user: SessionUser): Promise<void> {
-    const twoFactor = { enabled: user.twoFactorEnabled === true, enforced: this.enforced };
-
-    if (!needsPlatformTwoFactor({ hasPassword: true, twoFactor })) {
-      return;
-    }
-
-    await this.refuseWithoutSecondFactor(user.id);
-  }
-
-  /** Cheap for almost everyone: only a privileged role without 2FA costs a query. */
-  async assert(user: SessionUser, role: OrganizationRole): Promise<void> {
-    const twoFactor = { enabled: user.twoFactorEnabled === true, enforced: this.enforced };
-
-    if (!needsTwoFactor({ hasPassword: true, twoFactor }, role)) {
-      return;
-    }
-
-    await this.refuseWithoutSecondFactor(user.id);
-  }
-
-  /**
-   * A password asks for a second factor; Google or Apple checked who it is already (decision
-   * 249). An account with neither was made by a code before decision 1058 and got its role then,
-   * so it is stopped here too, and asked for a way in as a new one would be.
-   */
-  private async refuseWithoutSecondFactor(userId: string): Promise<void> {
-    const methods = await this.users.signInMethods(userId);
-
-    if (!methods || methods.password) {
-      throw new TwoFactorRequiredError();
-    }
-
-    if (!hasLastingSignIn(methods)) {
-      throw refusal(methods);
-    }
+  /** Set the app up first, or, with it set up, enter its code for this session. */
+  private refusal(enabled: boolean): TwoFactorRequiredError | TwoStepNeededError {
+    return enabled ? new TwoStepNeededError() : new TwoFactorRequiredError();
   }
 }

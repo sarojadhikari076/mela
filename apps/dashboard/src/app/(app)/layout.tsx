@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 
 import { EventActionsHost, SidebarEventMenu } from '../../components/events/event-actions';
+import { StepUpHost } from '../../components/security/step-up';
 import type { EventChoice } from '../../lib/event-choice';
 import { requestTime } from '../../lib/event-summary';
 import { SIDEBAR_COOKIE, SIDEBAR_EVENT_COOKIE } from '../../lib/navigation';
@@ -129,9 +130,9 @@ export default async function AppLayout({ children, crumbs }: AppLayoutProps) {
   const [memberships, active, cookieStore] = session;
 
   if (!active) {
-    // Everything here is an organisation's; a person with none is in Mine (decision 1123). Never
-    // decided by the page asked for: Next reuses a layout's answer across the pages under it.
-    redirect('/mine');
+    // Everything here is an organisation's; a person with none is asked to set one up (ADR 0015).
+    // Never decided by the page asked for: Next reuses a layout's answer across the pages under it.
+    redirect('/welcome');
   }
 
   const { sellsTickets, canEditEvents, canReadOrders } = ticketingFor(active);
@@ -189,7 +190,9 @@ export default async function AppLayout({ children, crumbs }: AppLayoutProps) {
 
                   <PageBanners
                     active={active}
-                    needsTwoStep={needsTwoFactor(user, active.role)}
+                    // Only while there is no authenticator to use: one that is set up is asked for
+                    // when protected work is, in the step-up sheet (ADR 0015).
+                    needsTwoStep={!user.twoFactor.enabled && needsTwoFactor(user, active.role)}
                     notices={notices}
                     viewing={user.viewing}
                   />
@@ -203,6 +206,7 @@ export default async function AppLayout({ children, crumbs }: AppLayoutProps) {
                 </div>
 
                 <EventActionsHost />
+                <StepUpHost />
                 <ToastProvider />
               </div>
             </LiveProvider>

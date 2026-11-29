@@ -1,7 +1,6 @@
+import { languageOf, storefrontPath } from '@mela/contracts';
 import type { Route } from 'next';
 import { redirect } from 'next/navigation';
-
-import { mineUrl } from '../../../../../lib/site';
 
 type FamilyBookingRouteProps = { params: Promise<{ locale: string; bookingId: string }> };
 
@@ -11,13 +10,18 @@ export function generateStaticParams() {
 }
 
 /**
- * A palace family's booking, from the link the venue shares in Viber or WhatsApp: now its
- * function's Booking tab in Mine, opened by the account's mobile (decisions 1124 and 1125).
+ * A palace family's booking, from the link the venue shares in Viber or WhatsApp: its function's
+ * Booking tab in `/me`, opened by the account's mobile (decision 1124, ADR 0015).
  */
 export default async function FamilyBookingRoute({
   params,
 }: FamilyBookingRouteProps): Promise<never> {
   const { locale, bookingId } = await params;
 
-  redirect(mineUrl(`/mine/functions/${encodeURIComponent(bookingId)}/booking`, locale) as Route);
+  redirect(
+    storefrontPath(
+      languageOf(locale),
+      `/me/functions/${encodeURIComponent(bookingId)}/booking`,
+    ) as Route,
+  );
 }

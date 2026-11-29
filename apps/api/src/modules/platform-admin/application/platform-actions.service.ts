@@ -6,7 +6,7 @@ import { PrismaService } from '#core/database/prisma.service.js';
 import { Clock } from '#core/time/clock.js';
 
 import { EventsService } from '../../events/index.js';
-import { AccountControls, SignInMethodPolicy } from '../../identity/index.js';
+import { AccountControls } from '../../identity/index.js';
 import { OrganizationsService } from '../../organizations/index.js';
 import { FeatureGate } from '../../platform-settings/index.js';
 import {
@@ -37,7 +37,6 @@ export class PlatformActionsService {
     private readonly system: PlatformSystemService,
     private readonly clock: Clock,
     private readonly features: FeatureGate,
-    private readonly signIn: SignInMethodPolicy,
   ) {}
 
   suspendOrganization(id: string, reason: string): Promise<void> {
@@ -238,14 +237,6 @@ export class PlatformActionsService {
    */
   async setPlatformRole(userId: string, role: PlatformRole | null, reason: string): Promise<void> {
     this.refuseSelf(userId);
-
-    // Staff sign in to the console with a password and a second factor, never a code (1058).
-    if (role !== null) {
-      await this.signIn.assertLasting(
-        userId,
-        'This account signs in only with a code. They need to set a password, or connect Google or Apple, first.',
-      );
-    }
 
     return this.prisma.$transaction(async (transaction) => {
       const user = found(await this.accounts.setPlatformRole(transaction, userId, role));

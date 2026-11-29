@@ -1,9 +1,8 @@
-import { openFunctionTab, signInByMobile } from './mine-support';
-import { signUpAndConfirm } from './sign-up';
-import { clearTexts, DASHBOARD, expect, readText, test, type Page } from './support';
+import { nextOf, openFunctionTab, signInToMe, storefrontUrl } from './me-support';
+import { clearTexts, expect, readText, test, type Page } from './support';
 
 /**
- * A family's functions in the dashboard's Mine (ADR 0014, A3; decisions 1107 and 1125): a family
+ * A family's functions in the storefront's `/me` (ADR 0015; decisions 1107 and 1125): a family
  * signs in by its mobile, starts a function, and plans it from its console's tabs, in Nepali on a
  * phone and in English on a desktop; a co-host the host adds signs in by their own number and
  * sees only what the host gave; an account with only an address adds its mobile first.
@@ -23,17 +22,16 @@ async function choose(page: Page, field: RegExp, option: string | RegExp) {
   await page.getByRole('option', { name: option }).first().click();
 }
 
-test('a family starts a home bratabandha in Mine, in Nepali on a phone, and plans it', async ({
+test('a family starts a home bratabandha in /me, in Nepali on a phone, and plans it', async ({
   browser,
 }) => {
   test.setTimeout(300_000);
 
   const page = await (await browser.newContext({ viewport: PHONE })).newPage();
 
-  // Mine's functions, signed in on the way by the family's mobile, in Nepali.
-  await page.goto(`${DASHBOARD}/mine/functions`);
-  await signInByMobile(page, newMobile(0), 'ne');
-  await page.waitForURL(`${DASHBOARD}/mine/functions`);
+  // Its functions, signed in on the way by the family's mobile, in Nepali.
+  await signInToMe(page, { mobile: newMobile(0) }, { next: '/me/functions', language: 'ne' });
+  await page.waitForURL(storefrontUrl('/me/functions', 'ne'));
   await expect(page.getByText('अझै कुनै कार्यक्रम छैन')).toBeVisible();
   await page.screenshot({ path: `${SHOTS}/a3-functions-empty-ne-phone.png` });
 
@@ -108,11 +106,11 @@ test('a family starts a home bratabandha in Mine, in Nepali on a phone, and plan
 
   // The guests: a household invited, its link sent from the family's own phone.
   await openFunctionTab(page, 'पाहुना');
-  await expect(page.getByRole('region', { name: 'पाहुना' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: 'पाहुना' })).toBeVisible();
   await page.screenshot({ fullPage: true, path: `${SHOTS}/a3-function-guests-ne-phone.png` });
 
   // The list has it, planning.
-  await page.goto(`${DASHBOARD}/mine/functions`);
+  await page.goto(storefrontUrl('/me/functions', 'ne'));
   await expect(page.getByRole('link', { name: 'आरवको व्रतबन्ध' })).toBeVisible();
   await page.screenshot({ fullPage: true, path: `${SHOTS}/a3-functions-list-ne-phone.png` });
 });
@@ -124,9 +122,10 @@ test('a family picks its wedding day from the saait list on a desktop, in Englis
 
   const page = await (await browser.newContext({ viewport: DESKTOP })).newPage();
 
-  await page.goto(`${DASHBOARD}/mine/functions/new`);
-  await signInByMobile(page, newMobile(1));
-  await page.waitForURL(`${DASHBOARD}/mine/functions/new`);
+  await signInToMe(page, { mobile: newMobile(1) }, { next: '/me/functions/new', language: 'ne' });
+  await page.waitForURL(storefrontUrl('/me/functions/new', 'ne'));
+  // A mobile signs in in Nepali, where its country is Nepal; the rest of this is in English.
+  await page.goto(storefrontUrl('/me/functions/new'));
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Start a function');
   await page.screenshot({ path: `${SHOTS}/a3-function-start-en-desktop.png` });
 
@@ -163,12 +162,12 @@ test('a family picks its wedding day from the saait list on a desktop, in Englis
   await expect(page.getByRole('region', { name: 'The plan' })).toBeVisible();
   await page.screenshot({ path: `${SHOTS}/a3-function-plan-en-desktop.png` });
 
-  await page.goto(`${DASHBOARD}/mine/functions`);
+  await page.goto(storefrontUrl('/me/functions'));
   await expect(page.getByRole('link', { name: 'Wedding' })).toBeVisible();
   await page.screenshot({ path: `${SHOTS}/a3-functions-list-en-desktop.png` });
-  await page.goto(`${DASHBOARD}/mine`);
+  await page.goto(storefrontUrl('/me'));
   await expect(page.getByRole('heading', { name: 'Coming up' })).toBeVisible();
-  await page.screenshot({ path: `${SHOTS}/a3-mine-home-en-desktop.png` });
+  await page.screenshot({ path: `${SHOTS}/a3-me-home-en-desktop.png` });
 });
 
 test('a host adds a co-host who signs in by their number and sees only what was given', async ({
@@ -179,9 +178,8 @@ test('a host adds a co-host who signs in by their number and sees only what was 
   const host = await (await browser.newContext({ viewport: PHONE })).newPage();
   const cohostMobile = newMobile(2);
 
-  await host.goto(`${DASHBOARD}/mine/functions/new`);
-  await signInByMobile(host, newMobile(3), 'ne');
-  await host.waitForURL(`${DASHBOARD}/mine/functions/new`);
+  await signInToMe(host, { mobile: newMobile(3) }, { next: '/me/functions/new', language: 'ne' });
+  await host.waitForURL(storefrontUrl('/me/functions/new', 'ne'));
   await choose(host, /कस्तो कार्यक्रम/, 'पास्नी');
   await host.getByRole('button', { name: 'योजना सुरु गर्नुहोस्' }).click();
   await expect(host.getByRole('heading', { level: 1 })).toHaveText('पास्नी');
@@ -206,7 +204,7 @@ test('a host adds a co-host who signs in by their number and sees only what was 
   const cohost = await (await browser.newContext({ viewport: PHONE })).newPage();
 
   await cohost.goto(functionUrl);
-  await signInByMobile(cohost, cohostMobile, 'ne');
+  await signInToMe(cohost, { mobile: cohostMobile }, { next: nextOf(functionUrl), language: 'ne' });
   await cohost.waitForURL(functionUrl);
   await expect(cohost.getByRole('heading', { level: 1 })).toHaveText('पास्नी');
   await expect(cohost.getByRole('button', { name: 'विवरण सच्याउनुहोस्' })).toHaveCount(0);
@@ -226,13 +224,9 @@ test('an account with only an address adds its mobile before it starts a functio
   const page = await (await browser.newContext({ viewport: DESKTOP })).newPage();
   const mobile = newMobile(4);
 
-  // An address and a password, the way an organiser signs up.
-  await signUpAndConfirm(page, {
-    name: 'Sita Shrestha',
-    email: `sita-${mobile}@example.com`,
-    password: 'correct-horse-battery-staple',
-  });
-  await page.goto(`${DASHBOARD}/mine/functions/new`);
+  // An address, the way an organiser signs in: its code makes the account.
+  await signInToMe(page, { email: `sita-${mobile}@example.com` }, { next: '/me/functions/new' });
+  await page.waitForURL(storefrontUrl('/me/functions/new'));
   await expect(page.getByRole('heading', { name: 'Add your mobile first' })).toBeVisible();
   await page.screenshot({ path: `${SHOTS}/a3-function-add-mobile-en-desktop.png` });
 

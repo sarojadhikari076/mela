@@ -9,10 +9,11 @@ export function useAuthMessages(): AuthMessages {
   return useMemo(
     () => ({
       byCode: {
-        INVALID_EMAIL_OR_PASSWORD: t('byCode.INVALID_EMAIL_OR_PASSWORD'),
-        INVALID_CODE: t('byCode.INVALID_CODE'),
-        ACCOUNT_TEMPORARILY_LOCKED: t('byCode.ACCOUNT_TEMPORARILY_LOCKED'),
-        INVALID_TWO_FACTOR_COOKIE: t('byCode.INVALID_TWO_FACTOR_COOKIE'),
+        INVALID_OTP: t('byCode.INVALID_OTP'),
+        OTP_EXPIRED: t('byCode.OTP_EXPIRED'),
+        OTP_NOT_FOUND: t('byCode.OTP_NOT_FOUND'),
+        TOO_MANY_ATTEMPTS: t('byCode.TOO_MANY_ATTEMPTS'),
+        ACCOUNT_DISABLED: t('byCode.ACCOUNT_DISABLED'),
       },
       unreachable: t('unreachable'),
       tooManyAttempts: t('tooManyAttempts'),

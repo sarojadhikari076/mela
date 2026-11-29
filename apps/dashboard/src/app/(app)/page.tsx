@@ -89,7 +89,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
   const [user, organization] = await Promise.all([getCurrentUser(), getActiveMembership()]);
 
   if (!organization) {
-    redirect('/mine');
+    redirect('/welcome');
   }
 
   const t = await getTranslations('home');

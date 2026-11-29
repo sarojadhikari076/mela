@@ -5,21 +5,20 @@ import { useToast } from '@mela/native/toast';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'use-intl';
 
-import { requestPasswordReset } from '../../shared/password-reset';
 import { useProblem } from '../../shared/problem';
 import { api, auth } from '../../shared/session';
 import { useAuthMessages } from '../../shared/use-auth-messages';
 
 import { securityKey, type ConnectedAccount } from './security-queries';
 
-type SecurityActionsArgs = { email: string; devices: readonly SignedInDevice[] | undefined };
+type SecurityActionsArgs = { devices: readonly SignedInDevice[] | undefined };
 
 /**
  * What Settings › Security changes (decision 1017), each asking first, saying how it went, and the
- * screen read again after: a sign-in way disconnected, a password link emailed, a device or every
- * other device signed out.
+ * screen read again after: a sign-in way disconnected, a device or every other device signed
+ * out.
  */
-export function useSecurityActions({ email, devices }: SecurityActionsArgs) {
+export function useSecurityActions({ devices }: SecurityActionsArgs) {
   const t = useTranslations('security');
   const words = useTranslations('securityApp');
   const { toast } = useToast();
@@ -61,20 +60,6 @@ export function useSecurityActions({ email, devices }: SecurityActionsArgs) {
           await finish(problem, t('connected.disconnected', { provider: name }));
         },
       );
-    },
-    emailPasswordLink: () => {
-      confirm({
-        title: words('linkTitle'),
-        message: email,
-        yes: words('send'),
-        no: words('keep'),
-        isDestructive: false,
-        onYes: () => {
-          void requestPasswordReset(auth, email, messages).then((problem) =>
-            finish(problem, t('password.linkSent', { email })),
-          );
-        },
-      });
     },
     signOutDevice: (device: SignedInDevice) => {
       const name = device.browser ?? device.os ?? t('devices.unknown');

@@ -24,7 +24,7 @@ export const LEGAL = {
 } as const;
 
 /** The day every legal page was last updated. One date, so they can't claim different versions. */
-export const LEGAL_UPDATED_ON = '2026-11-06';
+export const LEGAL_UPDATED_ON = '2026-11-25';
 
 /** As an English page says it: "6 November 2026". */
 export const LEGAL_UPDATED = new Intl.DateTimeFormat('en-GB', {

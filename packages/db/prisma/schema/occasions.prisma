@@ -89,6 +89,9 @@ model Occasion {
   guestEstimate Int?            @map("guest_estimate")
   budgetMinor   BigInt?         @map("budget_minor")
   currency      String          @default("NPR") @db.Char(3)
+  // The public invitation's key, made the first time the family shares it (ADR 0015): anyone with
+  // the link reads the function's name, day and place, never its guests or money.
+  inviteCode    String?         @unique @map("invite_code")
   cancelledAt   DateTime?       @map("cancelled_at") @db.Timestamptz
   createdAt     DateTime        @default(now()) @map("created_at") @db.Timestamptz
   updatedAt     DateTime        @updatedAt @map("updated_at") @db.Timestamptz

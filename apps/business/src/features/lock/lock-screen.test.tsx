@@ -36,9 +36,7 @@ describe('the lock screen', () => {
 
     expect(screen.queryByText('Unlock')).toBeNull();
     expect(
-      screen.getByText(
-        'This phone no longer has a screen lock. Sign out, then sign in with your password.',
-      ),
+      screen.getByText('This phone no longer has a screen lock. Sign out, then sign in again.'),
     ).toBeTruthy();
   });
 });

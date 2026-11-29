@@ -9,10 +9,10 @@ import { writeBuyerPush } from '../src/modules/notifications/index.js';
 import { signOrder } from '../src/modules/orders/index.js';
 
 import {
-  anyAddress,
+  cookiesOf,
   createAccount,
   DASHBOARD_ORIGIN,
-  TEST_PASSWORD,
+  signInByCode,
   type Account,
 } from './support/accounts.js';
 import { fakeEmails } from './support/emails.js';
@@ -46,14 +46,7 @@ async function boughtBy(email: string) {
 
 /** Another session for the same person, as a second app on the same phone has. */
 async function signedInAgain(account: Account): Promise<Account> {
-  const response = await http()
-    .post('/v1/auth/sign-in/email')
-    .set('X-Forwarded-For', anyAddress())
-    .set('Origin', DASHBOARD_ORIGIN)
-    .send({ email: account.email, password: TEST_PASSWORD })
-    .expect(200);
-
-  return { ...account, cookie: response.headers['set-cookie'] as unknown as string[] };
+  return { ...account, cookie: cookiesOf(await signInByCode(phoneSale.app, account.email)) };
 }
 
 /** Nothing a lock screen should show: no code, no amount, no number, no address. */

@@ -8,7 +8,13 @@ import { PrismaService } from '#core/database/prisma.service.js';
 
 import { MAX_ACCOUNTS_PER_BROWSER } from '../src/modules/identity/infrastructure/multi-session.js';
 
-import { anyAddress, createAccount, DASHBOARD_ORIGIN } from './support/accounts.js';
+import {
+  anyAddress,
+  cookiesOf,
+  createAccount,
+  DASHBOARD_ORIGIN,
+  signInByCode,
+} from './support/accounts.js';
 import { cookieJar } from './support/cookie-jar.js';
 import { createHttpApp } from './support/create-http-app.js';
 
@@ -16,8 +22,6 @@ import { createHttpApp } from './support/create-http-app.js';
  * Several accounts signed in on one browser, with the dashboard's account switcher on top
  * (decision 615). A supertest agent keeps its cookies between requests, so each one is a browser.
  */
-
-const PASSWORD = 'correct-horse-battery-staple';
 
 type Browser = ReturnType<typeof request.agent>;
 type DeviceSession = { session: { token: string; userId: string }; user: { email: string } };
@@ -35,12 +39,13 @@ afterAll(async () => {
 const browser = (): Browser => request.agent(app.getHttpServer());
 
 const signIn = (into: Browser, email: string) =>
-  into
-    .post('/v1/auth/sign-in/email')
-    .set('X-Forwarded-For', anyAddress())
-    .set('Origin', DASHBOARD_ORIGIN)
-    .send({ email, password: PASSWORD })
-    .expect(200);
+  signInByCode(app, email, {
+    via: (path) =>
+      into
+        .post(`/v1/auth${path}`)
+        .set('X-Forwarded-For', anyAddress())
+        .set('Origin', DASHBOARD_ORIGIN),
+  });
 
 /** Two new accounts, both signed in on one new browser, the second last. */
 async function browserWithTwo() {
@@ -162,15 +167,16 @@ describe('Accounts from before the switcher, and the limit', () => {
     const http = () => request(app.getHttpServer());
     const jar = cookieJar();
     const signInWithJar = async (email: string) => {
-      const response = await http()
-        .post('/v1/auth/sign-in/email')
-        .set('Cookie', jar.header())
-        .set('X-Forwarded-For', anyAddress())
-        .set('Origin', DASHBOARD_ORIGIN)
-        .send({ email, password: PASSWORD })
-        .expect(200);
+      const response = await signInByCode(app, email, {
+        via: (path) =>
+          http()
+            .post(`/v1/auth${path}`)
+            .set('Cookie', jar.header())
+            .set('X-Forwarded-For', anyAddress())
+            .set('Origin', DASHBOARD_ORIGIN),
+      });
 
-      jar.keep(response.headers['set-cookie']);
+      jar.keep(cookiesOf(response));
     };
 
     await signInWithJar(older.email);

@@ -2,55 +2,45 @@
   "signIn": {
     "heading": "Mela Business",
     "lead": "Your bookings, the door and your sales, on your phone.",
-    "email": "Email",
-    "password": "Password",
-    "code": "Code from your app, or a backup code",
-    "emailError": "Enter your email address",
-    "passwordError": "Enter your password",
-    "forgot": "Forgot password?",
-    "codeError": "Enter the 6-digit code from your authenticator app, or a backup code.",
-    "codeLead": "Open your authenticator app and enter the code for Mela.",
-    "verify": "Verify",
+    "how": "Sign in with",
+    "byEmail": "Email",
+    "byPhone": "Mobile",
+    "email": "Email address",
+    "phone": "Mobile number",
+    "emailCode": "Email me a code",
+    "phoneCode": "Text me a code",
+    "emailError": "Enter an email address like you@example.com",
+    "phoneError": "Enter a mobile number, like 98XXXXXXXX",
+    "codeError": "Enter the 6-digit code we sent you",
+    "codeTitle": "Enter your code",
+    "codeLeadEmail": "We sent a 6-digit code to {email}. It works for 10 minutes, and may be in spam.",
+    "codeLeadPhone": "We texted a 6-digit code to {phone}. It works for 10 minutes.",
+    "code": "Code",
     "submit": "Sign in",
+    "resend": "Send a new code",
+    "resendIn": "New code in {seconds, plural, one {# second} other {# seconds}}",
+    "resent": "A new code is on its way.",
+    "backEmail": "Use another email",
+    "backPhone": "Use another number",
+    "terms": "Organiser terms",
+    "privacy": "Privacy notice",
     "cancel": "Cancel"
   },
   "addAccount": {
     "heading": "Add another account",
     "lead": "Sign in to another account. You'll stay signed in to this one, and can switch between them."
   },
-  "forgot": {
-    "heading": "Forgot your password?",
-    "lead": "Enter your email, and we'll send you a link to choose a new one.",
-    "submit": "Send reset link",
-    "sentTitle": "Check your email",
-    "sentBody": "If {email} has a Mela account, a link to choose a new password is on its way. It works once, for 30 minutes. Nothing there? Check spam, or try again in a minute.",
-    "back": "Back to sign in"
-  },
-  "reset": {
-    "heading": "Choose a new password",
-    "lead": "This signs you out on every device, so anyone else using your account is out too.",
-    "incomplete": "This link isn't complete. Open it from the email again, or ask for a new one.",
-    "newLink": "Send me a new link",
-    "newPassword": "New password",
-    "again": "Type it again",
-    "hint": "At least {count, number, count} characters.",
-    "tooShort": "Use at least {count, number, count} characters.",
-    "tooLong": "Use {count, number, count} characters or fewer.",
-    "differ": "The passwords don't match.",
-    "submit": "Set new password",
-    "doneTitle": "Password changed",
-    "done": "Every device was signed out. Sign in with the new password.",
-    "signIn": "Sign in"
-  },
   "auth": {
     "byCode": {
-      "INVALID_EMAIL_OR_PASSWORD": "That email or password isn't right. Check them and try again.",
+      "INVALID_OTP": "That code didn’t work. Check it, or send a new one.",
+      "OTP_EXPIRED": "That code has run out. Send a new one.",
+      "OTP_NOT_FOUND": "That code has run out. Send a new one.",
+      "TOO_MANY_ATTEMPTS": "Too many tries with that code. Send a new one.",
+      "VALIDATION_FAILED": "Mela can only text a mobile in Nepal, the UK, Ireland, the US, Canada, Australia or New Zealand.",
+      "ACCOUNT_DISABLED": "This account is disabled. Contact Mela support.",
       "INVALID_CODE": "That code isn't right. Try the newest one in your app.",
       "INVALID_BACKUP_CODE": "That backup code isn't right, or it's been used.",
-      "ACCOUNT_TEMPORARILY_LOCKED": "Too many wrong codes. Wait 15 minutes, then try again.",
-      "INVALID_TWO_FACTOR_COOKIE": "That took too long. Sign in again.",
-      "ACCOUNT_DISABLED": "This account is disabled. Contact Mela support.",
-      "INVALID_TOKEN": "This link has expired or been used. Ask for a new one, and use the newest email."
+      "ACCOUNT_TEMPORARILY_LOCKED": "Too many wrong codes. Wait 15 minutes, then try again."
     },
     "unreachable": "No connection. Find signal and try again.",
     "tooManyAttempts": "Too many attempts. Wait a minute, then try again."
@@ -89,7 +79,7 @@
     "locked": "Mela Business is locked",
     "lockedLead": "Unlock with {method} to carry on.",
     "lockedLeadPlain": "Unlock to carry on.",
-    "noScreenLock": "This phone no longer has a screen lock. Sign out, then sign in with your password.",
+    "noScreenLock": "This phone no longer has a screen lock. Sign out, then sign in again.",
     "unlock": "Unlock",
     "offer": "Lock the app with {method}?",
     "offerLead": "A phone left on the counter then shows no bookings or takings.",
@@ -397,8 +387,6 @@
     "SLOT_IS_FREE": "That slot is free, so hold it rather than wait for it",
     "BOOKING_TERMS_MISSING": "Save the venue’s booking terms first, so a hold knows how long it lasts",
     "FORBIDDEN": "You don’t have permission to do that",
-    "PASSWORD_ALREADY_SET": "This account already has a password. Change it from Security.",
-    "EMAIL_ADDRESS_NEEDED": "This account was made with a mobile number, so it has no email to sign in with. Make your business account with your email address.",
     "BOOKINGS_STILL_STANDING": "Bookings from today on are in this currency. Finish, release or cancel them, then change it.",
     "BOOKING_CURRENCY_CHANGED": "This booking’s money is in its old currency, and the venue now prices in another. Cancel it and log it again to quote it.",
     "DATABASE_BUSY": "Busy right now. Try again in a moment."
@@ -807,7 +795,9 @@
     "failed": "The function sheet couldn’t load.",
     "retry": "Try again",
     "openSheet": "Function sheet",
-    "row": { "open": "Open function sheet" },
+    "row": {
+      "open": "Open function sheet"
+    },
     "callShort": "Call",
     "noAddOns": "No add-ons"
   },
@@ -1471,7 +1461,9 @@
     "retry": "Try again",
     "count": "{count, plural, one {# issue} other {# issues}}",
     "countCapped": "{count, number, count}+ issues",
-    "row": { "open": "Open issue" },
+    "row": {
+      "open": "Open issue"
+    },
     "logAction": "Log",
     "notFoundApp": "This issue isn’t here any more.",
     "event": "Event",
@@ -1970,7 +1962,8 @@
     "emailNote": "You sign in as {email}.",
     "save": "Save",
     "saving": "Saving…",
-    "saved": "Name saved"
+    "saved": "Name saved",
+    "nameError": "Enter your name"
   },
   "security": {
     "metaTitle": "Security",
@@ -1978,41 +1971,22 @@
     "blocked": "Your role at {organisations} needs two-step verification before refunds, payouts or team changes.",
     "and": " and ",
     "cancel": "Cancel",
-    "password": {
-      "title": "Password",
-      "description": "Change it here if you think someone else knows it.",
-      "change": "Change",
-      "formLabel": "Change password",
-      "current": "Current password",
-      "new": "New password",
-      "newHint": "At least {count, number, count} characters.",
-      "again": "Type it again",
-      "note": "You stay signed in here. Every other device is signed out, and we email you to say it changed.",
-      "submit": "Change password",
-      "changed": "Password changed. Other devices are signed out.",
-      "linkSent": "We’ve emailed a link to {email}. Open it within 30 minutes to choose a password.",
-      "none": "You sign in with Google or Apple, so there’s no password. To add one, we email a link to {email}.",
-      "emailLink": "Email me a link"
-    },
     "twoFactor": {
       "title": "Two-step verification",
-      "description": "A code from your phone, so a stolen password isn’t enough.",
+      "description": "A code from your phone, so a stolen inbox or SIM isn’t enough.",
       "on": "On",
       "needed": "Needed",
       "off": "Off",
       "needsApp": "Two-step verification needs an authenticator app.",
       "turnedOff": "Two-step verification is off",
       "turnedOn": "Two-step verification is on",
-      "providerOnly": "You sign in with Google or Apple, so they check it’s you. Turn on 2-step verification in that account to protect it.",
       "enabledRequired": "Your role needs it, so turning it off asks you to set it up again.",
       "newCodes": "New backup codes",
       "turnOff": "Turn off",
       "introRequired": "Your role can move money or change the team, so it’s needed.",
       "setUp": "Set up",
-      "continue": "Continue",
-      "makeCodes": "Make new codes",
-      "passwordLabel": "Your password",
-      "passwordHint": "So nobody at an unlocked computer can change this."
+      "turnOffTitle": "Turn off two-step verification?",
+      "turnOffBody": "Your account will sign in with a code alone."
     },
     "scan": {
       "step1": "Open an authenticator app, such as Google Authenticator, Microsoft Authenticator, 1Password or Authy.",
@@ -2032,7 +2006,7 @@
     },
     "connected": {
       "title": "Connected accounts",
-      "description": "Sign in with these as well as, or instead of, your password.",
+      "description": "Sign in with these as well as a code.",
       "connected": "Connected",
       "connect": "Connect",
       "disconnect": "Disconnect",
@@ -2053,13 +2027,11 @@
       "keep": "Keep them",
       "othersDone": "Signed out everywhere else"
     },
-    "firstPassword": {
-      "heading": "Set a password",
-      "title": "Set a password first",
-      "body": "You signed in with a code. Running an organisation or joining a team needs a password, because Mela Business and the dashboard don’t sign in with codes. Owners, admins and finance then set up two-step verification too.",
-      "mobileBody": "This account was made with a mobile number, so it has no email to sign in with. Sign out, then make your business account with your email address.",
-      "submit": "Set password and continue",
-      "saved": "Password set. We’ve emailed you to say so."
+    "verify": {
+      "title": "Two-step verification",
+      "hint": "Enter the 6 digits your authenticator app shows for Mela, or one of your backup codes.",
+      "codeLabel": "Code from your authenticator app",
+      "submit": "Verify"
     }
   },
   "myOrganisations": {
@@ -2087,8 +2059,6 @@
     "keep": "Keep",
     "signOutTitle": "Sign out of {device}?",
     "signOutBody": "It’s signed out straight away.",
-    "linkTitle": "Email a link to choose a password?",
-    "send": "Send",
     "failed": "Security couldn’t load. Check the internet and try again.",
     "retry": "Try again",
     "title": "Security",
@@ -2729,22 +2699,8 @@
   },
   "signUp": {
     "heading": "Create your account",
-    "lead": "Sell tickets or take hall bookings.",
-    "name": "Your name",
-    "email": "Email",
-    "password": "Password",
-    "passwordHint": "At least {count, number, count} characters.",
-    "submit": "Create account",
-    "terms": "Organiser terms",
-    "privacy": "Privacy notice",
+    "lead": "Sell tickets or take hall bookings. A code is all it takes.",
     "haveAccount": "I have an account",
-    "codeHeading": "Check your email",
-    "codeLead": "We sent a 6-digit code to {email}. It also confirms the address.",
-    "code": "Code from the email",
-    "verify": "Verify",
-    "resend": "Send a new code",
-    "resent": "New code sent.",
-    "changeEmail": "Change email",
     "createAccount": "Create an account"
   },
   "homeApp": {
@@ -3699,5 +3655,13 @@
     "body": "What you changed here hasn’t been saved, and will be lost.",
     "discard": "Discard",
     "keep": "Keep editing"
+  },
+  "welcome": {
+    "title": "What should we call you?",
+    "lead": "Your team and your guests see your name.",
+    "name": "Your name",
+    "nameError": "Enter your name",
+    "continue": "Continue",
+    "signOut": "Sign out"
   }
 }

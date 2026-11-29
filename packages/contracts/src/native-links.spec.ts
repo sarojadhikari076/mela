@@ -25,7 +25,6 @@ describe('links into Mela Business (decision 1002)', () => {
         components: [
           { '/': '/venue' },
           { '/': '/venue/*' },
-          { '/': '/reset-password' },
           { '/': '/invite' },
           { '/': '/switch', '?': { to: '/venue*' } },
         ],

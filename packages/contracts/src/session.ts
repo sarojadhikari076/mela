@@ -11,10 +11,12 @@ export const currentUserSchema = z.object({
   name: z.string(),
   email: z.email(),
   activeOrganizationId: z.uuid().nullable(),
-  /** Has a password, so linking Google or Apple and setting up 2FA ask for it. */
-  hasPassword: z.boolean(),
-  /** `enforced` is off only on machines that set TWO_FACTOR_REQUIRED=off, such as local ones. */
-  twoFactor: z.object({ enabled: z.boolean(), enforced: z.boolean() }),
+  /**
+   * Two-step with an authenticator app (ADR 0015). `enabled`: the account has it set up.
+   * `passed`: this session needs no more, signed in by Google or Apple, or by a code and then the
+   * app. `enforced` is off only on machines that set TWO_FACTOR_REQUIRED=off, such as local ones.
+   */
+  twoFactor: z.object({ enabled: z.boolean(), enforced: z.boolean(), passed: z.boolean() }),
   /** Mela staff, who can open the platform console. Null for everyone else. */
   platformRole: z.enum(['ADMIN', 'SUPPORT']).nullable(),
   /** The language they read the dashboard in, chosen in the account menu (decision 442). */
@@ -77,9 +79,9 @@ export type DeleteMe = z.infer<typeof deleteMeSchema>;
 export type AccountDeletionBlockers = z.infer<typeof accountDeletionBlockersSchema>;
 
 /**
- * What a privileged role can't do on a password alone (decision 596): move money, say where it
- * is paid, or change who is on the team. Everything else, such as building a first event, waits
- * for nothing, so a new organiser reaches a draft before they are asked for an authenticator.
+ * What a privileged role can't do on a code alone (decision 596): move money, say where it is
+ * paid, or change who is on the team. Everything else, such as building a first event, waits for
+ * nothing, so a new organiser reaches a draft before they are asked for an authenticator.
  */
 export function actionNeedsTwoFactor(action: AbilityAction, subject: AbilitySubject): boolean {
   return (
@@ -89,31 +91,26 @@ export function actionNeedsTwoFactor(action: AbilityAction, subject: AbilitySubj
 }
 
 /**
- * Whether this person must set up 2FA before a protected action in an organisation where they
- * hold `role`.
- * Google and Apple sign-ins aren't challenged, because the provider checks who it is, so an
- * account with no password has nothing to protect here. The API and dashboard both ask this.
+ * Whether this session must pass two-step before a protected action in an organisation where the
+ * person holds `role` (ADR 0015). Google and Apple sign-ins aren't challenged, because the provider
+ * checks who it is; a code from an inbox or a phone is, once, with the authenticator app, which is
+ * set up first when the account has none. The API and the apps all ask this.
  */
 export function needsTwoFactor(
-  { hasPassword, twoFactor }: Pick<CurrentUser, 'hasPassword' | 'twoFactor'>,
+  { twoFactor }: Pick<CurrentUser, 'twoFactor'>,
   role: OrganizationRole,
 ): boolean {
   return (
-    twoFactor.enforced &&
-    !twoFactor.enabled &&
-    hasPassword &&
-    TWO_FACTOR_ROLES.some((needed) => needed === role)
+    twoFactor.enforced && !twoFactor.passed && TWO_FACTOR_ROLES.some((needed) => needed === role)
   );
 }
 
 /**
- * Whether Mela staff must set up 2FA before the platform console answers them at all. They can
+ * Whether Mela staff must pass two-step before the platform console answers them at all. They can
  * see every organisation, so they need it wherever an owner would, whatever their own roles
- * (decision 270). The API refuses every console request with `TWO_FACTOR_REQUIRED` until then,
- * and the console says why instead of failing (decision 907).
+ * (decision 270). The API refuses every console request until then, and the console says why
+ * instead of failing (decision 907).
  */
-export function needsPlatformTwoFactor(
-  user: Pick<CurrentUser, 'hasPassword' | 'twoFactor'>,
-): boolean {
+export function needsPlatformTwoFactor(user: Pick<CurrentUser, 'twoFactor'>): boolean {
   return needsTwoFactor(user, 'owner');
 }

@@ -273,7 +273,7 @@ export function PlatformRoleSelect({ user, isDisabled }: PlatformRoleSelectProps
       </Select>
       {chosen !== undefined && (
         <ReasonDialog
-          body="Every change to Mela access is logged with your reason. The console opens for them once their account has two-step verification."
+          body="Every change to Mela access is logged with your reason. The console asks them to set up two-step verification when they first open it."
           confirm="Change access"
           reasonHint="Such as “Joining the support rota for the launch”."
           title={`Give ${user.name} ${label(chosen)}?`}

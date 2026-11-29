@@ -14,7 +14,7 @@ import { DASHBOARD, expect, FINANCE, signIn, test, type Page } from './support';
  */
 test.use({ storageState: { cookies: [], origins: [] } });
 
-const MANAGER = { email: 'manager@mela.com', password: 'Admin@123' };
+const MANAGER = { email: 'manager@mela.com' };
 
 /** Signs in and makes Utsav Party Palace, seeded with its halls and a Mangsir of bookings, active. */
 async function atUtsav(page: Page, account: typeof MANAGER) {

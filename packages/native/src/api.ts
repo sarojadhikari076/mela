@@ -1,5 +1,11 @@
 import { createApiClient, REQUEST_TIMEOUT_MS, type ApiClient } from '@mela/api-client';
-import { NATIVE_APP_HEADER, nativeAppHeader, type NativeAppClient } from '@mela/contracts';
+import {
+  NATIVE_APP_HEADER,
+  nativeAppHeader,
+  TWO_FACTOR_REQUIRED,
+  TWO_STEP_NEEDED,
+  type NativeAppClient,
+} from '@mela/contracts';
 
 type NativeApiArgs = {
   baseUrl: string;
@@ -11,8 +17,31 @@ type NativeApiArgs = {
    * `GET /v1/me` again and its signed-out screen takes over, whichever screen met the refusal.
    */
   onRefused?: () => void;
+  /**
+   * Told when protected work is refused for want of two-step (ADR 0015): `setup` when the account
+   * has no authenticator yet (`TWO_FACTOR_REQUIRED`), `verify` when it has one and this session
+   * hasn't passed it (`TWO_STEP_NEEDED`), so the app can ask, whichever screen met the refusal.
+   */
+  onTwoStep?: (need: TwoStepNeed) => void;
   fetch?: typeof globalThis.fetch;
 };
+
+export type TwoStepNeed = 'setup' | 'verify';
+
+/** What a 403's problem code asks for, or null when it asks for nothing of the kind. */
+async function twoStepNeedOf(response: Response): Promise<TwoStepNeed | null> {
+  try {
+    const { code } = (await response.clone().json()) as { code?: unknown };
+
+    if (code === TWO_FACTOR_REQUIRED) {
+      return 'setup';
+    }
+
+    return code === TWO_STEP_NEEDED ? 'verify' : null;
+  } catch {
+    return null;
+  }
+}
 
 /** The request that reads who is signed in: its own refusal is what the app's session reads. */
 const isMe = (url: string) => new URL(url).pathname.endsWith('/v1/me');
@@ -49,6 +78,7 @@ export function createNativeApi({
   client,
   cookie,
   onRefused,
+  onTwoStep,
   fetch,
 }: NativeApiArgs): ApiClient {
   const name = nativeAppHeader(client);
@@ -70,6 +100,14 @@ export function createNativeApi({
 
       if (response.status === 401 && session && !isMe(request.url)) {
         onRefused?.();
+      }
+
+      if (response.status === 403 && onTwoStep) {
+        const need = await twoStepNeedOf(response);
+
+        if (need !== null) {
+          onTwoStep(need);
+        }
       }
 
       return response;

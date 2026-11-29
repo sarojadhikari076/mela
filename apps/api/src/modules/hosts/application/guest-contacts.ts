@@ -17,8 +17,8 @@ import type { GuestFunction } from './guest-function.js';
 
 /**
  * A guest list and the caller's own contacts (ADR 0014, decision 1126): picked contacts invited as
- * households, each once, copying their name, count and mobile, and a function's households kept as
- * contacts. A co-host uses their own contacts, never the host's. A family proof, from a Mela build
+ * households, each once, copying their name, count, mobile and address (ADR 0015), and a function's
+ * households kept as contacts. A co-host uses their own contacts, never the host's. A family proof, from a Mela build
  * in the field, has no account and so no contacts.
  */
 @Injectable()
@@ -46,11 +46,11 @@ export class GuestContacts {
         throw new HouseholdLimitError();
       }
 
-      for (const { id, name, invited, phone } of fresh) {
+      for (const { id, name, invited, phone, email } of fresh) {
         await this.households.add(
           transaction,
           guestFunction.bookingId,
-          { name, invited, phone },
+          { name, invited, phone, email },
           id,
         );
       }
@@ -64,7 +64,7 @@ export class GuestContacts {
     const households = await this.households.live();
     const { ids, created } = await this.book.keep(
       this.account(),
-      households.map(({ name, invited, phone }) => ({ name, invited, phone })),
+      households.map(({ name, invited, phone, email }) => ({ name, invited, phone, email })),
     );
 
     await Promise.all(

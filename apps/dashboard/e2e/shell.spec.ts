@@ -1,5 +1,5 @@
 import { signUpAndConfirm } from './sign-up';
-import { expect, openEvent, organizationPicker, PASSWORD, test, STORAGE_STATE } from './support';
+import { expect, openEvent, organizationPicker, test, STORAGE_STATE } from './support';
 
 test.use({ storageState: STORAGE_STATE });
 
@@ -214,7 +214,6 @@ test.describe('in Nepali', () => {
     await signUpAndConfirm(page, {
       name: 'Bhasa Tester',
       email: `language-${String(Date.now())}@example.com`,
-      password: PASSWORD,
     });
 
     await expect(async () => {
@@ -239,12 +238,15 @@ test.describe('in Nepali', () => {
     await page.context().addCookies([{ name: 'mela_language', value: 'ne', url: baseURL ?? '' }]);
     await page.goto('/sign-in');
 
-    await expect(page.getByRole('heading', { level: 1, name: 'फेरि स्वागत छ' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'मेलामा साइन इन गर्नुहोस्' }),
+    ).toBeVisible();
     // The shared schema writes English; the form says it in Nepali.
     await expect(async () => {
-      await page.getByRole('button', { name: 'साइन इन गर्नुहोस्' }).click();
-      await expect(page.getByText('मान्य इमेल ठेगाना हाल्नुहोस्')).toBeVisible({ timeout: 1_000 });
+      await page.getByRole('button', { name: 'मलाई कोड पठाउनुहोस्' }).click();
+      await expect(page.getByText('you@example.com जस्तो इमेल ठेगाना लेख्नुहोस्')).toBeVisible({
+        timeout: 1_000,
+      });
     }).toPass();
-    await expect(page.getByText('आफ्नो पासवर्ड हाल्नुहोस्')).toBeVisible();
   });
 });

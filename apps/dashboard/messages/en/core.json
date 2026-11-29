@@ -61,11 +61,7 @@
     "activity": "Activity",
     "preferences": "Preferences",
     "notificationSettings": "Notifications",
-    "organisations": "Organisations",
-    "mine": "Mine",
-    "mineHome": "Home",
-    "mineFunctions": "Functions",
-    "mineContacts": "Contacts"
+    "organisations": "Organisations"
   },
   "account": {
     "menu": "Account menu",
@@ -84,7 +80,7 @@
     "security": "Security",
     "signOut": "Sign out",
     "twoStep": {
-      "needed": "Turn on two-step verification before you refund, get paid or change your team.",
+      "needed": "Set up two-step verification before you refund, get paid or change your team.",
       "setUp": "Set it up"
     },
     "suspended": {
@@ -178,64 +174,20 @@
       "noMatch": "No events match that.",
       "placeholder": "Choose an event",
       "new": "New event"
-    },
-    "mine": "Mine",
-    "mineDetail": "Your functions, family and tickets",
-    "workspace": "Workspace: {name}. Switch workspace"
+    }
   },
   "auth": {
     "signIn": {
       "metaTitle": "Sign in",
-      "heading": "Welcome back",
-      "lead": "Your family’s functions, your events and your hall bookings, in one place.",
-      "resetDone": "Your password was changed, and every device was signed out. Sign in with the new one.",
-      "newToMela": "New to Mela? <link>Create an account</link>",
-      "email": "Email",
-      "password": "Password",
-      "forgot": "Forgot password?",
-      "submit": "Sign in"
+      "heading": "Sign in to Mela",
+      "lead": "Your events, hall bookings and team, in one place.",
+      "newToMela": "New to Mela? <link>Create an account</link>"
     },
     "signUp": {
       "metaTitle": "Create your account",
       "heading": "Create your account",
-      "lead": "Plan your family’s functions, sell tickets, or take hall bookings.",
-      "haveAccount": "Already have an account? <link>Sign in</link>",
-      "name": "Your name",
-      "passwordHint": "At least {count, number, count} characters.",
-      "submit": "Create account"
-    },
-    "forgot": {
-      "metaTitle": "Forgot your password",
-      "heading": "Forgot your password?",
-      "lead": "Enter your email, and we’ll send you a link to choose a new one.",
-      "remembered": "Remembered it? <link>Sign in</link>",
-      "submit": "Send reset link",
-      "sentTitle": "Check your email",
-      "sentBody": "If {email} has a Mela account, a link to choose a new password is on its way. It works once, for 30 minutes. Nothing there? Check spam, or try again in a minute."
-    },
-    "reset": {
-      "metaTitle": "Choose a new password",
-      "heading": "Choose a new password",
-      "lead": "This signs you out on every device, so anyone else using your account is out too.",
-      "incomplete": "This link isn't complete. Open it from the email again, or ask for a new one.",
-      "newLink": "Send me a new link",
-      "newPassword": "New password",
-      "again": "Type it again",
-      "submit": "Set new password"
-    },
-    "verify": {
-      "metaTitle": "Two-step verification",
-      "heading": "Two-step verification",
-      "lead": "Open your authenticator app and enter the code for Mela.",
-      "appCode": "Code from your authenticator app",
-      "trust": "Don’t ask again on this device for 30 days",
-      "backupCode": "Backup code",
-      "backupHint": "Each one works once. You saved them when you set this up.",
-      "useBackup": "Use backup code",
-      "useApp": "Use the code from my app",
-      "signInAgain": "Sign in again",
-      "submit": "Verify and sign in",
-      "lostPhone": "Lost your phone? Use a backup code"
+      "lead": "Sell tickets or take hall bookings, with your team beside you.",
+      "haveAccount": "Already have an account? <link>Sign in</link>"
     },
     "social": {
       "continueWith": "Continue with {provider}",
@@ -244,26 +196,16 @@
     },
     "errors": {
       "byCode": {
-        "INVALID_EMAIL_OR_PASSWORD": "That email or password isn't right. Check them and try again.",
-        "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL": "An account with this email already exists. Sign in instead.",
-        "USER_ALREADY_EXISTS": "An account with this email already exists. Sign in instead.",
-        "INVALID_PASSWORD": "That password isn't right.",
         "INVALID_CODE": "That code isn't right. Codes change every 30 seconds, so try the newest one.",
         "INVALID_BACKUP_CODE": "That backup code isn't right, or it's been used.",
         "ACCOUNT_TEMPORARILY_LOCKED": "Too many wrong codes, so this account is locked for 15 minutes. Then try again.",
-        "INVALID_TWO_FACTOR_COOKIE": "Your sign-in timed out. Sign in again.",
         "TOTP_ALREADY_ENABLED": "Two-step verification is already on.",
         "SOCIAL_ACCOUNT_ALREADY_LINKED": "That account is already connected to someone else.",
-        "INVALID_TOKEN": "This link has expired or been used. Ask for a new one, and use the newest email.",
-        "PASSWORD_TOO_SHORT": "Use at least 12 characters.",
-        "PASSWORD_UNCHANGED": "Choose a password you’re not using now.",
         "VALIDATION_FAILED": "Check the form and try again.",
         "FAILED_TO_UNLINK_LAST_ACCOUNT": "This is your only way to sign in, so it can't be removed.",
         "INVALID_OTP": "That code isn't right. Check it and try again.",
-        "OTP_EXPIRED": "That code has expired. We've sent a new one.",
+        "OTP_EXPIRED": "That code has expired. Send a new one.",
         "TOO_MANY_ATTEMPTS": "Too many tries. Ask for a new code.",
-        "EMAIL_NOT_VERIFIED": "Confirm your email to sign in.",
-        "SIGN_IN_WITH_PASSWORD": "This account signs in with its password and two-step, as a team’s does.",
         "OTP_NOT_FOUND": "That code has run out. Send a new one.",
         "ACCOUNT_DISABLED": "This account is disabled. Contact Mela’s support."
       },
@@ -271,7 +213,7 @@
       "tooManyAttempts": "Too many attempts. Wait a minute, then try again."
     },
     "provider": {
-      "account_not_linked": "An account with this email already uses a password. Sign in with it, then connect this provider under Security.",
+      "account_not_linked": "An account with this email already exists. Sign in to it with a code, then connect this provider under Security.",
       "email_does_not_match": "That account's email doesn't match yours. Choose the one with the same email address.",
       "account_already_linked_to_different_user": "That account is already connected to someone else on Mela.",
       "access_denied": "Sign-in was cancelled, so nothing changed.",
@@ -286,39 +228,33 @@
       "back": "Back to the dashboard"
     },
     "terms": "By continuing you agree to Mela’s <terms>terms</terms> and <privacy>privacy notice</privacy>.",
-    "confirmEmail": {
-      "heading": "Check your email",
-      "lead": "We sent a 6-digit code to {email}.",
-      "code": "Code from the email",
-      "verify": "Verify",
-      "resendIn": "Resend in {seconds, number} s",
-      "resend": "Resend code",
-      "resent": "New code sent.",
-      "changeEmail": "Change email",
-      "verified": "Email confirmed. Sign in to carry on."
-    },
     "code": {
-      "withCode": "Use a code instead",
-      "withPassword": "Use a password instead",
       "by": "Send the code to",
-      "byPhone": "Mobile",
       "byEmail": "Email",
-      "phone": "Mobile number",
-      "phoneHint": "A code comes by text. No password needed.",
-      "phoneError": "Enter a mobile number, like 98XXXXXXXX",
-      "country": "Country",
+      "byPhone": "Mobile",
       "email": "Email",
       "emailError": "Enter an email address like you@example.com",
+      "phone": "Mobile number",
+      "phoneError": "Enter a mobile number, like 98XXXXXXXX",
+      "country": "Country",
       "send": "Send me a code",
       "codeHeading": "Enter your code",
       "codeLeadPhone": "We texted a 6-digit code to {phone}. It works for 10 minutes.",
-      "codeLeadEmail": "We emailed a 6-digit code to {email}. It works for 10 minutes, and may be in spam.",
+      "codeLeadEmail": "We emailed a 6-digit code to {email}. Type it here, or press the button in the email. It works for 10 minutes.",
       "code": "6-digit code",
       "resend": "Send a new code",
       "resendIn": "Send a new code in {seconds}s",
       "sent": "A new code is on its way.",
-      "back": "Use another number or address",
-      "newHere": "New to Mela? The code makes your account."
+      "otherEmail": "Use another address",
+      "otherPhone": "Use another number",
+      "signingIn": "Signing you in…",
+      "linkFailed": "That link has expired or been used. Send yourself a new code."
+    },
+    "name": {
+      "heading": "What should we call you?",
+      "lead": "Your team sees your name beside what you do.",
+      "label": "Your name",
+      "submit": "Continue"
     }
   },
   "charts": {
@@ -464,27 +400,19 @@
     "notMemberLead": "You're not on the team it opens. Ask its owner for an invitation.",
     "back": "Back to the dashboard"
   },
-  "mine": {
-    "metaTitle": "Mine",
-    "welcome": "Welcome, {name}",
-    "welcomeNoName": "Welcome to Mela",
-    "lead": "Your family’s functions, the people you invite, and your tickets, in one place.",
-    "nameTitle": "What should we call you?",
-    "nameLead": "Your name goes on the invitations you send and the functions you plan.",
-    "name": "Your name",
-    "nameSave": "Save",
-    "nameSaved": "Saved.",
-    "nameError": "Enter your name",
-    "start": "What would you like to do?",
-    "planTitle": "Plan a family function",
-    "planLead": "A wedding, bratabandha, pasni or puja: the plan, the guests and the money in one place.",
-    "plan": "Plan a function",
-    "ticketsTitle": "Sell tickets for an event",
-    "ticketsLead": "A concert, a festival or a night out, with tickets that scan at the door.",
+  "welcome": {
+    "metaTitle": "Welcome",
+    "title": "Welcome to Mela, {name}",
+    "titleNoName": "Welcome to Mela",
+    "lead": "The dashboard is where businesses run on Mela. Set yours up to start.",
+    "question": "What does your business do?",
+    "ticketsTitle": "Sell tickets",
+    "ticketsLead": "Concerts, festivals and nights out, with tickets that scan at the door.",
     "venueTitle": "Run a party palace or venue",
-    "venueLead": "Halls, saait days, holds and payments, for your team.",
-    "business": "Set it up",
-    "comingUp": "Coming up",
-    "allFunctions": "All functions"
+    "venueLead": "Halls and prices, saait days, holds, payments and receipts.",
+    "servicesTitle": "Offer your services",
+    "servicesLead": "Photographers, caterers, decorators and more. Join the list and we’ll tell you when it opens.",
+    "soon": "Soon",
+    "mela": "Planning your own function, or looking for your tickets? That’s in Mela, on the web and in the app. <link>Open Mela</link>"
   }
 }

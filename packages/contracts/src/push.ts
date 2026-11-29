@@ -43,8 +43,9 @@ export type PushKind = (typeof PUSH_KINDS)[number];
 /**
  * The pushes Mela sends buyers and families (doc 23's Push, decision 1050): their tickets ready, an
  * event tomorrow, an event moved or cancelled, a household's answer and a blessing waiting for the
- * host, the organiser's reply to a problem they reported, and a function's tasks coming due for
- * whoever has them (decision 1116). Each can be switched off.
+ * host, the organiser's reply to a problem they reported, a function's tasks coming due for
+ * whoever has them (decision 1116), and an invitation to someone's function (ADR 0015). Each can
+ * be switched off.
  */
 export const BUYER_PUSH_KINDS = [
   'TICKETS_READY',
@@ -54,6 +55,7 @@ export const BUYER_PUSH_KINDS = [
   'BLESSING_WAITING',
   'PROBLEM_REPLY',
   'PLAN_DUE',
+  'INVITATION',
 ] as const;
 
 export type BuyerPushKind = (typeof BUYER_PUSH_KINDS)[number];

@@ -16,16 +16,11 @@ const DAY_MS = 86_400_000;
 export type TwoStepState = 'on' | 'needed' | 'off';
 
 export type SecurityScreenProps = {
-  email: string;
-  /** Signs in with a password, which a change and two-step verification both ask for. */
-  hasPassword: boolean;
   twoStep: TwoStepState;
   /** Undefined while read. */
   connected: readonly ConnectedAccount[] | undefined;
   devices: readonly SignedInDevice[] | undefined;
   timeZone: string;
-  onChangePassword: () => void;
-  onEmailPasswordLink: () => void;
   onOpenTwoStep: () => void;
   onDisconnect: (account: ConnectedAccount) => void;
   onSignOutDevice: (device: SignedInDevice) => void;
@@ -60,7 +55,7 @@ function deviceName({ browser, os }: SignedInDevice, t: SecurityWords): string {
 }
 
 /**
- * Settings › Security (decision 1017), as the dashboard's Account › Security: the password, two-step
+ * Settings › Security (decision 1017), as the dashboard's Account › Security: two-step
  * verification, the accounts connected for signing in, and every device the account is signed in
  * on, this phone first. Each change asks first, or opens its own sheet.
  */
@@ -72,41 +67,12 @@ export function SecurityScreen(props: SecurityScreenProps) {
     <SettingsPage>
       <Section
         footer={
-          props.hasPassword ? t('password.description') : t('password.none', { email: props.email })
-        }
-        title={t('password.title')}
-      >
-        <ListCard inset="leading" look="inset">
-          {props.hasPassword ? (
-            <ListRow
-              leading={<IconTile name="key" />}
-              onPress={props.onChangePassword}
-              title={t('password.formLabel')}
-            />
-          ) : (
-            <ListRow
-              leading={<IconTile name="key" />}
-              onPress={props.onEmailPasswordLink}
-              pressOpens="action"
-              title={t('password.emailLink')}
-            />
-          )}
-        </ListCard>
-      </Section>
-
-      <Section
-        footer={
-          props.hasPassword
-            ? props.twoStep === 'needed'
-              ? t('twoFactor.introRequired')
-              : t('twoFactor.description')
-            : t('twoFactor.providerOnly')
+          props.twoStep === 'needed' ? t('twoFactor.introRequired') : t('twoFactor.description')
         }
         title={t('twoFactor.title')}
       >
         <ListCard inset="leading" look="inset">
           <ListRow
-            isDisabled={!props.hasPassword}
             leading={
               <IconTile name="shield" tone={props.twoStep === 'needed' ? 'warning' : 'neutral'} />
             }
@@ -125,7 +91,7 @@ export function SecurityScreen(props: SecurityScreenProps) {
 }
 
 /** Google and Apple, each connected or not; a connected one can be let go where another way in stays. */
-function Connected({ connected, hasPassword, onDisconnect }: SecurityScreenProps) {
+function Connected({ connected, onDisconnect }: SecurityScreenProps) {
   const t = useTranslations('security.connected');
   const words = useTranslations('securityApp');
 
@@ -136,9 +102,6 @@ function Connected({ connected, hasPassword, onDisconnect }: SecurityScreenProps
       </Section>
     );
   }
-
-  // The last way in can't be let go: a password, or another connected account, has to stay.
-  const canLetGo = hasPassword || connected.length > 1;
 
   return (
     <Section footer={`${t('description')} ${words('connectOnWeb')}`} title={t('title')}>
@@ -152,7 +115,7 @@ function Connected({ connected, hasPassword, onDisconnect }: SecurityScreenProps
               key={provider}
               leading={<IconTile name="link" tone={isConnected ? 'success' : 'neutral'} />}
               onPress={
-                account && canLetGo
+                account
                   ? () => {
                       onDisconnect(account);
                     }

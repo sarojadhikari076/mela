@@ -5,28 +5,19 @@ import type { PrismaClient } from '@mela/db';
 
 type SeedUserArgs = { name: string; email: string };
 
+/**
+ * A seeded person, who signs in as everyone does (ADR 0015): by a code to their address, which
+ * lands in Mailpit, or by Google or Apple. Nobody has a password.
+ */
 export async function seedUser(
   prisma: PrismaClient,
   { name, email }: SeedUserArgs,
-  password: string,
 ): Promise<string> {
   const { id } = await prisma.user.upsert({
     where: { email },
     update: {},
     create: { name, email, emailVerified: true },
   });
-
-  const existing = await prisma.account.findFirst({
-    where: { userId: id, providerId: 'credential' },
-  });
-
-  if (existing) {
-    await prisma.account.update({ where: { id: existing.id }, data: { password } });
-  } else {
-    await prisma.account.create({
-      data: { userId: id, accountId: id, providerId: 'credential', password },
-    });
-  }
 
   return id;
 }

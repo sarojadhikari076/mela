@@ -20,6 +20,7 @@ import {
   platformVendorInterestControllerList,
 } from '@mela/api-client';
 import {
+  safeReturnPath,
   platformAuditListSchema,
   platformDiscoverySchema,
   platformEventListSchema,
@@ -46,9 +47,15 @@ import {
   type ListPlatformVendorInterestQuery,
   type CurrencyCode,
 } from '@mela/contracts';
+import type { Route } from 'next';
 import { headers } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
 import type { z } from 'zod';
+
+import { nextQuery } from '../auth-params';
+import { stepUpOf } from '../step-up-kind';
+
+import { RETURN_PATH_HEADER } from './return-path';
 
 const REQUEST_TIMEOUT_MS = 10_000;
 
@@ -61,8 +68,16 @@ export async function signedIn() {
   };
 }
 
-/** Where staff who sign in with a password and have no second step are told to set one up. */
-const PLATFORM_TWO_STEP_PATH = '/platform/two-step';
+/**
+ * Where staff whose session hasn't passed two-step pass it (ADR 0015), coming back to the page
+ * that was refused once it has.
+ */
+async function twoStepReturningHere(): Promise<Route> {
+  const here =
+    safeReturnPath((await headers()).get(RETURN_PATH_HEADER) ?? undefined) ?? '/platform';
+
+  return `/platform/two-step${nextQuery(here)}` as Route;
+}
 
 /**
  * Parsed with the shared schema, which also gives nullable strings back their type. A 404 is a
@@ -81,8 +96,8 @@ export async function read<Schema extends z.ZodType>(
     notFound();
   }
 
-  if (response?.status === 403 && problemOf(error).code === 'TWO_FACTOR_REQUIRED') {
-    redirect(PLATFORM_TWO_STEP_PATH);
+  if (stepUpOf(response?.status, problemOf(error).code)) {
+    redirect(await twoStepReturningHere());
   }
 
   if (!response?.ok || data === undefined) {

@@ -2,6 +2,7 @@ import {
   ceremonyInputSchema,
   ceremonySchema,
   createOccasionSchema,
+  inviteLinkSchema,
   occasionCodeRequestSchema,
   occasionListSchema,
   occasionSchema,
@@ -9,6 +10,7 @@ import {
   saaitFinderSchema,
   updateOccasionSchema,
   type Ceremony,
+  type InviteLink,
   type Occasion,
   type OccasionList,
   type SaaitFinder,
@@ -50,6 +52,7 @@ class CeremonyInputDto extends createZodDto(ceremonyInputSchema) {}
 class CeremonyDto extends createZodDto(ceremonySchema) {}
 class SaaitFinderQueryDto extends createZodDto(saaitFinderQuerySchema) {}
 class SaaitFinderDto extends createZodDto(saaitFinderSchema) {}
+class InviteLinkDto extends createZodDto(inviteLinkSchema) {}
 
 /**
  * A family's functions (doc 24, ADR 0013 as amended by decision 1105). Reached with the family's
@@ -141,6 +144,17 @@ export class OccasionsController {
   @ApiProblems('unauthorized', 'forbidden', 'notFound', 'conflict')
   cancel(@Param('occasionId') _occasionId: string): Promise<Occasion> {
     return this.occasions.cancel();
+  }
+
+  /** The public invitation to share anywhere (ADR 0015), by whoever invites the guests. */
+  @Post(':occasionId/invite-link')
+  @RequireOccasion('GUESTS')
+  @Throttle(ORDER_LOOKUP_LIMIT)
+  @HttpCode(200)
+  @ZodResponse({ status: 200, type: InviteLinkDto })
+  @ApiProblems('unauthorized', 'forbidden', 'notFound', 'conflict')
+  inviteLink(@Param('occasionId') _occasionId: string): Promise<InviteLink> {
+    return this.occasions.inviteLink();
   }
 
   @Post(':occasionId/ceremonies')

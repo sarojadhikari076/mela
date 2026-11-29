@@ -110,8 +110,6 @@ export const PROMO_CODE_LIMIT = { default: { limit: 10, ttl: minutes(1) } };
 /** Per address, on top of a checkout's own three codes and a number's five an hour (448). */
 export const PHONE_CODE_LIMIT = { default: { limit: 10, ttl: minutes(10) } };
 export const INVITATION_LIMIT = { default: { limit: 20, ttl: minutes(1) } };
-/** A first password is set once (decision 1058); a few tries cover a slip, and nothing more. */
-export const FIRST_PASSWORD_LIMIT = { default: { limit: 5, ttl: minutes(10) } };
 /**
  * Adding a guest can send them a ticket, and an upload can send two thousand. Enough for a team
  * working through a list by hand, and far too few to use Mela as a way to mail strangers.

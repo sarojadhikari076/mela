@@ -10,7 +10,7 @@ export type PageBannersProps = {
   /** Set while Mela staff view this organisation (decision 499). */
   viewing: { expiresAt: string } | null;
   notices: Announcement[];
-  /** This person's role here needs a second step they haven't set up (decision 596). */
+  /** This person's role here needs an authenticator app they haven't set up (decision 596). */
   needsTwoStep: boolean;
 };
 

@@ -1,7 +1,6 @@
+import { languageOf, storefrontPath } from '@mela/contracts';
 import type { Route } from 'next';
 import { redirect } from 'next/navigation';
-
-import { mineUrl } from '../../../../../lib/site';
 
 type FunctionRouteProps = { params: Promise<{ locale: string; occasionId: string }> };
 
@@ -10,11 +9,11 @@ export function generateStaticParams() {
   return [{ occasionId: '__build-check__' }];
 }
 
-/**
- * One function, now its console in Mine (decision 1125).
- */
+/** One function, its console in `/me` since ADR 0015. */
 export default async function FunctionRoute({ params }: FunctionRouteProps): Promise<never> {
   const { locale, occasionId } = await params;
 
-  redirect(mineUrl(`/mine/functions/${encodeURIComponent(occasionId)}`, locale) as Route);
+  redirect(
+    storefrontPath(languageOf(locale), `/me/functions/${encodeURIComponent(occasionId)}`) as Route,
+  );
 }

@@ -13,9 +13,11 @@ import { Platform, View } from 'react-native';
 import { useUniwind } from 'uniwind';
 import { useTranslations } from 'use-intl';
 
+import { NameAsker } from '../features/account/name-asker';
 import { LockScreen } from '../features/lock/lock-screen';
 import { useLetGoOfRefusedSession } from '../shared/accounts';
 import { AppLockProvider, useAppLock } from '../shared/app-lock';
+import { useAskForTwoStep } from '../shared/ask-for-two-step';
 import { useDoorInBackground } from '../shared/door-background';
 import { useSignOutAsking } from '../shared/door-sign-out';
 import { IS_FIRST_LAUNCH, useClearingTheLastInstall } from '../shared/install';
@@ -77,7 +79,7 @@ const PAGE_SHEETS = [
  */
 const FITTED_SHEETS = [
   // A few fields now each is a grouped row (decision 1082): a sheet at the foot of the screen.
-  'change-password',
+  'verify-two-step',
   'console-setting',
   'schedule',
   'event-staff',
@@ -198,6 +200,7 @@ function Routes({ isSignedIn }: RoutesProps) {
   // Here rather than above: once the session is read and a reinstall's leftovers are cleared (994).
   useLetGoOfRefusedSession();
   usePushOnThisPhone();
+  useAskForTwoStep();
   // A screen pushed onto another, with the system's back button, in the theme's colours.
   const header = {
     headerShown: true,
@@ -247,12 +250,9 @@ function Routes({ isSignedIn }: RoutesProps) {
             <Stack.Screen name="sign-in" />
             <Stack.Screen name="sign-up" />
           </Stack.Protected>
-          {/* Guarded by neither: two-step puts the account in use aside while it asks for the
-              code, and this screen stays open through it (decision 991); a forgotten password
-              is asked for from either sign-in, and a reset link may come for any account (992). */}
+          {/* Guarded by neither: adding an account signs it in while the screen is open, and
+              it stays until the answers of the account it replaced are cleared (decision 991). */}
           <Stack.Screen name="add-account" />
-          <Stack.Screen name="forgot-password" options={{ ...header, title: '' }} />
-          <Stack.Screen name="reset-password" />
           {/* An invitation's link, for whoever is signed in, or nobody (994). */}
           <Stack.Screen name="invite" />
           {/* Hermes's formatting against Node's golden file; development builds only (994). */}
@@ -260,6 +260,7 @@ function Routes({ isSignedIn }: RoutesProps) {
         </Stack>
         <SheetBackdrop isShown={SHEETS.has(segments.join('/'))} />
       </View>
+      <NameAsker onSignOut={signOut} />
       {lock.isLocked && (
         <View className="absolute inset-0">
           <LockScreen

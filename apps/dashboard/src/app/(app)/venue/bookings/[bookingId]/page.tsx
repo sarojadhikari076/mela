@@ -43,11 +43,14 @@ type BookingPageProps = { params: Promise<{ bookingId: string }> };
 /** What a family can open on their own page (P2a): anything held for them, never an enquiry. */
 const FAMILY_SEES = new Set<BookingView['status']>(['HELD', 'CONFIRMED', 'COMPLETED', 'CANCELLED']);
 
-/** The family's page, always in Nepali (doc 22, rule 5), on the storefront. */
+/**
+ * The family's page, always in Nepali (doc 22, rule 5): their function in Mela on the storefront,
+ * which has the booking's id (decision 1112), opened by their mobile (ADR 0015).
+ */
 const familyPageOf = (booking: BookingView, venue: string) =>
   FAMILY_SEES.has(booking.status)
     ? {
-        link: `${process.env.WEB_URL ?? ''}${storefrontPath('ne', `/f/${booking.id}`)}`,
+        link: `${process.env.WEB_URL ?? ''}${storefrontPath('ne', `/me/functions/${booking.id}`)}`,
         venue,
       }
     : null;

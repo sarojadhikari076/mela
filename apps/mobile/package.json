@@ -39,6 +39,7 @@
     "expo-build-properties": "catalog:mobile",
     "expo-calendar": "catalog:mobile",
     "expo-constants": "catalog:mobile",
+    "expo-contacts": "catalog:mobile",
     "expo-crypto": "catalog:mobile",
     "expo-dev-client": "catalog:mobile",
     "expo-file-system": "catalog:mobile",

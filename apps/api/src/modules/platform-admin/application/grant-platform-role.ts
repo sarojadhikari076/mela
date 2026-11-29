@@ -1,4 +1,4 @@
-import { SOCIAL_PROVIDERS, type PlatformRole } from '@mela/contracts';
+import type { PlatformRole } from '@mela/contracts';
 import type { PrismaClient } from '@mela/db';
 
 import { SYSTEM_ACTOR } from '#core/audit/audit-log.js';
@@ -7,14 +7,15 @@ import { ROLE_LABELS } from '../domain/platform-roles.js';
 
 export type GrantResult =
   | { status: 'GRANTED' | 'UNCHANGED'; before: PlatformRole | null }
-  | { status: 'NO_ACCOUNT' | 'DISABLED' | 'NO_SIGN_IN_METHOD' };
+  | { status: 'NO_ACCOUNT' | 'DISABLED' };
 
 type GrantPlatformRoleArgs = { email: string; role: PlatformRole; operator: string };
 
 /**
  * How Mela gets its first platform admin, which the console can't make because only an
  * admin may grant roles. Whoever can run this already reaches the database, so it adds no power,
- * only checks and a platform log entry naming who ran it. The person must already have signed up.
+ * only checks and a platform log entry naming who ran it. The person must already have signed up;
+ * they sign in by a code and pass the authenticator app, or with Google or Apple (ADR 0015).
  */
 export async function grantPlatformRole(
   prisma: PrismaClient,
@@ -36,21 +37,6 @@ export async function grantPlatformRole(
 
     if (user.platformRole === role) {
       return { status: 'UNCHANGED', before: role };
-    }
-
-    // Staff sign in with a password and a second factor, or Google or Apple; never a code (1058).
-    const waysIn = await transaction.account.count({
-      where: {
-        userId: user.id,
-        OR: [
-          { providerId: 'credential', password: { not: null } },
-          { providerId: { in: [...SOCIAL_PROVIDERS] } },
-        ],
-      },
-    });
-
-    if (waysIn === 0) {
-      return { status: 'NO_SIGN_IN_METHOD' };
     }
 
     await transaction.user.update({ where: { id: user.id }, data: { platformRole: role } });

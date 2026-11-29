@@ -19,16 +19,14 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PrismaService } from '#core/database/prisma.service.js';
 
 import {
-  anyAddress,
   createAccount,
   createOrganization,
   DASHBOARD_ORIGIN,
+  signInByCode,
   type Account,
 } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
 import { eventPayload } from './support/payloads.js';
-
-const PASSWORD = 'correct-horse-battery-staple';
 
 const details = eventPayload({
   name: 'Harbour Lights Weekender',
@@ -84,14 +82,6 @@ describe('platform console', () => {
     await prisma.event.update({ where: { id }, data: { status: 'PUBLISHED' } });
 
     return { id, slug };
-  }
-
-  async function signIn(email: string) {
-    return request(server())
-      .post('/v1/auth/sign-in/email')
-      .set('X-Forwarded-For', anyAddress())
-      .set('Origin', DASHBOARD_ORIGIN)
-      .send({ email, password: PASSWORD });
   }
 
   describe('who can open it', () => {
@@ -272,13 +262,12 @@ describe('platform console', () => {
       }).expect(204);
       await get(person, '/me').expect(401);
 
-      const refused = await signIn(person.email);
+      const refused = await signInByCode(app, person.email, { status: 403 });
 
-      expect(refused.status).toBe(403);
       expect((refused.body as { code?: string }).code).toBe('ACCOUNT_DISABLED');
 
       await send(admin, 'post', `/platform/users/${person.id}/enable`).expect(204);
-      expect((await signIn(person.email)).status).toBe(200);
+      await signInByCode(app, person.email);
     });
 
     it('lets support sign someone out everywhere', async () => {

@@ -1,0 +1,18 @@
+import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
+
+import { BookingTab } from '../../../../../../../components/me/functions/function-tabs';
+
+/** Filled in the browser once `/me`'s layout has read the session: it blocks, never instant. */
+export const instant = false;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('functions.tabs');
+
+  return { title: t('booking') };
+}
+
+/** A palace booking's own page: the hall and day, and its money. */
+export default function FunctionBookingPage() {
+  return <BookingTab />;
+}

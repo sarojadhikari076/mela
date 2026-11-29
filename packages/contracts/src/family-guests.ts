@@ -5,7 +5,7 @@ import { orNull } from './nullable.js';
 import { OCCASION_KINDS, OCCASION_SETTINGS } from './occasion-kinds.js';
 import { phoneSchema, SMS_COUNTRY_CODES } from './phone.js';
 import { placeSchema } from './places.js';
-import { singleLine } from './text.js';
+import { optionalEmailInput, singleLine } from './text.js';
 
 /**
  * A family's guests (doc 22, "The family pack"; P2b, decisions 926 to 929): households, each one
@@ -25,14 +25,28 @@ export const INVITE_TOKEN_HEADER = 'x-invite-token';
 const householdName = singleLine(HOUSEHOLD_NAME_MAX_LENGTH).min(1, 'Enter the household’s name');
 const invited = z.int().min(1, 'Invite at least one person').max(MAX_INVITED);
 
-/** A household as the host or a delegate with `GUESTS` adds or changes it. A mobile is optional. */
+/**
+ * A household as the host or a delegate with `GUESTS` adds or changes it. A mobile and an address
+ * are optional: Mela sends the invitation to whichever reaches them (ADR 0015), and a household
+ * with neither is sent its link from the family's phone.
+ */
 export const householdInputSchema = z.strictObject({
   name: householdName,
   invited,
-  /** Blank when the family has no number for them; they are sent the link another way. */
+  /** Blank when the family has no number for them. */
   phone: z.union([z.literal(''), phoneSchema]),
   country: z.enum(SMS_COUNTRY_CODES),
+  /** Blank when the family has no address for them. Optional for an older client. */
+  email: optionalEmailInput().default(''),
 });
+
+/**
+ * How Mela delivered a household its invitation (ADR 0015): to the guest's own Mela account, with a
+ * push, when an account has proved its mobile or address; else by email; else by text.
+ */
+export const INVITATION_CHANNELS = ['APP', 'EMAIL', 'SMS'] as const;
+
+export type InvitationChannel = (typeof INVITATION_CHANNELS)[number];
 
 export const householdSchema = z.object({
   id: z.uuid(),
@@ -40,10 +54,20 @@ export const householdSchema = z.object({
   invited: z.int(),
   /** E.164, or null. */
   phone: orNull(z.string()),
+  /** Lower case, or null. */
+  email: orNull(z.string()),
   /** How many said they are coming, and when; null until the household answers. */
   rsvp: orNull(z.object({ count: z.int(), at: z.iso.datetime() })),
   /** When Mela texted the invitation to this number; null if never. */
   textedAt: orNull(z.iso.datetime()),
+  /** When Mela sent the invitation, and how (ADR 0015); null until the family sends it. */
+  sent: orNull(z.object({ at: z.iso.datetime(), via: z.enum(INVITATION_CHANNELS) })),
+  /**
+   * Whether Mela can send it its invitation now (decision 1133): an account proved its mobile or
+   * address, it has an address, or the function is a palace's, which texts. Else the family shares
+   * its link from their own phone.
+   */
+  reachable: z.boolean(),
   /** Whether the household has its pass for the gate yet (P2c). */
   hasPass: z.boolean(),
   /** The household's own link, to share from the family's phone. */

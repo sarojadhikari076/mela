@@ -7,7 +7,6 @@ import {
   NEW_ORGANISER_STATE,
   organizationName,
   organiserEmail,
-  PASSWORD,
   signIn,
   STORAGE_STATE,
 } from './support';
@@ -18,13 +17,13 @@ setup('sign in as the seeded admin', async ({ page }) => {
   await page.context().storageState({ path: STORAGE_STATE });
 });
 
-setup('a new organiser starts in Mine and creates an organisation from it', async ({ page }) => {
-  await signUpAndConfirm(page, { name: NAME, email: organiserEmail(), password: PASSWORD });
-  // An organisation's pages need one; without, the person is in Mine (decision 1123).
+setup('a new organiser starts on Welcome and creates an organisation from it', async ({ page }) => {
+  await signUpAndConfirm(page, { name: NAME, email: organiserEmail() });
+  // An organisation's pages need one; without, the person is sent to Welcome (ADR 0015).
   await page.goto('/events');
-  await expect(page).toHaveURL('/mine');
-  await page.getByRole('link', { name: 'Set it up' }).first().click();
-  await expect(page).toHaveURL('/organizations/new');
+  await expect(page).toHaveURL('/welcome');
+  await page.getByRole('link', { name: /^Sell tickets/ }).click();
+  await expect(page).toHaveURL(/\/organizations\/new/);
 
   // The country sets pounds, where the Stripe account opens (decisions 433, 763).
   await createOrganisation(page, { name: organizationName() });

@@ -7,3 +7,4 @@ export { BuyersWorkerModule } from './buyers-worker.module.js';
 export { BuyerPushesHandler } from './application/buyer-pushes.handler.js';
 export { AccountsReaching } from './infrastructure/accounts-reaching.js';
 export { BuyerPushFacts } from './infrastructure/buyer-push-facts.js';
+export { InvitedAccounts } from './infrastructure/guest-accounts.js';

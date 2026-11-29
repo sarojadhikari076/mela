@@ -4,14 +4,20 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { anyAddress, createAccount, DASHBOARD_ORIGIN, type Account } from './support/accounts.js';
+import {
+  anyAddress,
+  cookiesOf,
+  createAccount,
+  DASHBOARD_ORIGIN,
+  signInByCode,
+  type Account,
+} from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
 
 /**
  * Account › Security's signed-in devices (decision 843): a person sees and ends their own
  * sessions, and nobody else's, and no session's token ever reaches the page.
  */
-const PASSWORD = 'correct-horse-battery-staple';
 const PHONE =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1';
 const LAPTOP =
@@ -29,15 +35,16 @@ afterAll(async () => {
 
 /** Another sign-in to the same account, as a second device would, with its own cookie. */
 async function signInOn(account: Account, userAgent: string): Promise<string[]> {
-  const response = await request(app.getHttpServer())
-    .post('/v1/auth/sign-in/email')
-    .set('X-Forwarded-For', anyAddress())
-    .set('Origin', DASHBOARD_ORIGIN)
-    .set('User-Agent', userAgent)
-    .send({ email: account.email, password: PASSWORD })
-    .expect(200);
+  const response = await signInByCode(app, account.email, {
+    via: (path) =>
+      request(app.getHttpServer())
+        .post(`/v1/auth${path}`)
+        .set('X-Forwarded-For', anyAddress())
+        .set('Origin', DASHBOARD_ORIGIN)
+        .set('User-Agent', userAgent),
+  });
 
-  return response.headers['set-cookie'] as unknown as string[];
+  return cookiesOf(response);
 }
 
 const list = (cookie: string[]) =>

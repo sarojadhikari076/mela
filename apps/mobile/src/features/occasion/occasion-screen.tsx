@@ -11,9 +11,9 @@ import { useTranslations } from 'use-intl';
 
 import { FunctionLeaf } from '../../shared/family/function-leaf';
 import { GuestsSection } from '../../shared/family/guests-section';
+import { useOccasionWords } from '../../shared/family/occasion-words';
 import { PageScroll } from '../../shared/page-frame';
 
-import { useOccasionWords } from './occasion-words';
 import { PlanSection, type PlanActions } from './plan-section';
 
 type HeaderProps = { occasion: Occasion; placeLabel: string | null };

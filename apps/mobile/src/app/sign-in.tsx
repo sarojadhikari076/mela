@@ -1,8 +1,8 @@
+import { codeSignInCalls } from '@mela/native/code-sign-in';
 import { useRouter } from 'expo-router';
 import { openBrowserAsync } from 'expo-web-browser';
 import { useMemo } from 'react';
 
-import { signInCalls } from '../features/sign-in/sign-in-calls';
 import { SignInScreen } from '../features/sign-in/sign-in-screen';
 import { WEB_URL } from '../lib/config';
 import { auth } from '../shared/session';
@@ -12,7 +12,7 @@ import { useAuthMessages } from '../shared/use-auth-messages';
 export default function SignInRoute() {
   const router = useRouter();
   const messages = useAuthMessages();
-  const calls = useMemo(() => signInCalls(auth, messages), [messages]);
+  const calls = useMemo(() => codeSignInCalls(auth, messages), [messages]);
 
   return (
     <SignInScreen

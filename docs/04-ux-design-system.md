@@ -46,7 +46,7 @@ Mela should feel like a well-made physical ticket: tactile, confident and a litt
 | Dark mode | Public pages start dark, and a control in the header offers System, Light and Dark |
 | Dashboard | The Netflix preset with Inter. It follows the system's light or dark setting until the account menu's System, Light and Dark control says otherwise. Pages use the full width, with no centred column |
 | Mela Business | The dashboard's Inter, embedded in the app in four faces (Regular, Medium, SemiBold, Bold), at HeroUI Native's defaults. Its theme is the phone's, System, Light or Dark, from Settings (decisions 990 and 994). Native tabs in house red; the icon is the web's marigold with the ink mark, and the splash the mark on the app's background, ink on light and marigold on dark (decision 995). Its shapes, spacing, type and parts are the phone's own: "Mela Business on a phone" below (decision 1015), which overrides this section's corners, avoid list and icon rules there |
-| Sign-in and sign-up | One centred column on the hero field: the logo above a plain form, with the page's own colour pooled under it so the words always have clean ground. The same shape at every width. Mela red, never an organiser's colour, because there is no organiser yet (doc 14, decision 318). English and नेपाली beside the logo while signed out; sign-up starts with a code to a mobile, the password one click away (decision 1123) |
+| Sign-in and sign-up | One centred column on the hero field: the logo above a plain form, with the page's own colour pooled under it so the words always have clean ground. The same shape at every width. Mela red, never an organiser's colour, because there is no organiser yet (doc 14, decision 318). English and नेपाली beside the logo while signed out; signing in and up are one page, a code to an address or a mobile (ADR 0015) |
 
 **Avoid:** purple gradients, glassmorphism, generic hero illustrations, stock dashboard card grids, icons in coloured circles, dashed boxes that nothing can be dropped into, and `rounded-xl` or larger in product UI.
 
@@ -112,7 +112,7 @@ The colour is `--accent` inside a `data-brand` scope, so it reaches every HeroUI
 
 | Carries the organiser's colour | Stays Mela red |
 |---|---|
-| The dashboard shell, and everything in it | Sign-in, sign-up and password pages |
+| The dashboard shell, and everything in it | Sign-in and sign-up |
 | An event's public page, its checkout and its help page | The platform console |
 | The dashboard's live preview of an event page | Marketing and legal pages |
 | Buyers' emails about that organiser's events | Account and security emails |
@@ -266,7 +266,7 @@ order page's stubs, which become a swipe row.
 
 ### The hero field
 
-The storefront's two heroes — `/` and `/organisers` — and the dashboard's sign-in, sign-up and password pages all stand on a field of ticket stubs in three dimensions, filling with the brand colour as an event sells out and settling back for the next on-sale. It is the product's own claim rendered: shared capacity, filling live. Doc 14, decisions 316 and 318 have the reasoning and the rules it keeps; `packages/ui/src/hero-field.tsx` has the code.
+The storefront's two heroes — `/` and `/organisers` — and the dashboard's sign-in and sign-up pages stand on a field of ticket stubs in three dimensions, filling with the brand colour as an event sells out and settling back for the next on-sale. It is the product's own claim rendered: shared capacity, filling live. Doc 14, decisions 316 and 318 have the reasoning and the rules it keeps; `packages/ui/src/hero-field.tsx` has the code.
 
 It is a background, never the message: masked to the foot of whatever it sits behind, quieter on a light page than a dark one, and leaning towards the pointer. It is the canvas and nothing else, so each page brings its own ground — the storefront hero's red glow, or the pool of page colour under a centred auth form. Where it cannot or should not run — no WebGL, data saver, a weak device, or a visitor who never scrolls to it — every one of those pages is already complete without it.
 

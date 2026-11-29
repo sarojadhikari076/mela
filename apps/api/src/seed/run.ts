@@ -1,6 +1,5 @@
 import type { PrismaClient } from '@mela/db';
 
-import { hashPassword } from '../modules/identity/infrastructure/password.js';
 import { createStorageClient } from '../modules/media/infrastructure/object-storage.js';
 
 import { seedAddressBook } from './address-book.js';
@@ -12,6 +11,7 @@ import { seedDiscovery } from './discovery.js';
 import { seedDoor, seedEventManagers } from './door.js';
 import { EVENTS } from './event-data.js';
 import { seedEvent } from './events.js';
+import { seedFunctionInvitations } from './function-invitations.js';
 import { seedGuests } from './guests.js';
 import { createBuckets, emptyBuckets, seedArtwork } from './images.js';
 import { seedInvoices } from './invoices.js';
@@ -30,7 +30,7 @@ import { seedPlatform } from './platform.js';
 import { seedAnnouncements, seedPolicies, seedTermsAccepted } from './policies.js';
 import { seedPromoCodes } from './promotions.js';
 import { seedRefundsByHand } from './refunds-by-hand.js';
-import { ORGANIZATION, PASSWORD, SEEDED_STRIPE_ACCOUNT, SEEDED_VAT, USERS } from './shared.js';
+import { ORGANIZATION, SEEDED_STRIPE_ACCOUNT, SEEDED_VAT, USERS } from './shared.js';
 import { seedTicketsBySms } from './sms.js';
 import { seedInvitation, seedPreferences, seedUser } from './users.js';
 import { seedVendorInterest } from './vendor-interest.js';
@@ -41,12 +41,11 @@ import { seedVendorInterest } from './vendor-interest.js';
  * `--remove-test-data` removes what a browser-test run made, and `--reset-storage` empties the
  * buckets first, which only `pnpm db:reset` does.
  *
- * One area per file in `./seed`, and this is the order they run in. The password is written
- * directly, skipping sign-up's length rule, which is why `assertLocalDevelopment` refuses to run
- * against anything but a local database.
+ * One area per file in `./seed`, and this is the order they run in. It writes rows directly,
+ * which is why `assertLocalDevelopment` refuses to run against anything but a local database.
+ * Everyone it makes signs in by a code to their address or mobile, which lands in Mailpit.
  */
 export async function seed(prisma: PrismaClient, resetStorage: boolean): Promise<void> {
-  const password = await hashPassword(PASSWORD);
   const storage = createStorageClient({
     endpoint: process.env.STORAGE_ENDPOINT ?? '',
     region: process.env.STORAGE_REGION ?? '',
@@ -90,7 +89,7 @@ export async function seed(prisma: PrismaClient, resetStorage: boolean): Promise
   });
 
   for (const user of USERS) {
-    const userId = await seedUser(prisma, user, password);
+    const userId = await seedUser(prisma, user);
 
     await prisma.member.upsert({
       where: { organizationId_userId: { organizationId: organization.id, userId } },
@@ -120,11 +119,11 @@ export async function seed(prisma: PrismaClient, resetStorage: boolean): Promise
   await seedIssues(prisma, organization.id);
   await seedAuditLog(prisma, organization.id, inviter);
   await seedPromoCodes(prisma, organization.id);
-  await seedPlatform(prisma, password);
-  await seedDiaspora(prisma, password);
-  await seedKathmandu(prisma, password);
+  await seedPlatform(prisma);
+  await seedDiaspora(prisma);
+  await seedKathmandu(prisma);
   await seedTicketsBySms(prisma);
-  await seedBoxOffice(prisma, password);
+  await seedBoxOffice(prisma);
   await seedLedger(prisma);
   await seedOrganizerChecks(prisma, storage);
   await seedPayouts(prisma);
@@ -136,7 +135,10 @@ export async function seed(prisma: PrismaClient, resetStorage: boolean): Promise
   await seedVendorInterest(prisma);
   await seedOccasions(prisma);
   await seedAddressBook(prisma);
-  const palaceId = await seedPalace(prisma, password);
+  // After the address book, whose contacts its households are picked from, and the box office's
+  // seller, who is one of its guests.
+  await seedFunctionInvitations(prisma);
+  const palaceId = await seedPalace(prisma);
 
   await seedPalaceWeek(prisma, palaceId);
   // After the forward book's week, so it keeps the days it books and these take others (730).

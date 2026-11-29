@@ -26,7 +26,7 @@ import { PrismaService } from '#core/database/prisma.service.js';
 import { pageWindow, toPage } from '#core/http/pagination.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 
-import { SignInMethodPolicy, UserDirectory } from '../../identity/index.js';
+import { UserDirectory } from '../../identity/index.js';
 import { FeatureGate, OrganizationLimits } from '../../platform-settings/index.js';
 import {
   MemberNotFoundError,
@@ -64,17 +64,14 @@ export class OrganizationsService {
     private readonly tenant: TenantContext,
     private readonly limits: OrganizationLimits,
     private readonly features: FeatureGate,
-    private readonly signIn: SignInMethodPolicy,
     private readonly rules: SettingChangeRules,
   ) {}
 
   /**
-   * Decision 496: within how many organisations one account may belong to. Its owner must be able
-   * to sign in again, with more than a code (decision 1058).
+   * Decision 496: within how many organisations one account may belong to. Any account may make
+   * one: every way in is a lasting one since nobody has a password (ADR 0015).
    */
   async create(input: CreateOrganizationInput, ownerId: string): Promise<Organization> {
-    await this.signIn.assertLasting(ownerId);
-
     const max = await this.limits.accountLimit();
 
     return this.organizations.createWithOwner(input, ownerId, {

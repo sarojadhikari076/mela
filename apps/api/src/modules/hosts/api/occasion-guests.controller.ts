@@ -5,10 +5,13 @@ import {
   inviteContactsSchema,
   invitedContactsSchema,
   keptContactsSchema,
+  sendInvitationsSchema,
+  sentInvitationsSchema,
   type FamilyGuests,
   type HouseholdView,
   type InvitedContacts,
   type KeptContacts,
+  type SentInvitations,
 } from '@mela/contracts';
 import { Body, Controller, Delete, Get, Header, HttpCode, Param, Post, Put } from '@nestjs/common';
 import { ApiNoContentResponse, ApiTags } from '@nestjs/swagger';
@@ -22,6 +25,7 @@ import { ORDER_LOOKUP_LIMIT, PHONE_CODE_LIMIT } from '#core/rate-limit/rate-limi
 import { GuestContacts } from '../application/guest-contacts.js';
 import { GuestFunctions } from '../application/guest-functions.js';
 import { Households } from '../application/households.service.js';
+import { InvitationSends } from '../application/invitation-sends.js';
 
 class FamilyGuestsDto extends createZodDto(familyGuestsSchema) {}
 class HouseholdInputDto extends createZodDto(householdInputSchema) {}
@@ -29,6 +33,8 @@ class HouseholdDto extends createZodDto(householdSchema) {}
 class InviteContactsDto extends createZodDto(inviteContactsSchema) {}
 class InvitedContactsDto extends createZodDto(invitedContactsSchema) {}
 class KeptContactsDto extends createZodDto(keptContactsSchema) {}
+class SendInvitationsDto extends createZodDto(sendInvitationsSchema) {}
+class SentInvitationsDto extends createZodDto(sentInvitationsSchema) {}
 
 /**
  * A function's guest list (decision 1121), for any function, a palace's or one no venue booked:
@@ -44,6 +50,7 @@ export class OccasionGuestsController {
     private readonly functions: GuestFunctions,
     private readonly households: Households,
     private readonly contacts: GuestContacts,
+    private readonly sends: InvitationSends,
   ) {}
 
   @Get('guests')
@@ -107,6 +114,22 @@ export class OccasionGuestsController {
     @Param('householdId') householdId: string,
   ): Promise<void> {
     return this.functions.open(occasionId, (at) => this.households.remove(at, householdId));
+  }
+
+  /**
+   * "Send invitations" (ADR 0015): the households named, or every one not sent yet, each delivered
+   * its own link by the best way Mela has to reach it, in the background.
+   */
+  @Post('invitations')
+  @RequireOccasion('GUESTS')
+  @HttpCode(202)
+  @ZodResponse({ status: 202, type: SentInvitationsDto })
+  @ApiProblems('conflict', 'unprocessable')
+  sendInvitations(
+    @Param('occasionId') occasionId: string,
+    @Body() body: SendInvitationsDto,
+  ): Promise<SentInvitations> {
+    return this.functions.open(occasionId, (at) => this.sends.send(at, body));
   }
 
   /** Only a palace's function: Mela texts on the venue's plan (decisions 738 and 1121). */

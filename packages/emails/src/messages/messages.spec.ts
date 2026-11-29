@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { complaintsNe } from './complaints-ne.js';
 import { complaintsEn } from './complaints.js';
 import { en } from './en.js';
+import { invitationsNe } from './invitations-ne.js';
+import { invitationsEn } from './invitations.js';
 import { moneyNe } from './money-ne.js';
 import { moneyEn } from './money.js';
 import { myDataNe } from './my-data-ne.js';
@@ -34,6 +36,7 @@ describe('the team’s and accounts’ emails in Nepali', () => {
     expect(translationProblems(staffEn, staffNe)).toEqual([]);
     expect(translationProblems(complaintsEn, complaintsNe)).toEqual([]);
     expect(translationProblems(pushEn, pushNe)).toEqual([]);
+    expect(translationProblems(invitationsEn, invitationsNe)).toEqual([]);
   });
 
   it('share no namespace with a buyer’s, so neither overwrites the other', () => {
@@ -44,6 +47,7 @@ describe('the team’s and accounts’ emails in Nepali', () => {
       ...Object.keys(staffEn),
       ...Object.keys(complaintsEn),
       ...Object.keys(pushEn),
+      ...Object.keys(invitationsEn),
     ];
 
     expect(namespaces.filter((name, index) => namespaces.indexOf(name) !== index)).toEqual([]);

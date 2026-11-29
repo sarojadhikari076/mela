@@ -11,6 +11,8 @@ model Contact {
   invited   Int      @default(1)
   // E.164, or none.
   phone     String?
+  // Lower case, or none: where an invitation is emailed when no account has the mobile (ADR 0015).
+  email     String?
   // The account's own words for it, such as "Mother's side": up to eight.
   tags      String[] @default([])
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz

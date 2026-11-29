@@ -31,23 +31,21 @@ const APP = join(HERE, 'app');
  */
 const WITHOUT_LOADING: Record<string, string> = {
   '(auth)/sign-in': 'A form. Nothing is read before it draws.',
-  '(auth)/sign-in/verify': 'A code field, with the challenge already in the session.',
   '(auth)/sign-up': 'A form, with the provider buttons rendered statically beside it.',
-  '(auth)/forgot-password': 'One address field, which answers the same way for any address.',
   '(add-account)/add-account': 'The sign-in form again, for another account beside this one.',
-  '(add-account)/add-account/verify': 'The code field again, for the account being added.',
-  '(password)/reset-password': 'A form, with the token in the URL fragment.',
   '(invite)/invite':
     'Reads its preview in the browser from a fragment token, so the server has nothing to wait ' +
     'for. Doc 18 open question 8 is about moving that read, and the loading state comes with it.',
   '(setup)/organizations/new': 'A form, shown when somebody has no organisation yet.',
+  '(account)/welcome':
+    'Three ways to set up a business, named for the account the layout has already read.',
 
   '(setup)/switch/confirm':
     'One button, naming teams from the account the layout has already read, so nothing is left to wait for.',
   '(app)/events/new': 'The event form, with nothing to read until it is saved.',
   '(app)/bad-request': 'A static screen explaining a bad link.',
   '(platform)/platform/two-step':
-    'A static screen asking for a second step, from the account the layout has already read.',
+    'The step-up form, set up or verify as the account the layout has already read says.',
   '(app)/events/[eventSlug]/(detail)/preview':
     'An iframe of the storefront. The frame draws immediately and the page inside it has its own ' +
     'loading state, so a skeleton here would cover a working preview.',

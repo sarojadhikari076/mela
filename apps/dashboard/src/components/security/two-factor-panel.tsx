@@ -1,190 +1,144 @@
 'use client';
 
-import { Key, ShieldCheck, TrashBin } from '@gravity-ui/icons';
+import { Key, TrashBin } from '@gravity-ui/icons';
 import { Button, Paragraph, toast } from '@heroui/react';
-import { StatusChip, useFocusOnChange } from '@mela/ui';
+import { PendingButton, Problem, StatusChip, useFocusOnChange } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import QRCode from 'qrcode';
 import { useState } from 'react';
 
 import { authClient } from '../../lib/browser/auth-client';
 import { useAuthCalls } from '../../lib/browser/use-auth-calls';
+import { ConfirmDialog } from '../../shared/confirm-dialog';
 import { Panel } from '../../shared/panel';
 
-import { BackupCodes, PasswordStep, ScanStep, type Step } from './two-factor-steps';
+import { BackupCodes, SetUpTwoFactor } from './two-factor-steps';
 
 export type TwoFactorPanelProps = {
   isEnabled: boolean;
-  hasPassword: boolean;
-  /** A role this person holds needs it, so turning it off locks them out of that organisation. */
+  /** A role this person holds needs it, so turning it off stops that work until it's back. */
   isRequired: boolean;
-  /** Signs in by a code to this mobile, which already asks for the phone (decision 1123). */
-  byMobile?: boolean;
 };
 
-export function TwoFactorPanel({
-  isEnabled,
-  hasPassword,
-  isRequired,
-  byMobile = false,
-}: TwoFactorPanelProps) {
+type ManageProps = { isRequired: boolean; onChanged: () => void };
+
+/** With the app set up: new backup codes, or turning it off. Neither asks for a password. */
+function ManageTwoFactor({ isRequired, onChanged }: ManageProps) {
   const t = useTranslations('security.twoFactor');
   const { runAuthCall, runAuthCallFor } = useAuthCalls();
-  const router = useRouter();
-  const [step, setStep] = useState<Step>({ kind: 'idle' });
-  const heading = useFocusOnChange(step.kind);
-  const cancel = () => {
-    setStep({ kind: 'idle' });
-  };
+  const [codes, setCodes] = useState<string[] | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [isMaking, setIsMaking] = useState(false);
+  const [isTurningOff, setIsTurningOff] = useState(false);
+  const focusRef = useFocusOnChange<HTMLDivElement>(codes === null);
 
-  async function start(password: string): Promise<string | null> {
-    const result = await runAuthCallFor(() => authClient.twoFactor.enable({ password }));
+  async function newCodes() {
+    setProblem(null);
+    setIsMaking(true);
+
+    const result = await runAuthCallFor(() => authClient.twoFactor.generateBackupCodes({}));
+
+    setIsMaking(false);
 
     if (!result.ok) {
-      return result.message;
+      setProblem(result.message);
+      return;
     }
 
-    // Email codes are switched off on the API, so this is always an authenticator app.
-    if (result.data.method !== 'totp') {
-      return t('needsApp');
-    }
-
-    const { totpURI, backupCodes } = result.data;
-
-    setStep({
-      kind: 'scan',
-      uri: totpURI,
-      qr: await QRCode.toDataURL(totpURI, { margin: 1, width: 352 }),
-      secret: new URL(totpURI).searchParams.get('secret') ?? '',
-      backupCodes,
-    });
-
-    return null;
+    setCodes(result.data.backupCodes);
   }
 
-  async function turnOff(password: string): Promise<string | null> {
-    const failure = await runAuthCall(() => authClient.twoFactor.disable({ password }));
+  async function turnOff(): Promise<string | null> {
+    const failure = await runAuthCall(() => authClient.twoFactor.disable({}));
 
     if (!failure) {
       toast.success(t('turnedOff'));
-      cancel();
-      router.refresh();
+      onChanged();
     }
 
     return failure;
   }
 
-  async function newCodes(password: string): Promise<string | null> {
-    const result = await runAuthCallFor(() =>
-      authClient.twoFactor.generateBackupCodes({ password }),
-    );
+  return (
+    <div ref={focusRef} className="outline-none" tabIndex={-1}>
+      {codes ? (
+        <BackupCodes
+          codes={codes}
+          onDone={() => {
+            setCodes(null);
+          }}
+        />
+      ) : (
+        <div className="flex flex-col items-start gap-4">
+          {problem && <Problem message={problem} />}
+          {isRequired && <Paragraph size="sm">{t('enabledRequired')}</Paragraph>}
+          <div className="flex flex-wrap gap-2">
+            <PendingButton
+              icon={Key}
+              isPending={isMaking}
+              size="sm"
+              variant="secondary"
+              onPress={() => void newCodes()}
+            >
+              {t('newCodes')}
+            </PendingButton>
+            <Button
+              size="sm"
+              variant="danger-soft"
+              onPress={() => {
+                setIsTurningOff(true);
+              }}
+            >
+              <TrashBin aria-hidden />
+              {t('turnOff')}
+            </Button>
+          </div>
+        </div>
+      )}
+      {isTurningOff && (
+        <ConfirmDialog
+          body={isRequired ? t('turnOffRequired') : t('turnOffBody')}
+          confirm={t('turnOff')}
+          title={t('turnOffTitle')}
+          onClose={() => {
+            setIsTurningOff(false);
+          }}
+          onConfirm={turnOff}
+        />
+      )}
+    </div>
+  );
+}
 
-    if (!result.ok) {
-      return result.message;
-    }
-
-    setStep({ kind: 'codes', backupCodes: result.data.backupCodes });
-
-    return null;
-  }
-
-  const finished = () => {
-    cancel();
+/**
+ * Two-step with an authenticator app (ADR 0015): asked once a sign-in before refunds, payouts and
+ * team changes, of owners, admins and finance who signed in with a code. Anyone may set it up.
+ */
+export function TwoFactorPanel({ isEnabled, isRequired }: TwoFactorPanelProps) {
+  const t = useTranslations('security.twoFactor');
+  const router = useRouter();
+  const refresh = () => {
     router.refresh();
   };
 
-  const status = (
-    <StatusChip tone={isEnabled ? 'live' : isRequired ? 'attention' : 'neutral'}>
-      {isEnabled ? t('on') : isRequired ? t('needed') : t('off')}
-    </StatusChip>
-  );
-
-  let body;
-
-  if (!hasPassword && byMobile) {
-    body = <Paragraph size="sm">{t('byMobile')}</Paragraph>;
-  } else if (!hasPassword) {
-    body = <Paragraph size="sm">{t('providerOnly')}</Paragraph>;
-  } else if (step.kind === 'password') {
-    body = (
-      <PasswordStep
-        danger={step.then === 'disable'}
-        submitLabel={
-          step.then === 'enable'
-            ? t('continue')
-            : step.then === 'disable'
-              ? t('turnOff')
-              : t('makeCodes')
-        }
-        onCancel={cancel}
-        onSubmit={step.then === 'enable' ? start : step.then === 'disable' ? turnOff : newCodes}
-      />
-    );
-  } else if (step.kind === 'scan') {
-    body = (
-      <ScanStep
-        step={step}
-        onVerified={() => {
-          toast.success(t('turnedOn'));
-          setStep({ kind: 'codes', backupCodes: step.backupCodes });
-        }}
-      />
-    );
-  } else if (step.kind === 'codes') {
-    body = <BackupCodes codes={step.backupCodes} onDone={finished} />;
-  } else if (isEnabled) {
-    body = (
-      <div className="flex flex-col items-start gap-4">
-        {isRequired && <Paragraph size="sm">{t('enabledRequired')}</Paragraph>}
-        <div className="flex flex-wrap gap-2">
-          <Button
-            size="sm"
-            variant="secondary"
-            onPress={() => {
-              setStep({ kind: 'password', then: 'codes' });
-            }}
-          >
-            <Key aria-hidden />
-            {t('newCodes')}
-          </Button>
-          <Button
-            size="sm"
-            variant="danger-soft"
-            onPress={() => {
-              setStep({ kind: 'password', then: 'disable' });
-            }}
-          >
-            <TrashBin aria-hidden />
-            {t('turnOff')}
-          </Button>
-        </div>
-      </div>
-    );
-  } else {
-    body = (
-      <div className="flex flex-col items-start gap-4">
-        {isRequired && <Paragraph size="sm">{t('introRequired')}</Paragraph>}
-        <Button
-          onPress={() => {
-            setStep({ kind: 'password', then: 'enable' });
-          }}
-        >
-          <ShieldCheck aria-hidden />
-          {t('setUp')}
-        </Button>
-      </div>
-    );
-  }
-
   return (
     <Panel
-      action={byMobile ? undefined : status}
+      action={
+        <StatusChip tone={isEnabled ? 'live' : isRequired ? 'attention' : 'neutral'}>
+          {isEnabled ? t('on') : isRequired ? t('needed') : t('off')}
+        </StatusChip>
+      }
       description={t('description')}
-      headingRef={heading}
       title={t('title')}
     >
-      {body}
+      {isEnabled ? (
+        <ManageTwoFactor isRequired={isRequired} onChanged={refresh} />
+      ) : (
+        <SetUpTwoFactor
+          intro={isRequired && <Paragraph size="sm">{t('introRequired')}</Paragraph>}
+          onDone={refresh}
+        />
+      )}
     </Panel>
   );
 }

@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from 'expo-router';
 
-import { ContactPickerRoute } from '../../../features/family/contact-picker-route';
+import { ContactPickerRoute } from '../../../features/contacts/contact-picker-route';
 import { familyPageGuests } from '../../../shared/family/guests-calls';
 import { useFunctionAccess } from '../../../shared/family/use-family';
 import { FunctionNotOpen } from '../../../shared/family/with-function';

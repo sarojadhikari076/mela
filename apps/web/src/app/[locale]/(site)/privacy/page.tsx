@@ -36,7 +36,8 @@ const SECTIONS: readonly LegalSection[] = [
     clauses: [
       bullets([
         'If you buy a ticket: your name, email address, phone number and billing address, what you bought and what you paid, the answers you gave to the organiser’s questions, and the names and email addresses of anyone you bought for.',
-        'If you have an account: your name, email address, password (stored only as an Argon2id hash), your two-step verification setup, which organisations you belong to and your role in each.',
+        'If you have an account: your name, the email addresses and mobiles you proved with a code, any Google or Apple account you connected, your two-step verification setup, which organisations you belong to and your role in each. There is no password: you sign in with a code each time.',
+        'If you plan a function: the function, its guest list and the contacts you keep, which are the names, mobiles and email addresses you type in or pick from your phone. Only the people you pick leave your phone. We use them to send your invitations, they are in your copy of your data, and they are erased with your account.',
         'If you work a door: the scans you make, which gate you were on, and the device you used.',
         'Technical information whenever anyone uses the site: the IP address a request came from, the pages asked for, and the time. We use it for rate limits, for security, and to find faults.',
         'Records of actions taken in an organiser’s account, in an audit log, including who did it and from what IP address.',
@@ -57,6 +58,7 @@ const SECTIONS: readonly LegalSection[] = [
         'To keep accounting and tax records of sales: because we have a legal obligation to.',
         'To stop fraud, abuse and oversold events, and to keep the service secure and working: because we have a legitimate interest in doing so, and so do you.',
         'To email a ticket to someone whose address a buyer gave us: because we have a legitimate interest in the person getting the ticket they are meant to have. That email says who gave us their address.',
+        'To send an invitation to someone a family added to its guest list, by the Mela app, email or text: because the family and the guest have a legitimate interest in the guest getting the invitation they are meant to have. The invitation says whose function it is.',
         'To hold answers about health, access needs or diet: with explicit consent, given when the question is answered.',
       ]),
       text('We do not use your information to advertise to you, and we do not sell it to anybody.'),

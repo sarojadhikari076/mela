@@ -1,12 +1,11 @@
 import { createOrganisation, signUpAndConfirm } from './sign-up';
-import { expect, organizationName, PASSWORD, test, type Page } from './support';
+import { expect, organizationName, signInByEmail, test, type Page } from './support';
 
 /** A new person, because a name changed on a shared account would change it for every test. */
 async function signUp(page: Page, name: string): Promise<void> {
   await signUpAndConfirm(page, {
     name: name,
     email: `e2e-account-${String(Date.now())}@example.com`,
-    password: PASSWORD,
   });
 }
 
@@ -70,7 +69,7 @@ test('a new organisation is shown the way to its first sale', async ({ page }) =
 test('someone deletes their own account, and can’t sign in with it again', async ({ page }) => {
   const email = `e2e-delete-${String(Date.now())}@example.com`;
 
-  await signUpAndConfirm(page, { name: 'Leaving Soon', email, password: PASSWORD });
+  await signUpAndConfirm(page, { name: 'Leaving Soon', email });
   await page.goto('/account');
   await page.getByRole('button', { name: 'Delete account' }).click();
 
@@ -82,8 +81,8 @@ test('someone deletes their own account, and can’t sign in with it again', asy
   await confirm.click();
   await expect(page).toHaveURL(/\/sign-in/);
 
-  await page.getByLabel('Email', { exact: true }).fill(email);
-  await page.getByLabel('Password').fill(PASSWORD);
-  await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(/\/sign-in/);
+  // Its address makes a new, empty account rather than opening the old one: the person who
+  // signed up is gone, with everything of theirs.
+  await signInByEmail(page, email);
+  await expect(page.getByRole('heading', { name: 'What should we call you?' })).toBeVisible();
 });

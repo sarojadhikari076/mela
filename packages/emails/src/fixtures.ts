@@ -1,8 +1,6 @@
 import type { Language } from '@mela/contracts';
 
 import {
-  renderPasswordChangedEmail,
-  renderPasswordResetEmail,
   renderSignInMethodEmail,
   renderTwoFactorChangedEmail,
   renderWelcomeEmail,
@@ -23,6 +21,7 @@ import {
 } from './buyer-notices.js';
 import { renderComplaintReceivedEmail, renderComplaintReplyEmail } from './complaint-emails.js';
 import type { EmailSite } from './components/layout.js';
+import { renderFunctionInvitationEmail } from './invitation-emails.js';
 import {
   renderIssueReceivedEmail,
   renderIssueUpdateEmail,
@@ -195,6 +194,32 @@ function buyerFixtures(language: Language): Record<string, () => Promise<Rendere
   };
 }
 
+/** A household's invitation (ADR 0015), to a function at home and to a palace's. */
+function invitationFixtures(language: Language): Record<string, () => Promise<RenderedEmail>> {
+  return {
+    'function-invitation': () =>
+      renderFunctionInvitationEmail({
+        site: PREVIEW_SITE,
+        language,
+        functionName: 'आरवको व्रतबन्ध',
+        householdName: 'Bhandari family, Dhulikhel',
+        date: '2026-12-19',
+        place: { localLevel: 'Budhanilkantha', ward: 4 },
+        link: `${PREVIEW_SITE.webUrl}/ne/i/0198c0de-0000-7000-8000-000000000001#k3y`,
+      }),
+    'function-invitation-palace': () =>
+      renderFunctionInvitationEmail({
+        site: PREVIEW_SITE,
+        language,
+        functionName: 'Shrestha family',
+        householdName: 'Thapa family',
+        date: null,
+        place: { venue: 'Utsav Party Palace' },
+        link: `${PREVIEW_SITE.webUrl}/ne/i/0198c0de-0000-7000-8000-000000000002#k3y`,
+      }),
+  };
+}
+
 /** A buyer's complaint to Mela: the receipt with its due date, and Mela's reply (decision 501). */
 function complaintFixtures(language: Language): Record<string, () => Promise<RenderedEmail>> {
   return {
@@ -277,25 +302,10 @@ function reportFixtures(language: Language): Record<string, () => Promise<Render
   };
 }
 
-/** A person’s own account: the welcome, passwords, two-step and sign-in methods. */
+/** A person’s own account: the welcome, two-step and sign-in methods. */
 function accountFixtures(language: Language): Record<string, () => Promise<RenderedEmail>> {
   return {
     welcome: () => renderWelcomeEmail({ language, site: PREVIEW_SITE, name: 'Alex' }),
-    'password-reset': () =>
-      renderPasswordResetEmail({
-        language,
-        site: PREVIEW_SITE,
-        name: 'Alex',
-        url: `${PREVIEW_SITE.dashboardUrl}/reset-password#token`,
-        minutes: 30,
-      }),
-    'password-changed': () =>
-      renderPasswordChangedEmail({
-        language,
-        site: PREVIEW_SITE,
-        name: 'Alex',
-        resetUrl: `${PREVIEW_SITE.dashboardUrl}/forgot-password`,
-      }),
     'two-factor-on': () =>
       renderTwoFactorChangedEmail({
         language,
@@ -465,6 +475,7 @@ export const EMAIL_FIXTURES: Record<string, () => Promise<RenderedEmail>> = {
   ...teamFixtures('en'),
   ...staffFixtures('en'),
   ...buyerFixtures('en'),
+  ...invitationFixtures('en'),
   // To Mela's own support inbox, which reads English, so it has no Nepali preview.
   'refund-by-hand': () =>
     renderRefundByHandEmail({
@@ -486,4 +497,5 @@ export const NEPALI_FIXTURES: Record<string, () => Promise<RenderedEmail>> = {
   ...teamFixtures('ne'),
   ...staffFixtures('ne'),
   ...buyerFixtures('ne'),
+  ...invitationFixtures('ne'),
 };

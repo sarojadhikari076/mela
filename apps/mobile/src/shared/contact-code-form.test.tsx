@@ -1,10 +1,10 @@
 import { describe, expect, it, jest } from '@jest/globals';
+import type { CodeContact, CodeOutcome } from '@mela/native/contact-code';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 
 import { renderScreen } from '../../test/render';
 
 import { ContactCodeForm } from './contact-code-form';
-import type { CodeContact, CodeOutcome } from './use-contact-code';
 
 const went = (): Promise<CodeOutcome> => Promise.resolve({ problem: null });
 

@@ -6,13 +6,14 @@ import {
   expect,
   fillDateTime,
   followLink,
+  signInByEmail,
   STORAGE_STATE,
   test,
   type Page,
 } from './support';
 
 const SHOTS = 'test-results/screenshots';
-const SUPPORT = { email: 'support@mela.com', password: 'Admin@123' };
+const SUPPORT = { email: 'support@mela.com' };
 
 /** Puts the hold back as seeded, so a test that failed halfway can't fail the next. */
 async function resetHold(request: APIRequestContext) {
@@ -83,9 +84,7 @@ test.describe('Mela’s settings and notices, as a platform admin', () => {
 
 async function signInAsSupport(page: Page) {
   await page.goto('/sign-in');
-  await page.getByLabel('Email', { exact: true }).fill(SUPPORT.email);
-  await page.getByLabel('Password').fill(SUPPORT.password);
-  await page.getByRole('button', { name: 'Sign in' }).click();
+  await signInByEmail(page, SUPPORT.email);
   await expect(page).not.toHaveURL(/sign-in/);
 }
 

@@ -1,3 +1,4 @@
+import { accountControllerUpdate, attempt } from '@mela/api-client';
 import {
   AUTH_BASE_PATH,
   STOREFRONT_SIGNED_IN_COOKIE,
@@ -5,6 +6,8 @@ import {
   type LookupContactInput,
 } from '@mela/contracts';
 import { z } from 'zod';
+
+import { browserApi } from './browser-api';
 
 /** Said on the window when a call may have signed this browser in or out, for the header. */
 export const SIGNED_IN_CHANGED = 'mela:signed-in-changed';
@@ -52,25 +55,23 @@ export function sendSignInCode(contact: LookupContactInput): Promise<AuthAnswer>
     : authCall('/phone-number/send-otp', { phoneNumber: contact.phone, country: contact.country });
 }
 
-/** Signs in, or up, with the code. A team's account or one with two-step is refused (1034). */
-export function signInWithCode(contact: LookupContactInput, code: string): Promise<AuthAnswer> {
-  return 'email' in contact
+const twoStepSchema = z.object({ twoFactorRedirect: z.literal(true) });
+
+/**
+ * Signs in, or up, with the code (ADR 0015): the only way in on the storefront, with Google and
+ * Apple. An account with two-step that Better Auth asks it of answers with the step to take next.
+ */
+export async function signInWithCode(
+  contact: LookupContactInput,
+  code: string,
+): Promise<AuthAnswer & { needsTwoStep: boolean }> {
+  const answer = await ('email' in contact
     ? authCall('/sign-in/email-otp', { email: contact.email, otp: code })
     : authCall('/phone-number/verify', {
         phoneNumber: contact.phone,
         country: contact.country,
         code,
-      });
-}
-
-const twoStepSchema = z.object({ twoFactorRedirect: z.literal(true) });
-
-/** The password; for an account with two-step on, the answer asks for its code next. */
-export async function signInWithPassword(
-  email: string,
-  password: string,
-): Promise<AuthAnswer & { needsTwoStep: boolean }> {
-  const answer = await authCall('/sign-in/email', { email, password });
+      }));
 
   return { ...answer, needsTwoStep: twoStepSchema.safeParse(answer.data).success };
 }
@@ -105,8 +106,16 @@ export function signOutBuyer(): Promise<AuthAnswer> {
   return authCall('/sign-out', {});
 }
 
-export function saveBuyerName(name: string): Promise<AuthAnswer> {
-  return authCall('/update-user', { name });
+/**
+ * Changes the account's name on the takers' side, `PATCH /v1/account` (ADR 0015): Better Auth's
+ * own `/update-user` is closed, so every app's name goes through the shared schema.
+ */
+export async function saveBuyerName(name: string): Promise<boolean> {
+  const result = await attempt(() =>
+    accountControllerUpdate({ client: browserApi, body: { name } }),
+  );
+
+  return result.ok;
 }
 
 /**
@@ -126,5 +135,5 @@ const isOwnPage = (next: string) => /^\/(?![/\\])/.test(next) && !/[\s\\\p{Cc}]/
 
 /** An address a sign-in may return to: one of this site's own pages, never another site. */
 export function returnPath(next: string | null): string {
-  return next !== null && isOwnPage(next) ? next : '/account';
+  return next !== null && isOwnPage(next) ? next : '/me';
 }

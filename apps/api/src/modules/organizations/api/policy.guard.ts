@@ -31,7 +31,12 @@ import {
 import { EventIdRequiredError, EventNotAssignedError } from '#core/tenancy/event-scope.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 
-import { TwoFactorPolicy, UserDirectory, type SessionUser } from '../../identity/index.js';
+import {
+  TwoFactorPolicy,
+  UserDirectory,
+  type SessionStrength,
+  type SessionUser,
+} from '../../identity/index.js';
 import {
   FeatureGate,
   ReadOnlyViewError,
@@ -71,7 +76,15 @@ type AuthorizedRequest = {
   params: { orgId?: string; eventId?: string };
   ip?: string;
   user?: (SessionUser & { name: string; email: string }) | null;
+  /**
+   * What Better Auth's guard read for the request, its session row beside its user: the row says
+   * how the session began and whether it passed two-step (ADR 0015).
+   */
+  session?: { session?: SessionStrength } | null;
 };
+
+/** The session row of a signed-in request, or null for one that isn't. */
+const sessionOf = (request: AuthorizedRequest): SessionStrength => request.session?.session ?? null;
 
 /**
  * Deny by default: a route with no policy can't be reached. Better Auth's guard resolves the
@@ -120,7 +133,7 @@ export class PolicyGuard implements CanActivate {
     }
 
     if (policy.kind === 'platform') {
-      await this.authorizeStaff(request.user, policy.roles);
+      await this.authorizeStaff(request.user, sessionOf(request), policy.roles);
 
       return true;
     }
@@ -195,7 +208,7 @@ export class PolicyGuard implements CanActivate {
       return null;
     }
 
-    await this.twoFactor.assertForPlatform(user);
+    this.twoFactor.assertForPlatform(user, sessionOf(request));
 
     if (!READS.has(request.method)) {
       throw new ReadOnlyViewError();
@@ -229,7 +242,11 @@ export class PolicyGuard implements CanActivate {
    * Mela staff. Anyone else gets a 404, as for an organisation they're not in, so the
    * console's existence tells an outsider nothing. Doc 14, decision 270.
    */
-  private async authorizeStaff(user: SessionUser, roles: readonly string[]): Promise<void> {
+  private async authorizeStaff(
+    user: SessionUser,
+    session: SessionStrength,
+    roles: readonly string[],
+  ): Promise<void> {
     const access = await this.users.platformAccess(user.id);
 
     if (!access?.role || access.isDisabled) {
@@ -240,7 +257,7 @@ export class PolicyGuard implements CanActivate {
       throw new ForbiddenException();
     }
 
-    await this.twoFactor.assertForPlatform(user);
+    this.twoFactor.assertForPlatform(user, session);
   }
 
   private async authorizeMember(
@@ -277,7 +294,7 @@ export class PolicyGuard implements CanActivate {
     // After the role check, so someone the route would refuse anyway learns nothing more. Only
     // for a change that moves money or the team (decision 596): reading asks for nothing.
     if (!READS.has(request.method) && actionNeedsTwoFactor(policy.action, policy.subject)) {
-      await this.twoFactor.assert(user, role);
+      this.twoFactor.assert(user, sessionOf(request), role);
     }
 
     this.tenant.enter(organizationId);

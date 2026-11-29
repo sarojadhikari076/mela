@@ -34,9 +34,7 @@ function NameEditor({ name, onSaved, onCancel }: EditorProps) {
   async function save(values: NameForm) {
     setError(null);
 
-    const answer = await saveBuyerName(values.name.trim()).catch(() => null);
-
-    if (answer?.error === null) {
+    if (await saveBuyerName(values.name.trim())) {
       onSaved();
     } else {
       setError(t('saveFailed'));

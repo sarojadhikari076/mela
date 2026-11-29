@@ -1,12 +1,7 @@
 import { BRAND_COLORS, CHALLENGE_AGE, INVITATION_VALID_DAYS } from '@mela/contracts';
 import { describe, expect, it } from 'vitest';
 
-import {
-  renderPasswordChangedEmail,
-  renderPasswordResetEmail,
-  renderTwoFactorChangedEmail,
-  renderWelcomeEmail,
-} from './account-emails.js';
+import { renderTwoFactorChangedEmail, renderWelcomeEmail } from './account-emails.js';
 import {
   renderAttendeeEmail,
   renderBuyerDataEmail,
@@ -22,6 +17,7 @@ import {
 } from './buyer-notices.js';
 import { COLORS, TONES } from './components/theme.js';
 import { EMAIL_FIXTURES, NEPALI_FIXTURES, ORDER_FIXTURE, PREVIEW_SITE } from './fixtures.js';
+import { renderFunctionInvitationEmail } from './invitation-emails.js';
 import {
   renderInvitationEmail,
   renderPayoutsChangedEmail,
@@ -377,6 +373,68 @@ describe('buyer notices', () => {
   });
 });
 
+describe('a household’s invitation (ADR 0015)', () => {
+  const invitation = {
+    site,
+    functionName: 'आरवको व्रतबन्ध',
+    householdName: 'Bhandari family',
+    date: '2026-12-19',
+    place: { localLevel: 'Budhanilkantha', ward: 4 },
+    link: `${site.webUrl}/ne/i/0198c0de-0000-7000-8000-000000000001#k3y`,
+  };
+
+  it('names the function, the day and the place, and opens the household’s own link', async () => {
+    const { subject, html, text } = await renderFunctionInvitationEmail({
+      ...invitation,
+      language: 'en',
+    });
+
+    expect(subject).toBe('आरवको व्रतबन्ध: you’re invited');
+    expect(text).toContain('Bhandari family, open your invitation');
+    expect(text).toContain('Budhanilkantha, ward 4');
+    expect(text).toContain('Sat 19 Dec');
+    expect(html).toContain(`href="${invitation.link}"`);
+    expect(html).toContain(`href="${site.webUrl}/app"`);
+  });
+
+  it('says what isn’t decided yet, and names a palace by its name', async () => {
+    const { subject, text } = await renderFunctionInvitationEmail({
+      ...invitation,
+      language: 'en',
+      functionName: '',
+      date: null,
+      place: { venue: 'Utsav Party Palace' },
+    });
+
+    expect(subject).toBe('You’re invited');
+    expect(text).toContain('Still to be decided');
+    expect(text).toContain('Utsav Party Palace');
+    expect(text).toContain('A family added your address');
+  });
+
+  it('is in Nepali for a Nepali reader, with the Nepali app page', async () => {
+    const { subject, html, text } = await renderFunctionInvitationEmail({
+      ...invitation,
+      language: 'ne',
+    });
+
+    expect(subject).toBe('आरवको व्रतबन्ध: तपाईंलाई निम्तो छ');
+    expect(text).toContain('Budhanilkantha, वडा नं. ४');
+    expect(html).toContain(`href="${site.webUrl}/ne/app"`);
+  });
+
+  it('escapes what a family typed', async () => {
+    const { html } = await renderFunctionInvitationEmail({
+      ...invitation,
+      language: 'en',
+      functionName: INJECTION,
+      householdName: INJECTION,
+    });
+
+    expect(html).not.toContain(INJECTION);
+  });
+});
+
 describe('my data code emails', () => {
   const args = { site, language: 'en', code: 'R4T9WP', minutes: 15 } as const;
 
@@ -450,34 +508,6 @@ describe('account emails', () => {
     expect(text).toContain('Connect Stripe');
   });
 
-  it('links to the reset page with the token in the fragment, and says how long it lasts', async () => {
-    const { subject, html, text } = await renderPasswordResetEmail({
-      language: 'en',
-      site,
-      name: 'Alex',
-      url: `${site.dashboardUrl}/reset-password#token`,
-      minutes: 30,
-    });
-
-    expect(subject).toBe('Reset your Mela password');
-    expect(html).toContain(`href="${site.dashboardUrl}/reset-password#token"`);
-    expect(text).toContain('30 minutes');
-    expect(text).toContain("If you didn't ask for this");
-  });
-
-  it('says a password changed and how to take the account back', async () => {
-    const { subject, html, text } = await renderPasswordChangedEmail({
-      language: 'en',
-      site,
-      name: 'Alex',
-      resetUrl: `${site.dashboardUrl}/forgot-password`,
-    });
-
-    expect(subject).toBe('Your Mela password was changed');
-    expect(html).toContain(`href="${site.dashboardUrl}/forgot-password"`);
-    expect(text).toContain('every device was signed out');
-  });
-
   it('warns when two-step verification is turned off', async () => {
     const { subject, text } = await renderTwoFactorChangedEmail({
       language: 'en',
@@ -491,14 +521,8 @@ describe('account emails', () => {
     expect(text).toContain('Wasn’t you?');
   });
 
-  it.each([renderWelcomeEmail, renderPasswordResetEmail])('escapes a name', async (render) => {
-    const { html } = await render({
-      site,
-      language: 'en',
-      name: INJECTION,
-      url: 'https://x',
-      minutes: 1,
-    });
+  it('escapes a name', async () => {
+    const { html } = await renderWelcomeEmail({ site, language: 'en', name: INJECTION });
 
     expect(html).not.toContain('<script>alert');
   });

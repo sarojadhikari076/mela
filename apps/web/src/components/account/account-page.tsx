@@ -1,144 +1,24 @@
 'use client';
 
-import { ArrowRightFromSquare, ChevronRight, House } from '@gravity-ui/icons';
-import { Button, Heading, Paragraph, Skeleton } from '@heroui/react';
-import type { AccountDeletion, AccountFamilySessions } from '@mela/contracts';
-import { EmptyState, Problem, PageTitle } from '@mela/ui';
+import { ArrowRightFromSquare } from '@gravity-ui/icons';
+import { Button, Paragraph } from '@heroui/react';
+import { accountControllerListContacts } from '@mela/api-client';
+import { accountContactListSchema, type AccountDeletion } from '@mela/contracts';
+import { PageTitle } from '@mela/ui';
 import { useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { Link, useRouter } from '../../i18n/navigation';
+import { browserApi } from '../../lib/browser-api';
 import { signOutBuyer } from '../../lib/buyer-auth';
 import { forgetFamilySession } from '../family/family-session';
-import { Orders } from '../found-orders';
+import { useMe } from '../me/shell/me-session';
+import { ReadStates } from '../me/ui/read-states';
+import { useRead } from '../me/use-read';
 
 import { AccountContacts } from './account-contacts';
 import { YourData } from './account-data';
 import { AccountName } from './account-name';
-import { useAccount, type AccountData } from './use-account';
-
-const SECTION_TITLE = 'text-lg font-semibold';
-
-type TicketsProps = { orders: AccountData['orders'] };
-
-/** Every order on the account's proved contacts, newest first, each opening its tickets. */
-function MyTickets({ orders }: TicketsProps) {
-  const t = useTranslations('account.page');
-
-  return (
-    <section aria-labelledby="account-tickets" className="flex flex-col gap-3">
-      <Heading className={SECTION_TITLE} id="account-tickets" level={2}>
-        {t('tickets')}
-      </Heading>
-      {orders.length > 0 ? (
-        <Orders orders={orders} />
-      ) : (
-        <EmptyState
-          action={
-            <Link className="font-medium underline underline-offset-2" href="/events">
-              {t('browse')}
-            </Link>
-          }
-          title={t('noTickets')}
-        >
-          {t('noTicketsBody')}
-        </EmptyState>
-      )}
-    </section>
-  );
-}
-
-type FunctionsProps = { families: AccountFamilySessions['items'] };
-
-/**
- * The functions each proved mobile reaches (decision 923), which open in the dashboard's Mine since
- * Phase A's A3 (decision 1125), signed in there by the same mobile.
- */
-function MyFunctions({ families }: FunctionsProps) {
-  const t = useTranslations('account.page');
-
-  return (
-    <section aria-labelledby="account-functions" className="flex flex-col gap-3">
-      <div className="flex flex-col gap-1">
-        <Heading className={SECTION_TITLE} id="account-functions" level={2}>
-          {t('functions')}
-        </Heading>
-        <Paragraph className="text-muted" size="sm">
-          {t('functionsNote')}
-        </Paragraph>
-      </div>
-      <ul className="flex flex-col divide-y divide-separator overflow-hidden rounded-lg border border-border bg-surface">
-        {families.map(({ phone }) => (
-          <li key={phone}>
-            {/* The storefront's door, which goes on to Mine in this page's language (1125). */}
-            <Link
-              className="flex w-full items-center gap-3 p-4 text-start transition-colors hover:bg-surface-secondary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
-              href="/functions"
-            >
-              <House aria-hidden className="shrink-0 text-muted" />
-              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="font-semibold">{t('openFunctions')}</span>
-                <span className="text-sm text-muted">{t('bookedWith', { phone })}</span>
-              </span>
-              <ChevronRight aria-hidden className="shrink-0 text-muted" />
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-type ReadyProps = {
-  data: AccountData;
-  onChanged: () => void;
-  onDeleted: (result: AccountDeletion) => void;
-};
-
-function Ready({ data, onChanged, onDeleted }: ReadyProps) {
-  const t = useTranslations('account.page');
-  const router = useRouter();
-  const [isSigningOut, setIsSigningOut] = useState(false);
-  const { session, contacts, orders, families } = data;
-  const signsInWith = contacts.find(({ id }) => id === null);
-
-  return (
-    <div className="flex flex-col gap-10">
-      <div className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1">
-          <PageTitle density="public">{t('title')}</PageTitle>
-          <Paragraph className="text-muted">
-            {t('signedInAs', { who: contacts[0]?.value ?? session.user.email })}
-          </Paragraph>
-        </div>
-        <AccountName name={session.user.name} onSaved={onChanged} />
-      </div>
-      <MyTickets orders={orders} />
-      {families.length > 0 && <MyFunctions families={families} />}
-      <AccountContacts contacts={contacts} onChanged={onChanged} />
-      {signsInWith && <YourData signsInWith={signsInWith} onDeleted={onDeleted} />}
-      <Button
-        className="self-start"
-        isPending={isSigningOut}
-        variant="secondary"
-        onPress={() => {
-          setIsSigningOut(true);
-          // A family's proof this account opened goes too, so the next person here finds nothing.
-          forgetFamilySession();
-          void signOutBuyer()
-            .catch(() => null)
-            .then(() => {
-              router.replace('/');
-              router.refresh();
-            });
-        }}
-      >
-        <ArrowRightFromSquare aria-hidden />
-        {t('signOut')}
-      </Button>
-    </div>
-  );
-}
 
 type DeletedProps = { result: AccountDeletion };
 
@@ -164,64 +44,79 @@ function Deleted({ result }: DeletedProps) {
   );
 }
 
-function Loading() {
-  return (
-    <div aria-busy className="flex flex-col gap-6">
-      <Skeleton className="h-8 w-48 rounded-md" />
-      <Skeleton className="h-5 w-64 rounded-md" />
-      <Skeleton className="h-40 w-full rounded-lg" />
-      <Skeleton className="h-28 w-full rounded-lg" />
-    </div>
-  );
-}
-
 /**
- * The signed-in buyer's account on the storefront (decision 1046): their tickets, their family's
- * functions, the contacts that reach them, their name, and signing out. Signed out, it's sign-in.
+ * The account's own settings in `/me` (decision 1046, ADR 0015): its name, the emails and mobiles
+ * it proved, which reach its tickets, functions and invitations, its data, and signing out.
  */
 export function AccountPage() {
   const t = useTranslations('account.page');
   const router = useRouter();
-  const { loaded, reload } = useAccount();
+  const { session, reloadSession } = useMe();
   const [deleted, setDeleted] = useState<AccountDeletion | null>(null);
-
-  useEffect(() => {
-    if (loaded.state === 'signedOut') {
-      router.replace('/sign-in?next=/account');
-    }
-  }, [loaded.state, router]);
+  const [isSigningOut, setIsSigningOut] = useState(false);
+  const read = useRead(
+    'account-contacts',
+    () => accountControllerListContacts({ client: browserApi }),
+    (data) => accountContactListSchema.parse(data).items,
+  );
 
   if (deleted !== null) {
     return <Deleted result={deleted} />;
   }
 
-  if (loaded.state === 'ready') {
-    return (
-      <Ready
-        data={loaded.data}
-        onChanged={reload}
-        onDeleted={(result) => {
-          setDeleted(result);
-          // The account and its sessions are gone; this clears the browser's cookies and the
-          // family proof it opened, so nothing here still looks signed in.
-          forgetFamilySession();
-          void signOutBuyer().catch(() => null);
-        }}
-      />
-    );
-  }
-
-  if (loaded.state === 'unreachable') {
-    return (
+  return (
+    <div className="flex max-w-2xl flex-col gap-10">
       <div className="flex flex-col gap-4">
-        <PageTitle density="public">{t('title')}</PageTitle>
-        <Problem message={t('loadFailed')} />
-        <Button className="self-start" variant="secondary" onPress={reload}>
-          {t('retry')}
-        </Button>
+        <div className="flex flex-col gap-1">
+          <PageTitle density="public">{t('title')}</PageTitle>
+          <Paragraph className="text-muted">
+            {t('signedInAs', { who: read.data?.[0]?.value ?? session.user.email })}
+          </Paragraph>
+        </div>
+        <AccountName name={session.user.name} onSaved={reloadSession} />
       </div>
-    );
-  }
+      <ReadStates read={read}>
+        {(contacts) => {
+          const signsInWith = contacts.find(({ id }) => id === null);
 
-  return <Loading />;
+          return (
+            <>
+              <AccountContacts contacts={contacts} onChanged={read.reload} />
+              {signsInWith && (
+                <YourData
+                  signsInWith={signsInWith}
+                  onDeleted={(result) => {
+                    setDeleted(result);
+                    // The account and its sessions are gone; this clears the browser's cookies
+                    // and the family proof it opened, so nothing here still looks signed in.
+                    forgetFamilySession();
+                    void signOutBuyer().catch(() => null);
+                  }}
+                />
+              )}
+            </>
+          );
+        }}
+      </ReadStates>
+      <Button
+        className="self-start"
+        isPending={isSigningOut}
+        variant="secondary"
+        onPress={() => {
+          setIsSigningOut(true);
+          // A family's proof this account opened goes too, so the next person here finds nothing.
+          forgetFamilySession();
+          void signOutBuyer()
+            .catch(() => null)
+            .then(() => {
+              router.replace('/');
+              router.refresh();
+            });
+        }}
+      >
+        <ArrowRightFromSquare aria-hidden />
+        {t('signOut')}
+      </Button>
+    </div>
+  );
 }

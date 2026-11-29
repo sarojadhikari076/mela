@@ -98,16 +98,23 @@ export function renderTicketLookupEmail({
   );
 }
 
+type RenderSignInCodeEmailArgs = RenderTicketLookupEmailArgs & {
+  /** The page that signs in with this code at a press, its address and code after the `#`. */
+  link?: string | null;
+};
+
 /**
- * The code that signs a buyer in to Mela, or makes their account (decision 1034). Like Find my
- * tickets' code, it names nothing about the person, as anyone may have typed the address.
+ * The code that signs anyone in to Mela, or makes their account (decision 1034, ADR 0015), with a
+ * button that signs in at a press when it was asked for on the web. Like Find my tickets' code, it
+ * names nothing about the person, as anyone may have typed the address.
  */
 export function renderSignInCodeEmail({
   site,
   language,
   code,
   minutes,
-}: RenderTicketLookupEmailArgs): Promise<RenderedEmail> {
+  link = null,
+}: RenderSignInCodeEmailArgs): Promise<RenderedEmail> {
   const t = translatorFor(language);
 
   return renderEmail(
@@ -115,6 +122,7 @@ export function renderSignInCodeEmail({
     <InLanguage language={language}>
       <NoticeEmail
         audience="buyer"
+        action={link === null ? undefined : { url: link, label: t('signIn.action') }}
         code={{ value: code, caption: t('signIn.caption', { minutes }) }}
         eyebrow={t('signIn.eyebrow')}
         footer={t('signIn.footer')}

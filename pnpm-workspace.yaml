@@ -150,7 +150,6 @@ catalog:
   # Better Auth's Expo plugin: on the API it reads the apps' origin, in the apps it keeps the
   # session in the secure store (decision 985). Its version moves with better-auth's.
   '@better-auth/expo': 1.7.26
-  '@node-rs/argon2': 2.2.2
   '@thallesp/nestjs-better-auth': 2.8.0
   '@stripe/react-stripe-js': 7.0.1
   '@types/pdfkit': 0.17.7
@@ -286,6 +285,9 @@ catalogs:
     # An event put in the phone's own calendar through its New Event form, which asks no permission
     # (doc 23's B2): Expo's pin for SDK 58.
     expo-calendar: 58.0.8
+    # The phone's address book, read only to pick the people a family invites; only those picked
+    # leave the phone (ADR 0015): Expo's pin for SDK 58.
+    expo-contacts: 58.0.11
     # PaymentSheet on the organiser's connected account, with Apple Pay and Google Pay (decision
     # 976): the version Expo SDK 58 names.
     '@stripe/stripe-react-native': 0.81.0

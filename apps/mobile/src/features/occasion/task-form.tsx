@@ -7,9 +7,9 @@ import { useForm } from 'react-hook-form';
 import { View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
 
+import { useOccasionWords } from '../../shared/family/occasion-words';
 import { SelectField } from '../../shared/select-field';
 
-import { useOccasionWords } from './occasion-words';
 import { WhenGroup, type DayChoice } from './start-fields';
 
 const NOBODY = 'nobody';

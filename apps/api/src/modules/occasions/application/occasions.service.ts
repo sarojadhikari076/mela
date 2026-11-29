@@ -1,5 +1,7 @@
 import {
+  storefrontPath,
   type CreateOccasion,
+  type InviteLink,
   type Occasion,
   type OccasionList,
   type OccasionSummary,
@@ -11,12 +13,14 @@ import {
 import { dateInNepal } from '@mela/i18n';
 import { Injectable } from '@nestjs/common';
 
+import { EnvService } from '#core/config/env.service.js';
 import { OccasionContext } from '#core/occasion-scope/occasion-context.js';
 import { OccasionNotAllowedError } from '#core/occasion-scope/occasion-errors.js';
 import { Clock } from '#core/time/clock.js';
 
 import { PlaceNotFoundError, PlacesRepository } from '../../places/index.js';
 import { movedCeremonies, templatedCeremonies } from '../domain/ceremony-dates.js';
+import { newInviteCode } from '../domain/invite-code.js';
 import {
   AccountMobileNeededError,
   OccasionDatePassedError,
@@ -63,6 +67,7 @@ export class OccasionsService {
     private readonly occasions: OccasionsRepository,
     private readonly places: PlacesRepository,
     private readonly context: OccasionContext,
+    private readonly env: EnvService,
     private readonly clock: Clock,
   ) {}
 
@@ -148,6 +153,25 @@ export class OccasionsService {
     await this.occasions.cancel(this.clock.now());
 
     return this.read();
+  }
+
+  /**
+   * The function's public invitation (ADR 0015), which the family shares to any chat, group or
+   * post: the storefront's Nepali page, as a household's own link is, for a function still to come.
+   */
+  async inviteLink(): Promise<InviteLink> {
+    const { occasion } = await this.occasions.current();
+
+    if (occasion.status !== 'PLANNING') {
+      throw new OccasionNotPlanningError();
+    }
+
+    const code = await this.occasions.inviteCode(newInviteCode);
+
+    return {
+      code,
+      url: `${this.env.get('WEB_URL')}${storefrontPath('ne', `/invite/${code}`)}`,
+    };
   }
 
   /** Today in Nepal or later: a family plans what is still to come. */

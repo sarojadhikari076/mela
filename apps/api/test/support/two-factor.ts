@@ -2,14 +2,15 @@ import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 
-import { anyAddress, DASHBOARD_ORIGIN, TEST_PASSWORD, type Account } from './accounts.js';
+import { anyAddress, cookiesOf, DASHBOARD_ORIGIN, type Account } from './accounts.js';
 import { secretFrom, totpCode } from './totp.js';
 
 type Enrolment = { totpURI: string; backupCodes: string[] };
 
 /**
- * Turns two-step on for an account made by `createAccount`, as the dashboard's security page does:
- * the password, then a code from the authenticator app to confirm it.
+ * Sets the authenticator app up for an account made by `createAccount`, as the dashboard's
+ * security page does: no password, since nobody has one (ADR 0015), then a code from the app to
+ * confirm it, which also passes this session's two-step.
  */
 export async function enrolTwoFactor(
   app: INestApplication<App>,
@@ -22,7 +23,7 @@ export async function enrolTwoFactor(
       .set('X-Forwarded-For', anyAddress())
       .set('Cookie', account.cookie);
 
-  const response = await post('/two-factor/enable').send({ password: TEST_PASSWORD }).expect(200);
+  const response = await post('/two-factor/enable').send({}).expect(200);
   const { totpURI, backupCodes } = response.body as Enrolment;
   const secret = secretFrom(totpURI);
 
@@ -31,7 +32,7 @@ export async function enrolTwoFactor(
     .send({ code: totpCode(secret) })
     .expect(200);
 
-  account.cookie = (verified.headers['set-cookie'] as unknown as string[] | undefined) ?? [];
+  account.cookie = cookiesOf(verified);
 
   return { secret, backupCodes };
 }

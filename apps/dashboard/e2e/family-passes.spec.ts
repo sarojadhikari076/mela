@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { householdInvitationSchema, INVITE_TOKEN_HEADER, manifestSchema } from '@mela/contracts';
 
 import { DESKTOP, atUtsav, householdLink, PHONE, openAsHost } from './family-support';
-import { openFunctionTab } from './mine-support';
+import { openFunctionTab } from './me-support';
 import { ADMIN, API, DASHBOARD, expect, followLink, test, type Page } from './support';
 
 /**
@@ -69,7 +69,7 @@ test('a family makes its households’ passes, one opens its own, and arrivals a
   await openAsHost(page, HOST, 'Bhattarai family');
   await openFunctionTab(page, 'पाहुना');
 
-  const guests = page.getByRole('region', { name: 'पाहुना' });
+  const guests = page.getByRole('main');
 
   // The seed recorded the confirmation in the outbox; the worker issues the passes in seconds.
   await expect(async () => {

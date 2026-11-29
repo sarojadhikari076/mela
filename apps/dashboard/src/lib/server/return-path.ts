@@ -13,5 +13,3 @@ export async function signInReturningHere(): Promise<Route> {
 
   return `/sign-in${nextQuery(path)}` as Route;
 }
-
-/** A person's own pages, which someone with no organisation yet can still open (decision 844). */

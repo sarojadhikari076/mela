@@ -1,7 +1,7 @@
 import path from 'node:path';
 
 import { openAsHost } from './family-support';
-import { openFunctionTab } from './mine-support';
+import { openFunctionTab } from './me-support';
 import { expect, followLink, proveFamilyNumber, test } from './support';
 
 /**
@@ -30,7 +30,7 @@ test('a grandson abroad watches, sends a blessing, and the hall’s screen shows
   // The host, on their phone: the page from abroad from their booking.
   const host = await (await browser.newContext({ viewport: PHONE })).newPage();
 
-  // Their function in Mine, signed in by their number; the page from abroad's settings open on
+  // Their function in `/me`, signed in by their number; the page from abroad's settings open on
   // the storefront until Phase A's A6, by its own code (decision 1125).
   await openAsHost(host, HOST, 'Shrestha family');
   await openFunctionTab(host, 'बुकिङ');

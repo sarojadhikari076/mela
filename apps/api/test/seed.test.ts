@@ -1,6 +1,9 @@
 import { createDatabaseAdapter, PrismaClient } from '@mela/db';
 import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
 
+import { FUNCTIONS_ORGANIZATION_ID } from '#core/occasion-scope/functions-organization.js';
+
+import { SEEDED_INVITE_CODE } from '../src/seed/function-invitations.js';
 import { seed } from '../src/seed/run.js';
 
 /**
@@ -59,6 +62,26 @@ async function quietVenue(prisma: PrismaClient) {
   return { offers, halls, bookings };
 }
 
+/** Every organisation but Mela's own for functions, which a migration makes (decision 1121). */
+const NOT_MIGRATED = { id: { not: FUNCTIONS_ORGANIZATION_ID } };
+
+/**
+ * The counts given, and ADR 0015's beside them: contacts with an address, invitations emailed, and
+ * the Pokharels' shared bratabandha with a household `seller@mela.com`'s own Invitations list.
+ */
+const withInvitationRows = async (prisma: PrismaClient, counts: Record<string, number>) => ({
+  ...counts,
+  contactAddresses: await prisma.contact.count({ where: { email: { not: null } } }),
+  emailedInvitations: await prisma.household.count({ where: { invitedVia: 'EMAIL' } }),
+  sellerInvited: await prisma.household.count({
+    where: {
+      email: 'seller@mela.com',
+      invitedVia: 'APP',
+      occasion: { inviteCode: SEEDED_INVITE_CODE },
+    },
+  }),
+});
+
 describe('the seed against an empty database', () => {
   let prisma: PrismaClient;
   let adminUrl: string;
@@ -91,7 +114,7 @@ describe('the seed against an empty database', () => {
   });
 
   it('starts from nothing', async () => {
-    expect(await prisma.organization.count()).toBe(0);
+    expect(await prisma.organization.count({ where: NOT_MIGRATED })).toBe(0);
   });
 
   it('runs', async () => {
@@ -148,7 +171,7 @@ describe('the seed against an empty database', () => {
    * are only ever written on a database that starts empty.
    */
   it('writes the rows that only an empty database reaches', async () => {
-    const counts = {
+    const counts = await withInvitationRows(prisma, {
       guests: await prisma.order.count({ where: { kind: 'GUEST' } }),
       timeline: await prisma.orderEvent.count(),
       answers: await prisma.orderAnswer.count(),
@@ -164,7 +187,7 @@ describe('the seed against an empty database', () => {
       organizerChecks: await prisma.organizerVerification.count(),
       checkDocuments: await prisma.verificationDocument.count(),
       refundsByHand: await prisma.refund.count({ where: { byHand: true } }),
-    };
+    });
 
     // Named rather than counted, so a seed step that silently stops writing is a failure with the
     // step's name on it. The guest order and its timeline are the nested-create path.
@@ -197,18 +220,31 @@ describe('the seed against an empty database', () => {
 
 /** Row counts across the tables a second run could duplicate, plus the organiser's own choices. */
 async function snapshot(prisma: PrismaClient) {
-  const [organizations, users, members, events, ticketTypes, orders, tickets, guests, promoCodes] =
-    await Promise.all([
-      prisma.organization.count(),
-      prisma.user.count(),
-      prisma.member.count(),
-      prisma.event.count(),
-      prisma.ticketType.count(),
-      prisma.order.count(),
-      prisma.issuedTicket.count(),
-      prisma.order.count({ where: { kind: 'GUEST' } }),
-      prisma.promoCode.count(),
-    ]);
+  const [
+    organizations,
+    users,
+    members,
+    events,
+    ticketTypes,
+    orders,
+    tickets,
+    guests,
+    promoCodes,
+    contacts,
+    households,
+  ] = await Promise.all([
+    prisma.organization.count(),
+    prisma.user.count(),
+    prisma.member.count(),
+    prisma.event.count(),
+    prisma.ticketType.count(),
+    prisma.order.count(),
+    prisma.issuedTicket.count(),
+    prisma.order.count({ where: { kind: 'GUEST' } }),
+    prisma.promoCode.count(),
+    prisma.contact.count(),
+    prisma.household.count(),
+  ]);
 
   return {
     organizations,
@@ -220,5 +256,7 @@ async function snapshot(prisma: PrismaClient) {
     tickets,
     guests,
     promoCodes,
+    contacts,
+    households,
   };
 }

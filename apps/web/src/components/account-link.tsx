@@ -21,9 +21,9 @@ function subscribe(changed: () => void): () => void {
 }
 
 /**
- * Sign in, or the buyer's account once signed in (decision 1046), as an icon beside the menu. The
- * header is the same cached page for everyone, so which it is comes from the hint cookie the API
- * sets with the session, read in the browser, with no call to the API on any page.
+ * Sign in, or the person's own `/me` once signed in (decision 1046, ADR 0015), as an icon beside
+ * the menu. The header is the same cached page for everyone, so which it is comes from the hint
+ * cookie the API sets with the session, read in the browser, with no call to the API on any page.
  */
 export function AccountLink() {
   const t = useTranslations('account.header');
@@ -35,7 +35,7 @@ export function AccountLink() {
     <AppLink
       aria-label={label}
       className="inline-flex size-11 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface-secondary hover:text-foreground focus-visible:outline-2 focus-visible:outline-focus"
-      href={isSignedIn ? '/account' : '/sign-in'}
+      href={isSignedIn ? '/me' : '/sign-in'}
       title={label}
     >
       <Icon aria-hidden className="size-5" />

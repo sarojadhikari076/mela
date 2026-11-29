@@ -1,107 +1,100 @@
 import { describe, expect, it, jest } from '@jest/globals';
+import type { AuthMessages } from '@mela/contracts';
 
-import { signIn, type CodeArgs, type PasswordArgs, type SignInAuth } from './sign-in';
+import { signInCalls } from './sign-in';
 
-const MESSAGES = {
-  byCode: {
-    INVALID_EMAIL_OR_PASSWORD: 'wrong password',
-    INVALID_CODE: 'wrong code',
-    INVALID_BACKUP_CODE: 'wrong backup code',
-  },
-  unreachable: 'no connection',
-  tooManyAttempts: 'too many',
+const MESSAGES: AuthMessages = {
+  byCode: { INVALID_OTP: 'That code didn’t work.', INVALID_CODE: 'Not the app’s code.' },
+  unreachable: 'No connection',
+  tooManyAttempts: 'Too many tries',
 };
 
-type Fake = {
-  password?: { data?: unknown; error: { code?: string; status?: number } | null };
-  totp?: { error: { code?: string; status?: number } | null };
-  backup?: { error: { code?: string; status?: number } | null };
-  isOffline?: boolean;
-};
+type Reply = { data?: unknown; error: { code?: string; status: number } | null };
 
-function fakeAuth({ password, totp, backup, isOffline }: Fake) {
-  const answer = (value: unknown) =>
-    isOffline ? Promise.reject(new Error('offline')) : Promise.resolve(value);
+const WENT: Reply = { data: {}, error: null };
+
+/** A call of Better Auth's client answering as told, which records what it was asked. */
+const answering = (reply: Reply = WENT) =>
+  jest.fn<(...args: unknown[]) => Promise<Reply>>(() => Promise.resolve(reply));
+
+function authAnswering(overrides: Partial<Record<string, unknown>> = {}) {
   const auth = {
-    signIn: {
-      email: jest.fn((_fields: PasswordArgs) => answer(password ?? { data: {}, error: null })),
-    },
+    emailOtp: { sendVerificationOtp: answering() },
+    signIn: { emailOtp: answering() },
     twoFactor: {
-      verifyTotp: jest.fn((_fields: CodeArgs) => answer(totp ?? { error: null })),
-      verifyBackupCode: jest.fn((_fields: CodeArgs) => answer(backup ?? { error: null })),
+      verifyTotp: answering(),
+      verifyBackupCode: answering(),
     },
+    $fetch: answering(),
+    ...overrides,
   };
 
-  return auth as typeof auth & SignInAuth;
+  return { auth, calls: signInCalls(auth, MESSAGES) };
 }
 
-const FIELDS = { email: 'manager@mela.com', password: 'Admin@123' };
+describe('Mela Business’s ways in (ADR 0015)', () => {
+  it('emails a sign-in code, and signs in or up with it', async () => {
+    const { auth, calls } = authAnswering();
 
-describe('signing in', () => {
-  it('signs in with a password alone when the account has no two-step', async () => {
-    expect(await signIn(fakeAuth({}), FIELDS, MESSAGES)).toEqual({
+    expect(await calls.sendCode({ email: 'asha@example.com' })).toEqual({ problem: null });
+    expect(await calls.signInWithCode({ email: 'asha@example.com' }, '482913')).toEqual({
       problem: null,
-      needsCode: false,
+    });
+
+    expect(auth.emailOtp.sendVerificationOtp).toHaveBeenCalledWith({
+      email: 'asha@example.com',
+      type: 'sign-in',
+    });
+    expect(auth.signIn.emailOtp).toHaveBeenCalledWith({
+      email: 'asha@example.com',
+      otp: '482913',
     });
   });
 
-  it('asks for a code when the account has two-step', async () => {
-    const auth = fakeAuth({ password: { data: { twoFactorRedirect: true }, error: null } });
+  it('texts a code to a mobile in its country, and signs in with it', async () => {
+    const { auth, calls } = authAnswering();
+    const mobile = { phone: '9841000001', country: 'NP' } as const;
 
-    expect(await signIn(auth, FIELDS, MESSAGES)).toEqual({ problem: null, needsCode: true });
+    await calls.sendCode(mobile);
+    await calls.signInWithCode(mobile, '123456');
+
+    expect(auth.$fetch).toHaveBeenNthCalledWith(1, '/phone-number/send-otp', {
+      method: 'POST',
+      body: { phoneNumber: '9841000001', country: 'NP' },
+    });
+    expect(auth.$fetch).toHaveBeenNthCalledWith(2, '/phone-number/verify', {
+      method: 'POST',
+      body: { phoneNumber: '9841000001', country: 'NP', code: '123456' },
+    });
   });
 
-  it("says what was wrong in the person's words", async () => {
-    const auth = fakeAuth({
-      password: { error: { code: 'INVALID_EMAIL_OR_PASSWORD', status: 401 } },
+  it('says a refused code in the reader’s words, and no connection when the call throws', async () => {
+    const refused = authAnswering({
+      signIn: {
+        emailOtp: answering({ error: { code: 'INVALID_OTP', status: 400 } }),
+      },
+    });
+    const thrown = authAnswering({
+      $fetch: jest.fn<(...args: unknown[]) => Promise<Reply>>(() =>
+        Promise.reject(new Error('offline')),
+      ),
     });
 
-    expect(await signIn(auth, FIELDS, MESSAGES)).toEqual({
-      problem: 'wrong password',
-      needsCode: false,
+    expect(await refused.calls.signInWithCode({ email: 'a@b.co' }, '000000')).toEqual({
+      problem: 'That code didn’t work.',
+    });
+    expect(await thrown.calls.sendCode({ phone: '9841000001', country: 'NP' })).toEqual({
+      problem: 'No connection',
     });
   });
 
-  it('checks a six-digit code with the authenticator app', async () => {
-    const auth = fakeAuth({});
+  it('passes the session for two-step by the app’s six digits, or else a backup code', async () => {
+    const { auth, calls } = authAnswering();
 
-    expect(await signIn(auth, { ...FIELDS, code: '123456' }, MESSAGES)).toEqual({
-      problem: null,
-      needsCode: false,
-    });
+    await calls.verifyTwoStep('123456');
+    await calls.verifyTwoStep('abcde-12345');
+
     expect(auth.twoFactor.verifyTotp).toHaveBeenCalledWith({ code: '123456' });
-    expect(auth.twoFactor.verifyBackupCode).not.toHaveBeenCalled();
-  });
-
-  it('takes anything else as a backup code', async () => {
-    const auth = fakeAuth({ backup: { error: { code: 'INVALID_BACKUP_CODE', status: 401 } } });
-
-    expect(await signIn(auth, { ...FIELDS, code: 'abcde-12345' }, MESSAGES)).toEqual({
-      problem: 'wrong backup code',
-      needsCode: true,
-    });
     expect(auth.twoFactor.verifyBackupCode).toHaveBeenCalledWith({ code: 'abcde-12345' });
-  });
-
-  it('keeps asking for the code when it is wrong', async () => {
-    const auth = fakeAuth({ totp: { error: { code: 'INVALID_CODE', status: 401 } } });
-
-    expect(await signIn(auth, { ...FIELDS, code: '000000' }, MESSAGES)).toEqual({
-      problem: 'wrong code',
-      needsCode: true,
-    });
-  });
-
-  it('says there is no connection when the call never answers', async () => {
-    expect(await signIn(fakeAuth({ isOffline: true }), FIELDS, MESSAGES)).toEqual({
-      problem: 'no connection',
-      needsCode: false,
-    });
-  });
-
-  it('says to wait after too many attempts', async () => {
-    const auth = fakeAuth({ password: { error: { status: 429 } } });
-
-    expect((await signIn(auth, FIELDS, MESSAGES)).problem).toBe('too many');
   });
 });

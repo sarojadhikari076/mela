@@ -22,9 +22,9 @@ import { browserApi } from '../lib/browser-api';
 import { adDay, bsDay, shiftClock } from '../lib/palace-dates';
 import { useProblemText } from '../lib/use-problem-text';
 
-import { usePlannedPlace } from './functions/planned-place';
-import { usePlaces } from './functions/use-places';
 import { HouseholdPass } from './household-pass';
+import { useFunctionWords } from './me/functions/function-words';
+import { usePlaces } from './me/functions/use-places';
 
 /** The link's key, from its fragment, which no server ever sees in a URL. */
 const keyHeader = () => ({ [INVITE_TOKEN_HEADER]: window.location.hash.slice(1) });
@@ -41,10 +41,10 @@ type PlannedPlaceProps = { planned: NonNullable<HouseholdInvitation['planned']> 
 
 /** Where a function at home is (decision 1121): its ward and local level, or its setting. */
 function PlannedPlace({ planned }: PlannedPlaceProps) {
-  const placeOf = usePlannedPlace();
+  const words = useFunctionWords();
   const book = usePlaces();
 
-  return <>{placeOf(planned, book)}</>;
+  return <>{words.place(planned, book)}</>;
 }
 
 /** Where and when, the day in Bikram Sambat with its AD day beside it. */

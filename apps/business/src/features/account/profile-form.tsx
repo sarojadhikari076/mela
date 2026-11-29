@@ -1,7 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { signUpSchema } from '@mela/contracts';
 import { Button } from 'heroui-native';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
@@ -9,8 +8,7 @@ import { useTranslations } from 'use-intl';
 import { useDiscardGuard } from '../../shared/discard-guard';
 import { FormField, FormGroup, Notice } from '../../shared/form-parts';
 
-const profileSchema = signUpSchema.pick({ name: true });
-const RESOLVER = zodResolver(profileSchema);
+import { nameSchemaWith } from './name-schema';
 
 export type ProfileFormProps = {
   name: string;
@@ -28,8 +26,9 @@ export type ProfileFormProps = {
 export function ProfileForm({ name, email, onSend }: ProfileFormProps) {
   const t = useTranslations('profile');
   const [problem, setProblem] = useState<string | null>(null);
+  const schema = useMemo(() => nameSchemaWith(t('nameError')), [t]);
   const { control, handleSubmit, formState } = useForm({
-    resolver: RESOLVER,
+    resolver: zodResolver(schema),
     defaultValues: { name },
   });
   useDiscardGuard(formState);

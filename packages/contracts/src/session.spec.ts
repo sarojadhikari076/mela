@@ -1,29 +1,30 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Membership } from './organization.js';
-import { activeMembership, needsPlatformTwoFactor } from './session.js';
+import { activeMembership, needsPlatformTwoFactor, needsTwoFactor } from './session.js';
 
-const ENFORCED = { enabled: false, enforced: true };
+const ENFORCED = { enabled: false, enforced: true, passed: false };
 
-describe('whether the console waits for a second step', () => {
-  it('does for staff who sign in with a password and have none', () => {
-    expect(needsPlatformTwoFactor({ hasPassword: true, twoFactor: ENFORCED })).toBe(true);
+describe('whether the console waits for a second step (ADR 0015)', () => {
+  it('does for a code session that hasn’t passed two-step', () => {
+    expect(needsPlatformTwoFactor({ twoFactor: ENFORCED })).toBe(true);
+    expect(needsPlatformTwoFactor({ twoFactor: { ...ENFORCED, enabled: true } })).toBe(true);
   });
 
-  it('does not once they have one', () => {
-    expect(
-      needsPlatformTwoFactor({ hasPassword: true, twoFactor: { ...ENFORCED, enabled: true } }),
-    ).toBe(false);
-  });
-
-  it('does not for Google or Apple sign-ins, which the provider checks', () => {
-    expect(needsPlatformTwoFactor({ hasPassword: false, twoFactor: ENFORCED })).toBe(false);
+  it('does not once the session has passed it, or for Google and Apple, which pass as they are', () => {
+    expect(needsPlatformTwoFactor({ twoFactor: { ...ENFORCED, passed: true } })).toBe(false);
   });
 
   it('does not where the machine turns it off, as local ones do', () => {
-    expect(
-      needsPlatformTwoFactor({ hasPassword: true, twoFactor: { ...ENFORCED, enforced: false } }),
-    ).toBe(false);
+    expect(needsPlatformTwoFactor({ twoFactor: { ...ENFORCED, enforced: false } })).toBe(false);
+  });
+});
+
+describe('whether an organisation’s protected work waits for a second step', () => {
+  it('does for owners, admins and finance only', () => {
+    expect(needsTwoFactor({ twoFactor: ENFORCED }, 'owner')).toBe(true);
+    expect(needsTwoFactor({ twoFactor: ENFORCED }, 'finance')).toBe(true);
+    expect(needsTwoFactor({ twoFactor: ENFORCED }, 'event_manager')).toBe(false);
   });
 });
 

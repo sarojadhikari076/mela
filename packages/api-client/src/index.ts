@@ -53,6 +53,7 @@ export {
   getPublicCapabilities,
   getPublicFees,
   getPublicEvent,
+  getPublicInvitation,
   getReadiness,
   getSignInMethods,
 } from './reads/public.js';
@@ -64,14 +65,6 @@ export {
 } from './reads/ledger.js';
 export { getEntertainmentTax } from './reads/tax.js';
 export { getBooking, getBookings, getVenueCalendar } from './reads/bookings.js';
-export {
-  getMyBookingPage,
-  getMyContact,
-  getMyFunction,
-  getMyFunctions,
-  listMyAddressBook,
-  listMyContacts,
-} from './reads/functions.js';
 export { getBookingHeadcount } from './reads/booking-headcount.js';
 export { getBookingMoney, getMoneyDue, getTakings } from './reads/booking-money.js';
 export { getForwardBook } from './reads/forward-book.js';

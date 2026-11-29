@@ -17,7 +17,7 @@ import { PrismaService } from '#core/database/prisma.service.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { Clock } from '#core/time/clock.js';
 
-import { SignInMethodPolicy, UserDirectory } from '../../identity/index.js';
+import { UserDirectory } from '../../identity/index.js';
 import { OrganizationLimits } from '../../platform-settings/index.js';
 import { invitationIdOf, verifyInvitation } from '../domain/invitation-token.js';
 import {
@@ -58,7 +58,6 @@ export class InvitationsService {
     private readonly clock: Clock,
     private readonly env: EnvService,
     private readonly limits: OrganizationLimits,
-    private readonly signIn: SignInMethodPolicy,
     private readonly memberships: OrganizationsService,
   ) {}
 
@@ -265,10 +264,6 @@ export class InvitationsService {
     if (await this.organizations.findRole(record.organizationId, user.id)) {
       throw new AlreadyMemberError();
     }
-
-    // Every team signs in to the dashboard, the door or Mela Business, none of them by a code, so
-    // whatever the role, the account needs a lasting way in first (decision 1058).
-    await this.signIn.assertLasting(user.id);
 
     const max = await this.limits.accountLimit();
     const accepted = await this.prisma.$transaction(async (transaction) => {

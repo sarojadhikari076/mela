@@ -24,7 +24,7 @@ export const devicesQuery = queryOptions({
   },
 });
 
-/** A way besides a password the account signs in, as Better Auth links it. */
+/** A way besides a code the account signs in, as Better Auth links it. */
 export type ConnectedAccount = { provider: SocialProvider; accountId: string };
 
 /** The accounts connected for signing in, Google's and Apple's, as Better Auth links them. */

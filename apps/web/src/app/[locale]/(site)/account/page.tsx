@@ -1,23 +1,12 @@
-import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
+import { storefrontPath, languageOf } from '@mela/contracts';
+import type { Route } from 'next';
+import { redirect } from 'next/navigation';
 
-import { AccountPage } from '../../../../components/account/account-page';
-import { PageShell } from '../../../../components/page-shell';
-import { SmsCountriesFromClaims } from '../../../../components/sms-countries-from-claims';
+type DoorProps = { params: Promise<{ locale: string }> };
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('account');
+/** The account's own page is in `/me` since ADR 0015; this address, in emails and links, goes there. */
+export default async function AccountRoute({ params }: DoorProps): Promise<never> {
+  const { locale } = await params;
 
-  return { title: t('metaTitle'), robots: { index: false } };
-}
-
-/** The buyer's account (decision 1046): the same page for everyone, filled in the browser. */
-export default function AccountRoute() {
-  return (
-    <PageShell>
-      <SmsCountriesFromClaims>
-        <AccountPage />
-      </SmsCountriesFromClaims>
-    </PageShell>
-  );
+  redirect(storefrontPath(languageOf(locale), '/me/account') as Route);
 }

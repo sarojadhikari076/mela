@@ -2,7 +2,7 @@ import { safeReturnPath } from '@mela/contracts';
 import type { Route } from 'next';
 
 /** `error` is set by Better Auth when Google or Apple sends someone back without signing in. */
-export type AuthParams = { next?: string; error?: string; reset?: string };
+export type AuthParams = { next?: string; error?: string };
 
 /**
  * A page in the dashboard, and never anywhere else, so a crafted sign-in link can't send anyone
@@ -13,7 +13,7 @@ export function nextPage({ next }: AuthParams): Route {
 }
 
 /**
- * Carries where someone was going through sign-in, verification and sign-up. Home and the start
+ * Carries where someone was going through sign-in and sign-up. Home and the start
  * page are where every step goes anyway, so they carry nothing.
  */
 export function nextQuery(next: string): string {

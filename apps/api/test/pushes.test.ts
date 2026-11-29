@@ -12,10 +12,10 @@ import { MorningPushes } from '../src/modules/bookings/index.js';
 
 import {
   addMember,
-  anyAddress,
+  cookiesOf,
   createAccount,
   DASHBOARD_ORIGIN,
-  TEST_PASSWORD,
+  signInByCode,
   type Account,
 } from './support/accounts.js';
 import { MoneyDesk, rupees } from './support/booking-money.js';
@@ -125,13 +125,7 @@ describe('your phones', () => {
   it('keep one row for a person on one phone, however often they sign in again', async () => {
     const person = await createAccount(app);
     const pushToken = tokenOf();
-    const signedInAgain = await request(app.getHttpServer())
-      .post('/v1/auth/sign-in/email')
-      .set('X-Forwarded-For', anyAddress())
-      .set('Origin', DASHBOARD_ORIGIN)
-      .send({ email: person.email, password: TEST_PASSWORD })
-      .expect(200);
-    const again = { ...person, cookie: signedInAgain.headers['set-cookie'] as unknown as string[] };
+    const again = { ...person, cookie: cookiesOf(await signInByCode(app, person.email)) };
 
     await register(person, { pushToken }).expect(200);
     const latest = deviceSchema.parse((await register(again, { pushToken }).expect(200)).body);

@@ -5,15 +5,17 @@ import { RETURN_PATH_HEADER } from './return-path';
 import { getActiveMembership } from './session';
 
 /**
- * Mela's own pages, which keep the house red whoever is signed in: the ways into the
- * product, and the console its staff run it from. Everything else belongs to an organisation.
+ * Mela's own pages, which keep the house red whoever is signed in: the ways into the product, the
+ * person's own pages, which belong to no organisation (ADR 0015), and the console its staff run it
+ * from. Everything else belongs to an organisation.
  */
 const UNBRANDED = [
   '/sign-in',
   '/sign-up',
-  '/forgot-password',
-  '/reset-password',
+  '/add-account',
   '/invite',
+  '/welcome',
+  '/account',
   '/platform',
 ];
 

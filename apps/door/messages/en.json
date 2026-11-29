@@ -3,27 +3,25 @@
     "heading": "Door",
     "lead": "Scan and sell tickets at your event.",
     "email": "Email",
-    "password": "Password",
-    "code": "Code from your app",
+    "code": "Code",
     "emailError": "Enter your email address",
-    "passwordError": "Enter your password",
-    "codeError": "Enter the 6-digit code from your authenticator app.",
-    "codeLead": "Open your authenticator app and enter the code for Mela.",
-    "verify": "Verify",
+    "codeError": "Enter the 6-digit code we emailed you.",
+    "codeLead": "We emailed a 6-digit code to {email}. It works for 10 minutes, and may be in spam.",
+    "sendCode": "Email me a code",
     "submit": "Sign in",
+    "another": "Use another email",
     "reasons": {
       "unreachable": "Connecting… You can still sign in.",
       "ended": "Your session ended. Sign in again to carry on."
-    },
-    "forgot": "Forgot password?",
-    "googleHint": "Use Google for Mela? <link>Set a password</link> in the dashboard first."
+    }
   },
   "auth": {
     "byCode": {
-      "INVALID_EMAIL_OR_PASSWORD": "That email or password isn't right. Check them and try again.",
-      "INVALID_CODE": "That code isn't right. Try the newest one in your app.",
-      "ACCOUNT_TEMPORARILY_LOCKED": "Too many wrong codes. Wait 15 minutes, then try again.",
-      "INVALID_TWO_FACTOR_COOKIE": "That took too long. Sign in again."
+      "INVALID_OTP": "That code didn't work. Check it, or go back and ask for a new one.",
+      "OTP_EXPIRED": "That code has run out. Go back and ask for a new one.",
+      "OTP_NOT_FOUND": "That code has run out. Go back and ask for a new one.",
+      "TOO_MANY_ATTEMPTS": "Too many tries with that code. Go back and ask for a new one.",
+      "ACCOUNT_DISABLED": "This account is disabled. Contact Mela support."
     },
     "unreachable": "No connection. Find signal and try again.",
     "tooManyAttempts": "Too many attempts. Wait a minute, then try again."

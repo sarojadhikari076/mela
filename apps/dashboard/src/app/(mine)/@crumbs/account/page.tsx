@@ -1,5 +1,0 @@
-import { RouteCrumbs } from '../../../../shared/shell/route-crumbs';
-
-export default function AccountCrumbs() {
-  return <RouteCrumbs segments={['account']} />;
-}

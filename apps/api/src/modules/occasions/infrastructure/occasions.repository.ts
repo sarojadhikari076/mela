@@ -7,6 +7,7 @@ import {
 } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
 
+import { retryOnUniqueViolation } from '#core/database/prisma-errors.js';
 import { PrismaService } from '#core/database/prisma.service.js';
 import { OccasionContext } from '#core/occasion-scope/occasion-context.js';
 import {
@@ -28,6 +29,9 @@ export type ReachedOccasion = { occasion: OccasionRow; member: MemberAccess };
 
 /** Whether a palace's booking stands behind the function (decision 1112): a count, never the booking. */
 const BOOKED = { _count: { select: { bookings: true } } } as const;
+
+/** A 64-bit code is taken already about never; three draws is past any chance of it. */
+const INVITE_CODE_ATTEMPTS = 3;
 
 const byPosition = { orderBy: [{ position: 'asc' as const }, { createdAt: 'asc' as const }] };
 
@@ -118,6 +122,41 @@ export class OccasionsRepository {
       });
 
     return { occasion: { ...occasion, venueBooked: _count.bookings > 0 }, ceremonies };
+  }
+
+  /**
+   * The public invitation's code (ADR 0015): the one the function has, or one made now, once. Two
+   * asking at the same moment both answer with the one written first; a code another function
+   * holds already is drawn again.
+   */
+  async inviteCode(draw: () => string): Promise<string> {
+    const held = async () =>
+      (
+        await this.occasions.client.occasion.findUniqueOrThrow({
+          where: { id: this.context.occasionId },
+          select: { inviteCode: true },
+        })
+      ).inviteCode;
+    const code = await held();
+
+    if (code !== null) {
+      return code;
+    }
+
+    await retryOnUniqueViolation(INVITE_CODE_ATTEMPTS, () =>
+      this.occasions.client.occasion.updateMany({
+        where: { inviteCode: null },
+        data: { inviteCode: draw() },
+      }),
+    );
+
+    const made = await held();
+
+    if (made === null) {
+      throw new Error('The function’s invitation code was not written');
+    }
+
+    return made;
   }
 
   /** Changes the function, and moves its ceremonies with its day, together. */

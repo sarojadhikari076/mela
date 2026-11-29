@@ -73,6 +73,8 @@ export const accountDataExportSchema = z.object({
       name: z.string(),
       invited: z.int(),
       phone: orNull(z.string()),
+      /** Lower case, or null (ADR 0015). */
+      email: orNull(z.string()),
       tags: z.array(z.string()),
       createdAt: z.iso.datetime(),
     }),

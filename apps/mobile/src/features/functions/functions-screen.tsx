@@ -13,11 +13,15 @@ import { Welcome } from '../../shared/welcome';
 
 import { FunctionRows, useFunctionRows } from './function-rows';
 
-type MoreWaysProps = { onPlan: () => void; onAddMobile?: () => void };
+type MoreWaysProps = { onPlan: () => void; onContacts: () => void; onAddMobile?: () => void };
 
-/** Under the list: planning another, and a function on a mobile the account doesn't have yet. */
-function MoreWays({ onPlan, onAddMobile }: MoreWaysProps) {
+/**
+ * Under the list: planning another, the people the account invites (ADR 0015), and a function on
+ * a mobile the account doesn't have yet.
+ */
+function MoreWays({ onPlan, onContacts, onAddMobile }: MoreWaysProps) {
   const t = useTranslations('functions');
+  const contacts = useTranslations('contacts');
 
   return (
     <ListCard inset="leading" look="inset">
@@ -26,6 +30,12 @@ function MoreWays({ onPlan, onAddMobile }: MoreWaysProps) {
         onPress={onPlan}
         pressOpens="page"
         title={t('plan')}
+      />
+      <ListRow
+        leading={<IconTile name="guests" />}
+        onPress={onContacts}
+        pressOpens="page"
+        title={contacts('title')}
       />
       {onAddMobile && (
         <ListRow
@@ -56,6 +66,8 @@ export type FunctionsScreenProps = {
   onPlan: () => void;
   onSignIn: () => void;
   onAddMobile: () => void;
+  /** The account's contacts, the people it invites (ADR 0015). */
+  onContacts: () => void;
   onRetry: () => void;
   refreshControl?: ReactElement<RefreshControlProps>;
 };
@@ -109,7 +121,11 @@ function Body(props: BodyProps) {
       {props.invitations}
       <FunctionRows rows={past} title={t('past')} />
       {/* With none yet, the empty state above already offers adding a mobile. */}
-      <MoreWays onAddMobile={isEmpty ? undefined : props.onAddMobile} onPlan={props.onPlan} />
+      <MoreWays
+        onAddMobile={isEmpty ? undefined : props.onAddMobile}
+        onContacts={props.onContacts}
+        onPlan={props.onPlan}
+      />
     </>
   );
 }

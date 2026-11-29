@@ -4,6 +4,7 @@ import type { Locator, Page } from '@playwright/test';
 
 import {
   API,
+  apiSignIn,
   buyTicket,
   DOOR,
   DOOR_APP,
@@ -159,12 +160,7 @@ test('a ticket let in elsewhere while this phone had no signal is flagged after 
     throw new Error('No second browser context');
   }
 
-  const signedIn = await admin.request.post(`${API}/auth/sign-in/email`, {
-    data: { email: 'admin@mela.com', password: 'Admin@123' },
-    headers: { Origin: DOOR_APP },
-  });
-
-  expect(signedIn.ok()).toBe(true);
+  await apiSignIn(admin.request, 'admin@mela.com');
 
   const memberships = (await (await admin.request.get(`${API}/organizations`)).json()) as {
     items: { id: string; name: string }[];
@@ -213,7 +209,7 @@ test('signing out with unsent scans says so first, then leaves nothing behind', 
   await context.setOffline(false);
   await page.getByRole('button', { name: 'Sign out' }).click();
   await pressInSheet(page.getByRole('alertdialog').getByRole('button', { name: /sign out/i }));
-  await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Email me a code' })).toBeVisible();
 
   const databases = await page.evaluate(async () =>
     (await indexedDB.databases()).map(({ name }) => name),

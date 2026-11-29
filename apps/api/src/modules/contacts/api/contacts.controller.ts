@@ -3,9 +3,12 @@ import {
   contactInputSchema,
   contactListSchema,
   contactSchema,
+  importContactsSchema,
+  importedContactsSchema,
   type Contact,
   type ContactDetail,
   type ContactList,
+  type ImportedContacts,
 } from '@mela/contracts';
 import {
   Body,
@@ -31,6 +34,8 @@ class ContactInputDto extends createZodDto(contactInputSchema) {}
 class ContactDto extends createZodDto(contactSchema) {}
 class ContactListDto extends createZodDto(contactListSchema) {}
 class ContactDetailDto extends createZodDto(contactDetailSchema) {}
+class ImportContactsDto extends createZodDto(importContactsSchema) {}
+class ImportedContactsDto extends createZodDto(importedContactsSchema) {}
 
 /**
  * The signed-in account's own contacts (ADR 0014, decision 1126): the households it keeps to
@@ -56,6 +61,18 @@ export class ContactsController {
   @ApiProblems('unprocessable')
   add(@Session() { user }: UserSession, @Body() body: ContactInputDto): Promise<Contact> {
     return this.contacts.add(user.id, body);
+  }
+
+  /** Those picked from the phone's address book, each once (ADR 0015). */
+  @Post('import')
+  @Authenticated()
+  @ZodResponse({ status: 201, type: ImportedContactsDto })
+  @ApiProblems('unprocessable')
+  import(
+    @Session() { user }: UserSession,
+    @Body() body: ImportContactsDto,
+  ): Promise<ImportedContacts> {
+    return this.contacts.import(user.id, body);
   }
 
   @Get(':contactId')

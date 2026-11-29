@@ -1,6 +1,6 @@
 export { TwoFactorPolicy, type SessionUser } from './application/two-factor-policy.js';
+export type { SessionStrength } from './domain/session-strength.js';
 export { UserDirectory, type UserSummary } from './application/user-directory.js';
-export { SignInMethodPolicy } from './application/sign-in-method-policy.js';
 export { AccountControls } from './application/account-controls.js';
 export { PersonalPreferences } from './application/personal-preferences.js';
 export { IdentityModule } from './identity.module.js';

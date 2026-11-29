@@ -274,7 +274,8 @@ export const listPlatformEventsQuerySchema = pageQuerySchema.extend({
   listed: z.enum(['yes', 'no']).optional(),
 });
 
-export const SIGN_IN_METHODS = ['password', 'google', 'apple'] as const;
+/** The providers an account has joined, beside the address or mobile everyone signs in with. */
+export const SIGN_IN_METHODS = ['google', 'apple'] as const;
 
 export const platformUserSchema = z.object({
   id: z.uuid(),

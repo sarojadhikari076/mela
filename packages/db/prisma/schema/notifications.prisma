@@ -62,6 +62,8 @@ enum PushKind {
   PROBLEM_REPLY
   // A function's tasks coming due, to whoever has them (decision 1116).
   PLAN_DUE
+  // An invitation to someone's function, to the guest whose mobile or address it was sent to.
+  INVITATION
 
   @@map("push_kind")
 }

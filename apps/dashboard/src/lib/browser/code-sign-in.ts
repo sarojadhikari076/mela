@@ -1,4 +1,4 @@
-import type { AuthFailure, SmsCountry } from '@mela/contracts';
+import type { AuthFailure, SignInLink, SmsCountry } from '@mela/contracts';
 
 import { authClient } from './auth-client';
 
@@ -8,16 +8,28 @@ export type CodeContact =
 
 type Answer = { error: AuthFailure | null };
 
-type FetchAnswer = { error: { status: number; code?: string } | null };
+/** A code's answer, with the account's name: empty for one the code has just made. */
+export type SignedIn = Answer & { name: string };
+
+type FetchAnswer = { data?: unknown; error: { status: number; code?: string } | null };
+
+/** The account's name in a sign-in's answer, read loosely, since `$fetch` types none. */
+function nameIn(data: unknown): string {
+  const user = (data as { user?: { name?: unknown } } | null | undefined)?.user;
+
+  return typeof user?.name === 'string' ? user.name : '';
+}
 
 /** Better Auth's `$fetch` answers a failure's code under `error`, as the plugins' own calls do. */
-const answerOf = ({ error }: FetchAnswer): Answer => ({
+const answerOf = ({ data, error }: FetchAnswer): SignedIn => ({
   error: error && { status: error.status, code: error.code },
+  name: nameIn(data),
 });
 
 /**
- * A code to the address or the mobile, the same answer whether it has an account or not (decisions
- * 1034 and 1123). A new one makes the account when the code comes back.
+ * A code to the address or the mobile, the same answer whether it has an account or not (ADR
+ * 0015). A new one makes the account when the code comes back. An emailed code carries a link to
+ * this app's sign-in, which signs in at a press.
  */
 export async function sendSignInCode(contact: CodeContact): Promise<Answer> {
   if (contact.kind === 'email') {
@@ -32,13 +44,12 @@ export async function sendSignInCode(contact: CodeContact): Promise<Answer> {
   );
 }
 
-/**
- * Signs in, or up, with the code. An account on a team, or with two-step, is refused as
- * `SIGN_IN_WITH_PASSWORD`: it signs in with its password and two-step (decision 1034).
- */
-export async function signInWithCode(contact: CodeContact, code: string): Promise<Answer> {
+/** Signs in, or up, with the code: the one way in, beside Google and Apple (ADR 0015). */
+export async function signInWithCode(contact: CodeContact, code: string): Promise<SignedIn> {
   if (contact.kind === 'email') {
-    return authClient.signIn.emailOtp({ email: contact.email, otp: code });
+    const { data, error } = await authClient.signIn.emailOtp({ email: contact.email, otp: code });
+
+    return { error, name: nameIn(data) };
   }
 
   return answerOf(
@@ -47,4 +58,9 @@ export async function signInWithCode(contact: CodeContact, code: string): Promis
       body: { phoneNumber: contact.phone, country: contact.country, code },
     }),
   );
+}
+
+/** The emailed link's address and code, signed in with as if typed. */
+export function signInWithLink({ email, code }: SignInLink): Promise<SignedIn> {
+  return signInWithCode({ kind: 'email', email }, code);
 }

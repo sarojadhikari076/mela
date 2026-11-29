@@ -1,5 +1,5 @@
 import { appVersionsControllerDescribe } from '@mela/api-client';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { createNativeApi } from './api';
 
@@ -39,5 +39,28 @@ describe('the API as an app calls it', () => {
 
     expect(sent[0]?.headers.has('cookie')).toBe(false);
     expect(sent[0]?.headers.get('x-mela-app')).toBe('business/0.1.0 (ios)');
+  });
+
+  it('says what two-step a 403 asks for, and nothing for any other refusal', async () => {
+    const onTwoStep = vi.fn();
+    const answer = (status: number, code: string) => () =>
+      Promise.resolve(Response.json({ code }, { status }));
+    const callWith = (fetch: () => Promise<Response>) =>
+      appVersionsControllerDescribe({
+        client: createNativeApi({
+          baseUrl: 'https://api.example',
+          client: CLIENT,
+          cookie: () => Promise.resolve('a=b'),
+          onTwoStep,
+          fetch,
+        }),
+      });
+
+    await callWith(answer(403, 'TWO_FACTOR_REQUIRED'));
+    await callWith(answer(403, 'TWO_STEP_NEEDED'));
+    await callWith(answer(403, 'FORBIDDEN'));
+    await callWith(answer(400, 'TWO_STEP_NEEDED'));
+
+    expect(onTwoStep.mock.calls).toEqual([['setup'], ['verify']]);
   });
 });

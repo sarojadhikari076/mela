@@ -21,6 +21,7 @@ import { useTranslations } from 'use-intl';
 import { API_URL, APP_VERSION } from '../lib/config';
 
 import { queryClient } from './query-client';
+import { demandTwoStep } from './two-step-demand';
 
 /** This app, as it names itself to the API and in what it keeps on the phone. */
 export const APP = 'business';
@@ -29,9 +30,14 @@ export const APP = 'business';
  * A refusal anywhere asks who is signed in again (decision 1063), so the signed-out screen takes
  * over from whichever screen met it.
  */
-const clients = appClients(APP, API_URL, () => {
-  void queryClient.invalidateQueries({ queryKey: ME_QUERY });
-});
+const clients = appClients(
+  APP,
+  API_URL,
+  () => {
+    void queryClient.invalidateQueries({ queryKey: ME_QUERY });
+  },
+  demandTwoStep,
+);
 
 /** How this app names itself to the API, on every request (decision 975). */
 export const IDENTITY = clients.identity;
@@ -113,8 +119,8 @@ export function useCurrentSession(): CurrentSession {
 }
 
 /**
- * Reads the session again, as after a new password ended every session of its account on the
- * API (decision 992): if it was the one in use, the app signs out, as it would on its next call.
+ * Reads the session again, as after the API ended every session of an account (decision 992): if
+ * it was the one in use, the app signs out, as it would on its next call.
  */
 export function refreshSession(): void {
   auth.$store.notify('$sessionSignal');

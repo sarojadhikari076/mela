@@ -3,11 +3,7 @@ import {
   AUTH_BASE_PATH,
   NATIVE_APP_IDS,
   NATIVE_APP_SCHEMES,
-  PASSWORD_MAX_LENGTH,
-  PASSWORD_MIN_LENGTH,
   PROXIED_BY_HEADER,
-  changePasswordRequestSchema,
-  signUpSchema,
 } from '@mela/contracts';
 import { betterAuth, type BetterAuthOptions } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
@@ -29,32 +25,19 @@ import {
 import { appleClientSecret } from './apple-client-secret.js';
 import { codeRouteBody } from './code-routes.js';
 import { createRateLimitStorage } from './create-rate-limit-storage.js';
-import {
-  emailCodes,
-  emailVerification,
-  recordSignUp,
-  SEND_CODE_PATH,
-} from './email-verification.js';
+import { emailCodes, SEND_CODE_PATH } from './email-verification.js';
 import { switchableAccounts } from './multi-session.js';
-import { queuePasswordChanged, queueResetEmail, RESET_LINK_MINUTES } from './password-outbox.js';
-import { hashPassword, verifyPassword } from './password.js';
-import {
-  CODE_SIGN_IN_PATHS,
-  mayUseCode,
-  signInWithPassword,
-  textedCodes,
-} from './sign-in-codes.js';
+import { signInMethodOf, twoStepSessions } from './session-strength.js';
+import { textedCodes } from './sign-in-codes.js';
 import { adoptSignUpLanguage } from './sign-up-language.js';
 
 const RATE_LIMIT_WINDOW_SECONDS = 60;
-export const SIGN_IN_LIMIT = 10;
-const SIGN_UP_LIMIT = 5;
+const SIGN_IN_LIMIT = 10;
 /** Per address. Better Auth also locks an account for 15 minutes after 10 wrong codes. */
 const TWO_FACTOR_LIMIT = 10;
-/** Per address. Each one emails someone, so it's kept low. */
-const PASSWORD_RESET_LIMIT = 3;
+/** Per address or number. Each one emails or texts someone, so it's kept low. */
+const SEND_CODE_LIMIT = 3;
 const SET_ACTIVE_PATH = '/organization/set-active';
-const CHANGE_PASSWORD_PATH = '/change-password';
 const APPLE_ORIGIN = 'https://appleid.apple.com';
 
 function isSocialProvider(providerId: string): providerId is (typeof SOCIAL_PROVIDERS)[number] {
@@ -121,25 +104,32 @@ function socialProviders(env: EnvService) {
   };
 }
 
-/** A disabled account's guard, and the account emails each change queues. */
+/**
+ * A Google or Apple sign-in that joined an account whose address nobody had proved: whoever made it
+ * that way could still hold a session, so every one ends before the person's own begins, and the
+ * provider's word proves the address (ADR 0015).
+ */
+async function claimUnprovedAccount(prisma: PrismaService, userId: string): Promise<void> {
+  const { count } = await prisma.user.updateMany({
+    where: { id: userId, emailVerified: false },
+    data: { emailVerified: true },
+  });
+
+  if (count > 0) {
+    await prisma.session.deleteMany({ where: { userId } });
+  }
+}
+
+/** A disabled account's guard, how each session began, and the account emails each change queues. */
 function databaseHooks(prisma: PrismaService): BetterAuthOptions['databaseHooks'] {
   return {
-    // Mela staff can disable an account. Its sessions are removed then, and this stops
-    // any new one, whichever way they sign in. Decision 273.
     session: {
       create: {
-        before: async ({ userId }, context) => {
-          // A code signs in a buyer, never a team's account or one with two-step. Decision 1034.
-          if (
-            context &&
-            CODE_SIGN_IN_PATHS.includes(context.path) &&
-            !(await mayUseCode(prisma, userId))
-          ) {
-            throw signInWithPassword();
-          }
-
+        before: async (session, context) => {
+          // Mela staff can disable an account. Its sessions are removed then, and this stops
+          // any new one, whichever way they sign in. Decision 273.
           const user = await prisma.user.findUnique({
-            where: { id: userId },
+            where: { id: session.userId },
             select: { disabledAt: true },
           });
 
@@ -149,6 +139,14 @@ function databaseHooks(prisma: PrismaService): BetterAuthOptions['databaseHooks'
               message: 'This account is disabled. Contact Mela support.',
             });
           }
+
+          // How it began decides whether protected work asks for two-step (ADR 0015).
+          return {
+            data: {
+              ...session,
+              signInMethod: signInMethodOf(context ?? null, session.signInMethod),
+            },
+          };
         },
       },
     },
@@ -156,11 +154,6 @@ function databaseHooks(prisma: PrismaService): BetterAuthOptions['databaseHooks'
       create: {
         after: async (user, context) => {
           await adoptSignUpLanguage(prisma, user.id, context?.headers);
-
-          // A buyer made by a code agreed to no organiser terms, and isn't welcomed as one.
-          if (!(context && CODE_SIGN_IN_PATHS.includes(context.path))) {
-            await recordSignUp(prisma, user);
-          }
         },
       },
       update: {
@@ -176,18 +169,11 @@ function databaseHooks(prisma: PrismaService): BetterAuthOptions['databaseHooks'
       },
     },
     account: {
-      // Only a change while signed in. A reset sends the same email from `onPasswordReset`.
-      update: {
-        after: async ({ userId, providerId }, context) => {
-          if (context?.path === CHANGE_PASSWORD_PATH && providerId === 'credential') {
-            await queuePasswordChanged(prisma, userId);
-          }
-        },
-      },
       // A sign-up with Google makes an account too. The worker tells the two apart by age.
       create: {
         after: async ({ userId, providerId, createdAt }) => {
           if (isSocialProvider(providerId)) {
+            await claimUnprovedAccount(prisma, userId);
             await queueAccountEmail(prisma, SIGN_IN_METHOD_CHANGED_TOPIC, {
               userId,
               provider: providerId,
@@ -218,16 +204,7 @@ function rateLimit(redis: RedisService, env: EnvService): BetterAuthOptions['rat
     enabled: env.get('RATE_LIMITS') === 'on',
     customStorage: createRateLimitStorage(redis),
     customRules: {
-      '/sign-in/email': { window: RATE_LIMIT_WINDOW_SECONDS, max: SIGN_IN_LIMIT },
-      '/sign-up/email': { window: RATE_LIMIT_WINDOW_SECONDS, max: SIGN_UP_LIMIT },
       '/sign-in/social': { window: RATE_LIMIT_WINDOW_SECONDS, max: SIGN_IN_LIMIT },
-      '/request-password-reset': {
-        window: RATE_LIMIT_WINDOW_SECONDS,
-        max: PASSWORD_RESET_LIMIT,
-      },
-      '/reset-password': { window: RATE_LIMIT_WINDOW_SECONDS, max: TWO_FACTOR_LIMIT },
-      // The current password is checked here, so it's guessable like sign-in.
-      [CHANGE_PASSWORD_PATH]: { window: RATE_LIMIT_WINDOW_SECONDS, max: SIGN_IN_LIMIT },
       '/two-factor/verify-totp': { window: RATE_LIMIT_WINDOW_SECONDS, max: TWO_FACTOR_LIMIT },
       '/two-factor/verify-backup-code': {
         window: RATE_LIMIT_WINDOW_SECONDS,
@@ -235,12 +212,10 @@ function rateLimit(redis: RedisService, env: EnvService): BetterAuthOptions['rat
       },
       '/two-factor/enable': { window: RATE_LIMIT_WINDOW_SECONDS, max: TWO_FACTOR_LIMIT },
       '/two-factor/disable': { window: RATE_LIMIT_WINDOW_SECONDS, max: TWO_FACTOR_LIMIT },
-      // Each one emails someone, like a reset; each wrong code also counts against the code.
-      [SEND_CODE_PATH]: { window: RATE_LIMIT_WINDOW_SECONDS, max: PASSWORD_RESET_LIMIT },
-      '/email-otp/verify-email': { window: RATE_LIMIT_WINDOW_SECONDS, max: TWO_FACTOR_LIMIT },
-      // A buyer's sign-in by code (decision 1034): each text is Mela's cost, as each email is.
+      // Each one emails or texts someone, at Mela's cost; each wrong code also counts against it.
+      [SEND_CODE_PATH]: { window: RATE_LIMIT_WINDOW_SECONDS, max: SEND_CODE_LIMIT },
       '/sign-in/email-otp': { window: RATE_LIMIT_WINDOW_SECONDS, max: TWO_FACTOR_LIMIT },
-      '/phone-number/send-otp': { window: RATE_LIMIT_WINDOW_SECONDS, max: PASSWORD_RESET_LIMIT },
+      '/phone-number/send-otp': { window: RATE_LIMIT_WINDOW_SECONDS, max: SEND_CODE_LIMIT },
       '/phone-number/verify': { window: RATE_LIMIT_WINDOW_SECONDS, max: TWO_FACTOR_LIMIT },
     },
   };
@@ -261,38 +236,11 @@ function requestRules() {
       throw new APIError('NOT_FOUND');
     }
 
-    // A code confirms an address or signs a buyer in, and never touches a password (761, 1034).
+    // A code signs anyone in, or makes their account, and moves no address (ADR 0015).
     const codeBody = codeRouteBody(context.path, context.body);
 
     if (codeBody) {
       rewritten = { context: { ...context, body: codeBody } };
-    }
-
-    // Better Auth doesn't know the shared schema, so its rules are applied here.
-    if (context.path === '/sign-up/email' && !signUpSchema.safeParse(context.body).success) {
-      throw new APIError('UNPROCESSABLE_ENTITY', {
-        code: 'VALIDATION_FAILED',
-        message: 'The request is not valid',
-      });
-    }
-
-    // Whoever might know the old password is signed out, whatever the client asked for, as
-    // a reset does. Decision 261.
-    if (context.path === CHANGE_PASSWORD_PATH) {
-      const parsed = changePasswordRequestSchema.safeParse(context.body);
-
-      if (!parsed.success) {
-        throw new APIError('UNPROCESSABLE_ENTITY', {
-          code: parsed.error.issues.some(({ message }) => message.startsWith('Choose'))
-            ? 'PASSWORD_UNCHANGED'
-            : 'VALIDATION_FAILED',
-          message: 'The request is not valid',
-        });
-      }
-
-      rewritten = {
-        context: { ...context, body: { ...parsed.data, revokeOtherSessions: true } },
-      };
     }
 
     return Promise.resolve(rewritten);
@@ -317,41 +265,35 @@ export function createAuth(prisma: PrismaService, redis: RedisService, env: EnvS
     ],
     database: prismaAdapter(prisma, { provider: 'postgresql' }),
     advanced: {
-      // Primary keys are UUIDv7, generated by Prisma from the schema.
-      database: { generateId: false },
+      // Primary keys are UUIDv7, generated by Prisma from the schema: with `uuid`, Better Auth
+      // leaves PostgreSQL's rows to it, and shapes the ids it must derive itself (the lock an
+      // emailed code takes as it proves an account's address) as UUIDs the columns accept.
+      database: { generateId: 'uuid' },
       // Better Auth skips origin and redirect checks under NODE_ENV=test. Tests must prove them.
       disableOriginCheck: false,
       // Set by the API from Express's own reading of the proxy chain, never by the client.
       ipAddress: { ipAddressHeaders: [CLIENT_ADDRESS_HEADER] },
     },
-    emailAndPassword: {
-      enabled: true,
-      // No session until the address is confirmed by code (decision 761).
-      requireEmailVerification: true,
-      minPasswordLength: PASSWORD_MIN_LENGTH,
-      maxPasswordLength: PASSWORD_MAX_LENGTH,
-      password: { hash: hashPassword, verify: verifyPassword },
-      // The email goes from the worker, with our own link, so its token is in a fragment that never
-      // reaches a server. Better Auth's `url` would put it in a query string. Decision 253.
-      sendResetPassword: ({ user, token }) =>
-        queueResetEmail(prisma, env.get('BETTER_AUTH_SECRET'), { userId: user.id, token }),
-      resetPasswordTokenExpiresIn: RESET_LINK_MINUTES * 60,
-      // Whoever had the old password is signed out, in the same transaction as the change.
-      revokeSessionsOnPasswordReset: true,
-      onPasswordReset: ({ user }) => queuePasswordChanged(prisma, user.id),
-    },
-    emailVerification: emailVerification(prisma),
+    // Nobody signs in with a password (ADR 0015): a code by email or text, or Google or Apple.
+    emailAndPassword: { enabled: false },
     socialProviders: socialProviders(env),
+    session: {
+      // How the session began, and when it passed two-step: written by the API, never sent.
+      additionalFields: {
+        signInMethod: { type: 'string', required: false, input: false },
+        twoStepAt: { type: 'date', required: false, input: false },
+      },
+    },
     // Each runs after Better Auth's write commits, and only queues an email. Decision 257.
     databaseHooks: databaseHooks(prisma),
     // Reset tokens, 2FA challenges and trusted devices are kept as hashes, so a copy of the
     // database can't be used to take over an account.
     verification: { storeIdentifier: 'hashed' },
     account: {
-      // Accounts made before decision 761 may hold an address nobody proved, so a Google sign-in
-      // must never join an account someone else may have made with it and a password. Linking
-      // happens from Security, while signed in. Doc 14, decision 248.
-      accountLinking: { disableImplicitLinking: true },
+      // One account a person (ADR 0015): Google or Apple, vouching for the address, joins the
+      // account it already has, made by a code or the other provider. An account whose address
+      // nobody proved loses every session as it is joined (`claimUnprovedAccount`).
+      accountLinking: { enabled: true, trustedProviders: ['google', 'apple'] },
       // Google's and Apple's tokens are stored by Better Auth and read by nothing here. Encrypted,
       // a copy of the database holds nothing that can be replayed at the provider.
       encryptOAuthTokens: true,
@@ -362,15 +304,19 @@ export function createAuth(prisma: PrismaService, redis: RedisService, env: EnvS
     hooks: { before: requestRules() },
     plugins: [
       organization(),
-      // An authenticator app, with backup codes. Email codes stay off: they'd only be as safe as
-      // the inbox the password reset will one day use. Doc 14, decision 247.
+      // An authenticator app, with backup codes, set up and changed by a signed-in session, since
+      // nobody has a password to confirm with (ADR 0015). Two-step by email stays off: it would be
+      // only as safe as the inbox a code already proves. Doc 14, decision 247.
       twoFactor({
         issuer: 'Mela',
+        allowPasswordless: true,
         backupCodeOptions: { storeBackupCodes: 'encrypted' },
       }),
+      // A code's session passes two-step here, for protected work (ADR 0015).
+      twoStepSessions(prisma),
       ...switchableAccounts(),
+      // Anyone's sign-in by an emailed or texted code, which makes their account if it's new.
       emailCodes(prisma, env),
-      // A buyer's sign-in by a texted code, which can make their account (decision 1034).
       textedCodes(prisma, env),
       // Reads the origin the native apps name in `expo-origin`, since an app sends no `Origin`.
       expo(),

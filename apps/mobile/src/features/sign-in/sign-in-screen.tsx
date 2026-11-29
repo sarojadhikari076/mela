@@ -1,17 +1,18 @@
+import type { CodeSignInCalls as SignInCalls } from '@mela/native/code-sign-in';
+import { ContactFields, useContactCode, type CodeMode } from '@mela/native/contact-code';
 import { AuthFrame } from '@mela/native/ui/auth-frame';
 import { FormField, Notice } from '@mela/native/ui/form-field';
 import { IconTile } from '@mela/native/ui/icon-tile';
 import { MelaMark } from '@mela/native/ui/mark';
+import { useCountdown } from '@mela/native/use-countdown';
 import { Button } from 'heroui-native';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { ContactFields, useContactCode, type CodeMode } from '../../shared/use-contact-code';
+import { useCodeWords } from '../../shared/code-words';
 
 import { PrimaryAction, SecondaryAction, Terms, type Step } from './sign-in-actions';
-import type { SignInCalls } from './sign-in-calls';
-import { useCountdown } from './use-countdown';
 
 /** A new code may be asked for this long after the last, as the API sends one a minute (455). */
 const RESEND_SECONDS = 60;
@@ -20,7 +21,7 @@ const RESEND_SECONDS = 60;
 const CODE = /^\d{6}$/;
 
 export type SignInScreenProps = {
-  calls: Pick<SignInCalls, 'sendCode' | 'signInWithCode' | 'signInWithPassword' | 'verifyTwoStep'>;
+  calls: Pick<SignInCalls, 'sendCode' | 'signInWithCode'>;
   /** Signed in: the sheet closes on whatever was open. */
   onSignedIn: () => void;
   onCancel: () => void;
@@ -43,23 +44,15 @@ function useStepWords(step: Step, mode: CodeMode, sentTo: string) {
     };
   }
 
-  if (step === 'twoStep') {
-    return {
-      title: t('twoStepTitle'),
-      lead: t('twoStepLead'),
-      mark: <IconTile name="lock" size="lg" />,
-    };
-  }
-
   return { title: t('title'), lead: t('lead'), mark: <MelaMark /> };
 }
 
 type StepsArgs = Pick<SignInScreenProps, 'calls' | 'onSignedIn'>;
 
-/** Each step's call: asking for a code, spending it, a password, then its second factor. */
+/** Each step's call: asking for a code, then spending it. */
 function useSignInSteps({ calls, onSignedIn }: StepsArgs) {
   const t = useTranslations('signIn');
-  const flow = useContactCode();
+  const flow = useContactCode({ words: useCodeWords() });
   const [step, setStep] = useState<Step>('contact');
   const [news, setNews] = useState<string | null>(null);
   const countdown = useCountdown();
@@ -84,42 +77,7 @@ function useSignInSteps({ calls, onSignedIn }: StepsArgs) {
     }
   }
 
-  async function submitPassword() {
-    const password = flow.getValues('password');
-
-    if (!flow.isContactValid()) {
-      return;
-    }
-
-    if (password === '') {
-      flow.setError('password', { message: t('passwordError') });
-      return;
-    }
-
-    const email = flow.getValues('email').trim().toLowerCase();
-    const outcome = await flow.run(() => calls.signInWithPassword(email, password));
-
-    if (outcome?.needsTwoStep === true) {
-      setStep('twoStep');
-    } else if (outcome !== null) {
-      onSignedIn();
-    }
-  }
-
-  async function submitTwoStep() {
-    if (code() === '') {
-      flow.setError('code', { message: t('codeError') });
-    } else if ((await flow.run(() => calls.verifyTwoStep(code()))) !== null) {
-      onSignedIn();
-    }
-  }
-
-  const submits = {
-    contact: sendCode,
-    code: submitCode,
-    password: submitPassword,
-    twoStep: submitTwoStep,
-  };
+  const submits = { contact: sendCode, code: submitCode };
 
   return {
     flow,
@@ -138,11 +96,12 @@ function useSignInSteps({ calls, onSignedIn }: StepsArgs) {
 
 type StepFieldsProps = Pick<ReturnType<typeof useSignInSteps>, 'flow' | 'step' | 'submit'>;
 
-/** What the step asks for: who, the code, or a password. */
+/** What the step asks for: who, or the code. */
 function StepFields({ flow, step, submit }: StepFieldsProps) {
   const t = useTranslations('signIn');
+  const words = useCodeWords();
 
-  if (step === 'code' || step === 'twoStep') {
+  if (step === 'code') {
     return (
       <FormField
         autoFocus
@@ -155,36 +114,21 @@ function StepFields({ flow, step, submit }: StepFieldsProps) {
     );
   }
 
-  if (step === 'password') {
-    return (
-      <>
-        <FormField control={flow.control} kind="email" label={t('email')} name="email" />
-        <FormField
-          autoFocus
-          control={flow.control}
-          kind="password"
-          label={t('password')}
-          name="password"
-          onReturn={{ send: submit }}
-        />
-      </>
-    );
-  }
-
   return (
     <ContactFields
       control={flow.control}
       mode={flow.mode}
       onModeChange={flow.changeMode}
       onSend={submit}
+      words={words}
     />
   );
 }
 
 /**
- * Signing in to Mela (decision 1034): an email or a mobile, then the six-digit code sent to it,
- * which makes the account if it's new. An email can sign in with its password instead, then
- * two-step's code where the account has it on. Every step keeps what was typed.
+ * Signing in to Mela (decision 1034, ADR 0015): an email or a mobile, then the six-digit code sent
+ * to it, which makes the account if it's new. The same two steps sign in and sign up, and keep
+ * what was typed.
  */
 export function SignInScreen({ calls, onSignedIn, onCancel, onRead }: SignInScreenProps) {
   const t = useTranslations('signIn');
@@ -219,9 +163,6 @@ export function SignInScreen({ calls, onSignedIn, onCancel, onRead }: SignInScre
             goTo('contact');
           }}
           onCancel={onCancel}
-          onPassword={() => {
-            goTo('password');
-          }}
           step={step}
         />
       </View>

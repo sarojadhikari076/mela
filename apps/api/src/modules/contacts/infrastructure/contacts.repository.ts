@@ -3,12 +3,18 @@ import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '#core/database/prisma.service.js';
 
-/** A contact's own fields, a mobile in E.164 or none. */
-export type ContactFields = { name: string; invited: number; phone: string | null; tags: string[] };
+/** A contact's own fields, a mobile in E.164 or none, an address in lower case or none. */
+export type ContactFields = {
+  name: string;
+  invited: number;
+  phone: string | null;
+  email: string | null;
+  tags: string[];
+};
 
 export type ContactRow = ContactFields & { id: string };
 
-const ROW = { id: true, name: true, invited: true, phone: true, tags: true } as const;
+const ROW = { id: true, name: true, invited: true, phone: true, email: true, tags: true } as const;
 
 type Transaction = Parameters<Parameters<PrismaService['$transaction']>[0]>[0];
 

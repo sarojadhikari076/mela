@@ -11,7 +11,7 @@ import {
   test,
 } from './support';
 
-const DOOR = { email: 'door@mela.com', password: 'Admin@123' };
+const DOOR = { email: 'door@mela.com' };
 
 async function openPromotions(page: Page) {
   await openEventTab(page, 'Tickets', 'Promo codes');

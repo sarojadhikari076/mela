@@ -5,7 +5,7 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { anyAddress, createAccount, type Account } from './support/accounts.js';
+import { cookiesOf, createAccount, signInByCode, type Account } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
 
 // Before the imports, because the environment is read as the app's modules load.
@@ -39,13 +39,7 @@ describe('who a rate limit counts', () => {
 
   /** A second session for the same person, as signing in on another device makes. */
   const signInAgain = async ({ email }: Account): Promise<string[]> =>
-    (
-      await http()
-        .post('/v1/auth/sign-in/email')
-        .set('X-Forwarded-For', anyAddress())
-        .send({ email, password: 'correct-horse-battery-staple' })
-        .expect(200)
-    ).headers['set-cookie'] as unknown as string[];
+    cookiesOf(await signInByCode(app, email));
 
   beforeAll(async () => {
     app = await createHttpApp();

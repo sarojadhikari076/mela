@@ -4,7 +4,6 @@ import { useToast } from '@mela/native/toast';
 import { useQueryClient } from '@tanstack/react-query';
 import { openURL } from 'expo-linking';
 import { useRouter } from 'expo-router';
-import { useRef } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 
 import {
@@ -13,8 +12,6 @@ import {
   type CreateProblem,
 } from '../features/my-organisations/create-organisation-form';
 import { myOrganisationsQuery } from '../features/my-organisations/my-organisations-query';
-import { FirstPasswordForm } from '../features/security/first-password-form';
-import { useFirstPassword } from '../features/security/use-first-password';
 import { WEB_URL } from '../lib/config';
 import { useProblem } from '../shared/problem';
 import { api, auth, ME_QUERY } from '../shared/session';
@@ -36,32 +33,10 @@ export default function CreateOrganisationRoute() {
   const sayProblem = useProblem();
   const messages = useAuthMessages();
 
-  // What was asked for, kept to carry on with once a first password is set (decision 1058).
-  const asked = useRef<CreateOrganisationValues | null>(null);
-  const firstPassword = useFirstPassword(() => {
-    if (asked.current) {
-      // The form is back once this answers, so a refusal now is said over it.
-      void make(asked.current).then((answer) => {
-        if (answer !== null) {
-          toast.show({
-            variant: 'danger',
-            label: 'slugTaken' in answer ? t('slugTaken') : answer.message,
-          });
-        }
-      });
-    }
-  });
-
   async function make(values: CreateOrganisationValues): Promise<CreateProblem | null> {
-    asked.current = values;
-
     const result = await attempt(() =>
       organizationsControllerCreate({ client: api, body: values }),
     );
-
-    if (!result.ok && firstPassword.meets(result)) {
-      return null;
-    }
 
     if (!result.ok) {
       return result.status === 409 ? { slugTaken: true } : { message: sayProblem(result) };
@@ -91,14 +66,6 @@ export default function CreateOrganisationRoute() {
     router.dismissTo('/');
 
     return null;
-  }
-
-  if (firstPassword.needed) {
-    return (
-      <SheetPage title={t('heading')}>
-        <FirstPasswordForm {...firstPassword.needed} onSend={firstPassword.send} />
-      </SheetPage>
-    );
   }
 
   return (

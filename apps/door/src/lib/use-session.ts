@@ -19,7 +19,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { useChooseLanguage } from '../i18n/language';
 
-import { authClient, runAuthCall, signInWithPassword } from './auth-client';
+import { authClient, sendSignInCode, signInWithCode } from './auth-client';
 import { browserApi, ONLINE_TIMEOUT_MS } from './browser-api';
 import { belongsToSomeoneElse, isSignOutPending, markSignOutPending, resume } from './device-owner';
 import { useAuthMessages } from './use-auth-messages';
@@ -33,8 +33,6 @@ const OWNER = 'owner';
 const CHOICES = ['mela-door-place', 'mela-door-mode'];
 
 export type DoorUser = { id: string; name: string; email: string };
-
-export type SignInResult = { problem: string | null; needsCode: boolean };
 
 /** The language is what the account chose, kept so a phone opened with no signal still speaks it. */
 type SavedSession = { user: DoorUser; language?: Language; checkedAt: string };
@@ -275,33 +273,28 @@ export function useSession() {
 
   useRetryWhile(session.kind === 'signed-out' && session.reason === 'unreachable', retry);
 
+  /** Emails a sign-in code to the address: null once it is on its way, else why not. */
+  const sendCode = useCallback(
+    (email: string) => sendSignInCode(email, authMessages),
+    [authMessages],
+  );
+
   /**
-   * With `code`, finishes a sign-in that 2FA held back. Without, starts one, and returns
-   * `needsCode` when the account asks for its authenticator app.
+   * Signs in with the emailed code: null once signed in, else why not. Door staff roles need no
+   * two-step, and nothing the door does asks for it (ADR 0015), so a code is all there is.
    */
   const signIn = useCallback(
-    async (email: string, password: string, code?: string): Promise<SignInResult> => {
-      if (code) {
-        const problem = await runAuthCall(
-          () => authClient.twoFactor.verifyTotp({ code }),
-          authMessages,
-        );
+    async (email: string, code: string): Promise<string | null> => {
+      const problem = await signInWithCode(email, code, authMessages);
 
-        if (problem) {
-          return { problem, needsCode: true };
-        }
-      } else {
-        const started = await signInWithPassword(email, password, authMessages);
-
-        if (started.problem || started.needsCode) {
-          return started;
-        }
+      if (problem) {
+        return problem;
       }
 
       const reply = await askServer();
 
       if (!reply) {
-        return { problem: authMessages.unreachable, needsCode: false };
+        return authMessages.unreachable;
       }
 
       // Someone else's tickets and unsent scans don't belong to this person, even when their
@@ -314,7 +307,7 @@ export function useSession() {
       markSignOutPending(false);
       await accept(reply.user, reply.language, false);
 
-      return { problem: null, needsCode: false };
+      return null;
     },
     [accept, authMessages],
   );
@@ -337,7 +330,7 @@ export function useSession() {
     setSession({ kind: 'signed-out', reason: 'ended' });
   }, []);
 
-  return { session, events, eventsProblem, refreshEvents, signIn, signOut, expire };
+  return { session, events, eventsProblem, refreshEvents, sendCode, signIn, signOut, expire };
 }
 
 /** How many scans on this phone haven't reached the server, across every event. */

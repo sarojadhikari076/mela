@@ -52,11 +52,11 @@ const OTHER_ORGANISERS = [
  * Staff, other organisers, listing decisions and a few platform log entries. Safe to repeat: each
  * is added only if it's missing, and a decision made in the console is left alone.
  */
-export async function seedPlatform(prisma: PrismaClient, password: string) {
+export async function seedPlatform(prisma: PrismaClient) {
   for (const staff of PLATFORM_STAFF) {
     const id =
       'name' in staff
-        ? await seedUser(prisma, staff, password)
+        ? await seedUser(prisma, staff)
         : (await prisma.user.findUniqueOrThrow({ where: { email: staff.email } })).id;
 
     // Only set when missing, so a role changed in the console survives the next seed.
@@ -85,7 +85,7 @@ export async function seedPlatform(prisma: PrismaClient, password: string) {
   }
 
   for (const { owner, organization, event, suspension } of OTHER_ORGANISERS) {
-    const ownerId = await seedUser(prisma, owner, password);
+    const ownerId = await seedUser(prisma, owner);
     const existing = await prisma.organization.findUnique({ where: { slug: organization.slug } });
 
     if (existing) {

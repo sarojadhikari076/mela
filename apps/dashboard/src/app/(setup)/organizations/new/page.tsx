@@ -3,10 +3,10 @@ import { organizationOffersSchema } from '@mela/contracts';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
-import { AuthHeader } from '../../../../components/auth/auth-header';
 import { TermsLine } from '../../../../components/auth/terms-line';
 import { CreateOrganizationForm } from '../../../../components/organizations/create-organization-form';
 import { getMemberships } from '../../../../lib/server/session';
+import { AuthHeader } from '../../../../shared/sign-in/auth-header';
 import { TextLink } from '../../../../shared/text-link';
 
 export async function generateMetadata(): Promise<Metadata> {

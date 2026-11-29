@@ -51,5 +51,5 @@ process.env.TRUSTED_PROXIES ??= 'loopback';
 // Tests run from one address. `rate-limit.test.ts` turns limits on for itself.
 process.env.RATE_LIMITS ??= 'off';
 
-// Test accounts sign in with a password alone. `two-factor.test.ts` requires it for itself.
+// Test accounts sign in by a code alone. `two-factor.test.ts` requires two-step for itself.
 process.env.TWO_FACTOR_REQUIRED ??= 'off';

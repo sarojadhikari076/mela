@@ -16,12 +16,17 @@ const STOREFRONT_PREFIX = new RegExp(
 );
 
 /**
- * Where the storefront's session is read (decision 1046): the account's own routes, and the few
- * of Better Auth's that need the session or two-step's cookie. Signing in needs neither.
+ * Where the storefront's session is read (decision 1046, ADR 0015): the routes of the people who
+ * take what Mela's providers offer, as Mela, the app, reaches them. The account's own (its
+ * tickets, invitations and data), a family's functions and their pack, its contacts, and the few
+ * of Better Auth's that need the session or two-step's cookie. Signing in needs neither. Nothing an
+ * organisation runs is ever reached from the storefront's cookie, so a script on its pages can't
+ * touch a business.
  */
 const BUYER_PATHS = [
   /^\/v1\/account(?:\/|$)/,
-  /^\/v1\/auth\/(?:get-session|sign-out|update-user|two-factor\/verify-(?:totp|backup-code))$/,
+  /^\/v1\/(?:occasions|contacts|family)(?:\/|$)/,
+  /^\/v1\/auth\/(?:get-session|sign-out|two-factor\/verify-(?:totp|backup-code))$/,
 ];
 
 /** A cookie header with every sign-in cookie taken out, or null when nothing else is left. */

@@ -27,7 +27,7 @@ test.use({
   viewport: { width: 375, height: 812 },
 });
 
-const MANAGER = { email: 'manager@mela.com', password: 'Admin@123' };
+const MANAGER = { email: 'manager@mela.com' };
 /** Months to look ahead for a free saait day: Poush 2083 has none, Magh several. */
 const MONTHS_AHEAD = 4;
 

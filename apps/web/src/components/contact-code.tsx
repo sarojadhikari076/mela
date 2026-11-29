@@ -157,14 +157,18 @@ export function CodeForm({
 
     const problem = await verify(typed);
 
+    // Signed in, the form stays shut. Next.js keeps a route's state after it is left, so this
+    // page can be shown again with its slots full, and a spent code sent again is refused as
+    // expired, which reads as the sign-in having failed.
+    if (problem === null) {
+      return;
+    }
+
     isSending.current = false;
     setIsVerifying(false);
-
-    if (problem !== null) {
-      // Emptied, so the next code typed or pasted fills the slots from the first (decision 868).
-      setCode('');
-      setError(problem);
-    }
+    // Emptied, so the next code typed or pasted fills the slots from the first (decision 868).
+    setCode('');
+    setError(problem);
   }
 
   return (

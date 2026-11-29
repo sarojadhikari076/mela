@@ -153,7 +153,7 @@ function KeepThem() {
         link: (chunks) => (
           <Link
             className="font-medium text-foreground underline underline-offset-2"
-            href="/sign-in?next=/account"
+            href="/sign-in?next=/me/tickets"
           >
             {chunks}
           </Link>

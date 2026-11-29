@@ -1,7 +1,7 @@
 import type { Locator } from '@playwright/test';
 
 import { createOrganisation, signUpAndConfirm } from './sign-up';
-import { ADMIN, expect, organiserEmail, PASSWORD, signIn, test, type Page } from './support';
+import { ADMIN, expect, organiserEmail, signIn, test, type Page } from './support';
 
 /**
  * Mela for venues (doc 22). A palace says it runs a venue's bookings when it signs up, and from then
@@ -27,7 +27,6 @@ async function signUpAsPalace(page: Page) {
   await signUpAndConfirm(page, {
     name: 'Sita Shrestha',
     email: organiserEmail().replace('@', '+palace@'),
-    password: PASSWORD,
   });
 
   await createOrganisation(page, { name: PALACE_NAME, offers: 'A venue', country: 'Nepal' });
@@ -71,7 +70,7 @@ test('a palace signs up as a venue, and its menus show no ticket pages', async (
   await expect(mainMenu(page).getByRole('link', { name: 'Events', exact: true })).toBeVisible();
 });
 
-const MANAGER = { email: 'manager@mela.com', password: 'Admin@123' };
+const MANAGER = { email: 'manager@mela.com' };
 
 /** A HeroUI time field is typed segment by segment, from its first: hours, minutes, AM or PM. */
 async function typeTime(scope: Locator, label: string, keys: string) {

@@ -76,7 +76,7 @@ export class Households {
   async guests(guestFunction: GuestFunction): Promise<FamilyGuests> {
     return {
       headcount: await this.book.headcount(guestFunction),
-      households: (await this.households.live()).map((row) => this.book.viewOf(row)),
+      households: await this.book.viewsOf(await this.households.live(), guestFunction),
       canText: guestFunction.bookingId !== null,
     };
   }
@@ -93,7 +93,7 @@ export class Households {
       return this.households.add(transaction, guestFunction.bookingId, fields);
     });
 
-    return this.book.viewOf(row);
+    return this.book.oneViewOf(row, guestFunction);
   }
 
   async change(
@@ -122,7 +122,7 @@ export class Households {
     // A pass already issued admits who the household now invites (P2c).
     await this.passes.followInvited(row);
 
-    return this.book.viewOf(row);
+    return this.book.oneViewOf(row, guestFunction);
   }
 
   async remove(guestFunction: GuestFunction, householdId: string): Promise<void> {
@@ -173,13 +173,18 @@ export class Households {
 
     const texted = await this.households.one(householdId);
 
-    return this.book.viewOf(texted ?? household);
+    return this.book.oneViewOf(texted ?? household, guestFunction);
   }
 
-  /** A mobile, if one is given, read as checkout reads one: a number Mela can text, as E.164. */
-  private fieldsOf({ name, invited, phone, country }: HouseholdInput): HouseholdFields {
+  /**
+   * A mobile, if one is given, read as checkout reads one: a number Mela can text, as E.164. An
+   * address, if one is given, in lower case, as the schema left it (ADR 0015).
+   */
+  private fieldsOf({ name, invited, phone, country, email }: HouseholdInput): HouseholdFields {
+    const fields = { name, invited, email: email === '' ? null : email };
+
     if (phone === '') {
-      return { name, invited, phone: null };
+      return { ...fields, phone: null };
     }
 
     const contact = this.contacts.read({ phone, country });
@@ -188,6 +193,6 @@ export class Households {
       throw new PhoneNotTextableError();
     }
 
-    return { name, invited, phone: contact.phone };
+    return { ...fields, phone: contact.phone };
   }
 }

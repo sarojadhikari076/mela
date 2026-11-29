@@ -9,13 +9,13 @@ import { appPathForLink, linkFragment } from './link';
 
 describe("a link's fragment", () => {
   it("is everything after the '#', from the app's scheme or the web", () => {
-    expect(linkFragment('melabusiness://reset-password#a1B2-c3_d4')).toBe('a1B2-c3_d4');
-    expect(linkFragment('https://app.melatickets.com/reset-password#a1B2')).toBe('a1B2');
+    expect(linkFragment('melabusiness://invite#a1B2-c3_d4')).toBe('a1B2-c3_d4');
+    expect(linkFragment('https://app.melatickets.com/invite#a1B2')).toBe('a1B2');
   });
 
   it('is null for a link without one, an empty one, or no link at all', () => {
-    expect(linkFragment('melabusiness://reset-password')).toBeNull();
-    expect(linkFragment('melabusiness://reset-password#')).toBeNull();
+    expect(linkFragment('melabusiness://invite')).toBeNull();
+    expect(linkFragment('melabusiness://invite#')).toBeNull();
     expect(linkFragment(null)).toBeNull();
   });
 });
@@ -49,7 +49,7 @@ describe('a link into the app (decision 1002)', () => {
 
   it('leaves every other link as it came, its token kept', () => {
     for (const link of [
-      'https://app.melatickets.com/reset-password#a1B2',
+      'https://app.melatickets.com/invite#a1B2',
       'melabusiness://invite#c3D4',
       `melabusiness://booking/${BOOKING}`,
       'https://app.melatickets.com/switch?org=x&to=/issues',

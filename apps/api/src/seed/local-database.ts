@@ -1,6 +1,6 @@
 /**
- * The guard that makes the rest of the seed safe to write the way it is written. It sets a known
- * password directly, skipping sign-up's rules, and it assumes it may rewrite rows, so it must
+ * The guard that makes the rest of the seed safe to write the way it is written. It writes people
+ * and rows directly, skipping sign-up's rules, and it assumes it may rewrite rows, so it must
  * never reach a real database. Doc 05.
  */
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);

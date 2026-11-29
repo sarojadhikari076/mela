@@ -91,6 +91,7 @@ export * from './booking-payments.js';
 export * from './family.js';
 export * from './family-guests.js';
 export * from './contacts.js';
+export * from './invitations.js';
 export * from './gifts.js';
 export * from './abroad.js';
 export * from './forward-book.js';

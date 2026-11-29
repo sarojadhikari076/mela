@@ -1,6 +1,6 @@
 import type { TextInputProps } from 'react-native';
 
-/** What each kind of field tells the keyboard and the phone's password manager. */
+/** What each kind of field tells the keyboard and the phone's autofill. */
 export const KINDS = {
   // No autocorrect or spelling check: an address or a code is never a word to put right.
   email: {
@@ -10,16 +10,6 @@ export const KINDS = {
     spellCheck: false,
     keyboardType: 'email-address',
     textContentType: 'username',
-  },
-  password: {
-    autoComplete: 'current-password',
-    secureTextEntry: true,
-    textContentType: 'password',
-  },
-  newPassword: {
-    autoComplete: 'new-password',
-    secureTextEntry: true,
-    textContentType: 'newPassword',
   },
   code: {
     autoCapitalize: 'none',

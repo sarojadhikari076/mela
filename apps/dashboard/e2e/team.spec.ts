@@ -2,12 +2,9 @@ import { randomUUID } from 'node:crypto';
 
 import type { Browser, Page } from '@playwright/test';
 
-import { emailedCode } from './sign-up';
-import { chooseFromMenu, expect, MAILPIT_API, STORAGE_STATE, test } from './support';
+import { chooseFromMenu, expect, MAILPIT_API, signInByEmail, STORAGE_STATE, test } from './support';
 
 test.use({ storageState: STORAGE_STATE });
-
-const PASSWORD = 'e2e-only-test-password';
 
 const emailAddress = () => `invited-${randomUUID()}@example.com`;
 
@@ -71,17 +68,12 @@ test('a new person joins from the email, and the owner can manage them', async (
   await expect(guest.getByRole('heading', { name: 'Join Riverside Events' })).toBeVisible();
   await expect(guest).toHaveURL(/\/invite$/);
 
-  await guest.getByRole('link', { name: 'Create an account' }).click();
-  await guest.getByLabel('Your name').fill(name);
-  await guest.getByLabel('Email', { exact: true }).fill(to);
-  await guest.getByLabel('Password').fill(PASSWORD);
-  await guest.getByRole('button', { name: 'Create account' }).click();
-  // The address is confirmed by its emailed code first (decision 761), which leads back here.
-  await expect(guest.getByRole('heading', { name: 'Check your email' })).toBeVisible();
-  await guest
-    .getByRole('textbox')
-    .first()
-    .fill(await emailedCode(guest, to));
+  // The page asks for the code itself, the invitation's address already in the form: the code to
+  // it makes the account, which then says its name once (ADR 0015), and leads back here.
+  await expect(guest.getByRole('textbox', { name: 'Email' })).toHaveValue(to);
+  await signInByEmail(guest, to);
+  await guest.getByRole('textbox', { name: 'Your name' }).fill(name);
+  await guest.getByRole('button', { name: 'Continue' }).click();
 
   await guest.getByRole('button', { name: 'Join Riverside Events' }).click();
   await expect(guest).toHaveURL('/');

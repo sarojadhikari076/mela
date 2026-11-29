@@ -7,6 +7,7 @@ import { PrismaService } from '#core/database/prisma.service.js';
 import { Clock } from '#core/time/clock.js';
 
 import { PlanReminders } from '../src/modules/occasions/application/plan-reminders.js';
+import { OCCASION_CHANGED_TOPIC } from '../src/modules/occasions/index.js';
 
 import { createAccount, type Account } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
@@ -135,9 +136,13 @@ describe('the plan’s morning reminder (decision 1116)', () => {
     await door.as(other.token).send('post', `/${other.occasion.id}/cancel`).expect(200);
     await reminders().writeDue();
 
+    // Calling it off tells its event and passes (decision 1121); nothing else is written for it.
     expect(
       await prisma.outboxEvent.count({
-        where: { payload: { path: ['occasionId'], equals: other.occasion.id } },
+        where: {
+          topic: { not: OCCASION_CHANGED_TOPIC },
+          payload: { path: ['occasionId'], equals: other.occasion.id },
+        },
       }),
     ).toBe(0);
     expect(pushesTo(await desk.deliver(), host)).toEqual([]);

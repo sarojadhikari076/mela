@@ -75,6 +75,7 @@ const HELP_PAGES = [
   'notifications',
   'problems',
   'problem/[reference]',
+  'contacts/index',
   'complaints',
   'my-data',
   'delete-account',
@@ -88,10 +89,16 @@ const FAMILY_FORMS = [
   'function/[id]/give',
   'occasion/[id]/task',
   'occasion/[id]/household',
+  'contacts/new',
+  'contacts/[id]',
 ] as const;
 
-/** Picking from the account's contacts: a page sheet over the guests, with its button at its foot. */
-const CONTACT_PICKERS = ['function/[id]/from-contacts', 'occasion/[id]/from-contacts'] as const;
+/** Picking many people: a page sheet over the list, with its button at its foot (ADR 0015). */
+const CONTACT_PICKERS = [
+  'function/[id]/from-contacts',
+  'occasion/[id]/from-contacts',
+  'contacts/import',
+] as const;
 
 /** Every route drawn as a short sheet, which the page behind blurs for (decision 1082). */
 const SHEETS: ReadonlySet<string> = new Set(['name', 'place', ...FAMILY_FORMS]);

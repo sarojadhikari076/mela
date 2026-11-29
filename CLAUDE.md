@@ -53,9 +53,11 @@ Live project state: @docs/STATUS.md
   Check a library's current API with Context7 before using it.
 - Write tests first for anything touching money, inventory, auth or tenancy.
 - Plans use phases and exit tests, never dates or time estimates.
-- Test as the seeded accounts so the owner sees the same data: `admin@mela.com` / `Admin@123`
-  (also a platform admin), `manager@`, `finance@` and `door@mela.com`, `seller@mela.com` (box
-  office, Dhun Live), `support@mela.com` (platform support). New features add realistic data to
+- Test as the seeded accounts so the owner sees the same data: `admin@mela.com` (also a
+  platform admin), `manager@`, `finance@` and `door@mela.com`, `seller@mela.com` (box office,
+  Dhun Live), `support@mela.com` (platform support). Nobody has a password (ADR 0015): sign in
+  with the code emailed to the address, which lands in Mailpit (http://localhost:8025), or a
+  mobile's texted code, which lands there as `977<number>@sms.localhost`. New features add realistic data to
   `apps/api/src/seed/`. The seed keeps one event in each state: don't add tickets or orders to
   Community Picnic, or events to Lantern Rooms.
 - **Tests never write to the development database.** `pnpm test:e2e` makes and drops its own

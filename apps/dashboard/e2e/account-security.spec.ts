@@ -1,7 +1,7 @@
 import type { Browser, Page } from '@playwright/test';
 
 import { signUpAndConfirm } from './sign-up';
-import { expect, PASSWORD, test } from './support';
+import { expect, signInByEmail, test } from './support';
 
 /**
  * Account › Security's signed-in devices (decision 843), as a new person, so no other test's
@@ -14,10 +14,9 @@ async function signInElsewhere(browser: Browser, email: string) {
   const page = await context.newPage();
 
   await page.goto('/sign-in');
-  await page.getByLabel('Email', { exact: true }).fill(email);
-  await page.getByLabel('Password').fill(PASSWORD);
-  await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL('/mine');
+  await signInByEmail(page, email);
+  // No organisation yet, so Welcome, wherever a code signs them in.
+  await expect(page).toHaveURL('/welcome');
 
   return { context, page };
 }
@@ -28,7 +27,7 @@ test('someone sees where they are signed in, and signs other devices out', async
 }) => {
   const email = `e2e-devices-${String(Date.now())}@example.com`;
 
-  await signUpAndConfirm(page, { name: 'Device Owner', email, password: PASSWORD });
+  await signUpAndConfirm(page, { name: 'Device Owner', email });
 
   // The old address still opens the page, which now lives under Account (decision 844).
   await page.goto('/security');

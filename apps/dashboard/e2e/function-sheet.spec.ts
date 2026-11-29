@@ -13,10 +13,8 @@ import { DASHBOARD, expect, followLink, signIn, test, type Page } from './suppor
  */
 test.use({ storageState: { cookies: [], origins: [] }, viewport: { width: 375, height: 812 } });
 
-const PASSWORD = 'Admin@123';
-
 async function atUtsav(page: Page, email: string) {
-  await signIn(page, { email, password: PASSWORD });
+  await signIn(page, { email });
 
   const response = await page.request.post(`${DASHBOARD}/v1/auth/organization/set-active`, {
     headers: { Origin: DASHBOARD },

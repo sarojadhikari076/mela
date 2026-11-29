@@ -9,7 +9,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { useOccasionWords } from './occasion-words';
+import { useOccasionWords } from '../../shared/family/occasion-words';
 
 /** What the plan lets a member do: tick off and back, and for a planner, add, change and remove. */
 export type PlanActions = {

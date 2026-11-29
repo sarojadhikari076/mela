@@ -1799,7 +1799,7 @@
       "CANCELLED": "Cancelled"
     },
     "noSlot": "Hall and time to be agreed",
-    "plates": "{plates, plural, one {# plate agreed} other {# plates agreed}}",
+    "plates": "{plates, plural, one {{shown} plate agreed} other {{shown} plates agreed}}",
     "asDelegate": "You’re here as {name}, trusted by the family.",
     "money": {
       "title": "Payments",
@@ -1848,10 +1848,6 @@
       "cancel": "Cancel",
       "shareTitle": "Send them this page’s link",
       "shareText": "{family}’s booking at {venue}. Open it with a code to your mobile: {link}",
-      "whatsapp": "WhatsApp",
-      "viber": "Viber",
-      "copy": "Copy link",
-      "copied": "Link copied",
       "permission": {
         "MONEY": "Can see payments and receipts",
         "GUESTS": "Can invite guests and see answers",
@@ -1897,7 +1893,21 @@
       "shareText": "{family} invites you. Tell them how many are coming: {link}",
       "shareFunctionText": "You’re invited to {function}. Tell us how many are coming: {link}",
       "arrived": "{shownArrived} of {shownComing} arrived",
-      "hasPass": "Pass ready"
+      "hasPass": "Pass ready",
+      "country": "Country",
+      "phoneHint": "Mela sends their invitation here.",
+      "email": "Email, if you have it",
+      "emailError": "Enter an email address like name@example.com",
+      "notSent": "Not sent",
+      "sentVia": {
+        "APP": "In the Mela app",
+        "EMAIL": "By email",
+        "SMS": "By text"
+      }
+    },
+    "onStorefront": {
+      "gifts": "Open the sagun book",
+      "abroad": "Open the page from abroad"
     }
   },
   "invitation": {
@@ -2077,10 +2087,6 @@
       "save": "Save",
       "saved": "Saved.",
       "shareText": "{family}’s {occasion}: watch, send a blessing, and how to send sagun: {link}",
-      "whatsapp": "WhatsApp",
-      "viber": "Viber",
-      "copy": "Copy link",
-      "copied": "Link copied",
       "view": "See the page",
       "screen": "Open the hall screen",
       "screenHint": "Open it on the hall’s TV. It shows only the blessings you let through.",
@@ -2158,7 +2164,7 @@
     },
     "signIn": {
       "title": "Sign in to Mela",
-      "lead": "Your tickets and your family’s bookings in one place, on any phone or computer.",
+      "lead": "Your tickets, functions and invitations, on any phone or computer.",
       "how": "Sign in with",
       "byEmail": "Email",
       "byPhone": "Mobile",
@@ -2177,10 +2183,6 @@
       "submit": "Sign in",
       "backEmail": "Use another email",
       "backPhone": "Use another number",
-      "withPassword": "Use a password instead",
-      "withCode": "Use a code instead",
-      "password": "Password",
-      "passwordError": "Enter your password",
       "newHere": "New to Mela? The code makes your account.",
       "terms": "By signing in you agree to Mela’s <terms>terms</terms> and <privacy>privacy notice</privacy>.",
       "twoStepTitle": "Two-step verification",
@@ -2188,32 +2190,24 @@
       "twoStepCode": "Code or backup code",
       "twoStepError": "Enter the code from your app",
       "saidCode": "Code sent. Enter it below.",
-      "saidTwoStep": "Your password is right. Now the code from your app.",
+      "saidTwoStep": "Signed in. Now the code from your app.",
       "errors": {
         "wrongCode": "That code didn’t work. Check it, or send a new one.",
         "tooMany": "Too many tries with that code. Send a new one.",
-        "usePassword": "This account signs in with its password, as on Mela’s dashboard.",
         "notTextable": "Mela can only text a mobile in Nepal, the UK, Ireland, the US, Canada, Australia or New Zealand.",
-        "wrongPassword": "That email and password don’t match.",
         "unreachable": "We couldn’t reach Mela. Check your connection and try again.",
         "tooFast": "That was a lot of tries. Wait a minute, then try again.",
         "expiredCode": "That code has run out. Send a new one.",
-        "notConfirmed": "This email isn’t confirmed yet. Sign in with a code instead.",
         "disabled": "This account is disabled. Contact Mela’s support.",
         "wrongTwoStep": "That code didn’t work. Try the newest one from your app."
-      }
+      },
+      "linkTitle": "Signing you in",
+      "linkLead": "One moment while we check your link.",
+      "saidLink": "Signing you in."
     },
     "page": {
       "title": "Your account",
       "signedInAs": "Signed in as {who}",
-      "tickets": "My tickets",
-      "noTickets": "No tickets yet",
-      "noTicketsBody": "Tickets bought with any of your emails or mobiles appear here. Bought with another one? Add it below.",
-      "browse": "See what’s on",
-      "functions": "My functions",
-      "functionsNote": "Functions booked at a party palace with your mobile.",
-      "openFunctions": "Open your functions",
-      "bookedWith": "Booked with {phone}",
       "contacts": "Your emails and mobiles",
       "contactsNote": "Tickets bought with any of these appear in My tickets.",
       "signsInWith": "You sign in with this",
@@ -2236,8 +2230,6 @@
       "saved": "Saved.",
       "saveFailed": "Your name couldn’t be saved. Try again.",
       "signOut": "Sign out",
-      "loadFailed": "Your account didn’t load. Check your connection and try again.",
-      "retry": "Try again",
       "noName": "Not added yet",
       "addName": "Add"
     },
@@ -2360,7 +2352,8 @@
       "submit": "Start planning",
       "save": "Save",
       "cancel": "Cancel",
-      "venueSets": "The venue sets the day and the place. Ask them to change the booking."
+      "venueSets": "The venue sets the day and the place. Ask them to change the booking.",
+      "details": "What and when"
     },
     "page": {
       "guests": "{count, plural, one {{shown} guest} other {{shown} guests}}",
@@ -2406,10 +2399,6 @@
       "keep": "Keep them",
       "send": "Send them the link",
       "shareText": "You’re a co-host of {function} on Mela. Open it with your mobile: {link}",
-      "whatsapp": "WhatsApp",
-      "viber": "Viber",
-      "copy": "Copy link",
-      "copied": "Copied",
       "asCohost": "You’re here as {name}, added by the host.",
       "leave": "Leave this function",
       "leaveTitle": "Leave {function}?",
@@ -2513,6 +2502,232 @@
         "CHEQUE": "Cheque",
         "OTHER": "Other"
       }
+    },
+    "list": {
+      "title": "Functions",
+      "label": "Functions by state",
+      "search": "Search by name",
+      "part": {
+        "HOST": "Host",
+        "COHOST": "Co-host"
+      },
+      "palace": "At a party palace",
+      "noneIn": {
+        "PLANNING": "Nothing in planning",
+        "DONE": "No function is done yet",
+        "CANCELLED": "Nothing is cancelled"
+      },
+      "noMatch": "No function matches",
+      "noMatchHint": "Try another name, or another tab.",
+      "noDay": "Day not fixed yet",
+      "name": "Functions",
+      "contacts": "Contacts"
+    },
+    "tabs": {
+      "label": "The function’s pages",
+      "overview": "Overview",
+      "plan": "Plan",
+      "guests": "Guests",
+      "money": "Money",
+      "people": "People",
+      "booking": "Booking"
+    },
+    "mobile": {
+      "title": "Add your mobile first",
+      "body": "A family’s functions are kept by mobile number, so co-hosts and guests can reach you. We’ll text you a code to prove it’s yours.",
+      "country": "Country",
+      "phone": "Mobile number",
+      "send": "Send me a code",
+      "code": "6-digit code",
+      "codeLead": "We texted a code to {phone}.",
+      "back": "Change number",
+      "phoneError": "Type a mobile number, like 9841234567"
+    },
+    "contacts": {
+      "fromContacts": "Invite from contacts",
+      "keep": "Keep as contacts",
+      "pickTitle": "Invite from your contacts",
+      "search": "Search by name",
+      "allTags": "All tags",
+      "tag": "Tag",
+      "invite": "{count, plural, =0 {Pick households to invite} one {Invite {shown} household} other {Invite {shown} households}}",
+      "alreadyInvited": "Invited",
+      "none": "You have no contacts yet. Add them under Contacts, or keep a function’s guests as contacts.",
+      "noMatch": "No contact matches.",
+      "invited": "{count, plural, one {{shown} household invited} other {{shown} households invited}}",
+      "kept": "{count, plural, =0 {Every household is in your contacts already} one {{shown} household kept as a contact} other {{shown} households kept as contacts}}",
+      "selectShown": "Pick all shown",
+      "people": "{count, plural, one {{shown} person} other {{shown} people}}"
+    },
+    "invitations": {
+      "title": "Send invitations",
+      "description": "Mela sends each household its link by app, email or text.",
+      "toSend": "{count, plural, one {{shown} household not sent yet} other {{shown} households not sent yet}}",
+      "allSent": "Every household has its invitation.",
+      "send": "Send invitations",
+      "sent": "{count, plural, =0 {Nothing new to send.} one {{shown} invitation on its way.} other {{shown} invitations on their way.}}",
+      "unreachable": "{count, plural, one {Mela can’t reach {shown} yet: share their link yourself.} other {Mela can’t reach {shown} yet: share their links yourself.}}",
+      "shareTitle": "Share the invitation",
+      "shareLead": "One link for any chat, group or post. Guests stay private.",
+      "share": "Share the invitation",
+      "shareText": "You’re invited to {function}. See the day and the place: {link}"
     }
+  },
+  "contacts": {
+    "title": "Contacts",
+    "lead": "The households you invite, kept once and picked for each function.",
+    "add": "Add contact",
+    "search": "Search by name, mobile or email",
+    "tag": "Tag",
+    "allTags": "All tags",
+    "list": "Contacts",
+    "people": "{count, plural, one {{shown} person} other {{shown} people}}",
+    "none": "No contacts yet",
+    "noneHint": "Add the relatives and friends you invite, or keep a function’s guests from its Guests tab, then invite them to the next one by picking them.",
+    "noMatch": "No contact matches",
+    "noMatchHint": "Try another name, or another tag.",
+    "form": {
+      "addTitle": "Add a contact",
+      "editTitle": "Edit {name}",
+      "name": "Household",
+      "nameHint": "Like Thapa family, Baneshwor",
+      "invited": "Usually invites",
+      "country": "Country",
+      "phone": "Mobile number",
+      "phoneHint": "Optional. Used to send their invitation.",
+      "tags": "Tags",
+      "tagsHint": "Separate them with commas, like Mother’s side, Office",
+      "save": "Save",
+      "saved": "{name} saved",
+      "nameError": "Enter the household’s name",
+      "invitedError": "Between 1 and 30 people",
+      "phoneError": "Type a mobile number, like 9841234567",
+      "email": "Email",
+      "emailHint": "Optional. Used to send their invitation.",
+      "emailError": "Enter an email address like name@example.com"
+    },
+    "detail": {
+      "edit": "Edit",
+      "remove": "Remove",
+      "removeTitle": "Remove {name}?",
+      "removeBody": "Their past invitations stay as they were.",
+      "keep": "Keep",
+      "invitedTo": "Invited to",
+      "notInvited": "Not invited to a function yet.",
+      "coming": "{count, plural, other {{shown} coming}}",
+      "noAnswer": "No answer yet",
+      "of": "{coming} of {invited}",
+      "noDay": "Day not fixed yet",
+      "facts": "Usually invites {people}"
+    }
+  },
+  "me": {
+    "unreachable": "Couldn’t load this page. Check your connection, then try again.",
+    "retry": "Try again",
+    "missing": "Not found",
+    "missingHint": "It isn’t yours to open, or it has gone.",
+    "nav": {
+      "label": "Your Mela",
+      "home": "Home",
+      "functions": "Functions",
+      "invitations": "Invitations",
+      "contacts": "Contacts",
+      "tickets": "Tickets",
+      "account": "Account",
+      "short": {
+        "home": "Home",
+        "functions": "Functions",
+        "invitations": "Invites",
+        "contacts": "Contacts",
+        "tickets": "Tickets",
+        "account": "Account"
+      }
+    },
+    "home": {
+      "welcome": "Welcome to Mela",
+      "namaste": "Namaste, {name}",
+      "lead": "Your functions, invitations and tickets in one place.",
+      "nameTitle": "What should we call you?",
+      "nameLead": "Families and organisers see it on your answers.",
+      "name": "Your name",
+      "nameSave": "Save",
+      "nameError": "Enter your name",
+      "nameFailed": "Your name couldn’t be saved. Try again.",
+      "awaiting": "Waiting for your answer",
+      "allInvitations": "All invitations",
+      "comingUp": "Coming up",
+      "allFunctions": "All functions",
+      "start": "Start something",
+      "planTitle": "Plan a function",
+      "planLead": "A wedding, bratabandha or puja, with your family. Free.",
+      "plan": "Start planning",
+      "contactsTitle": "Your contacts",
+      "contactsLead": "The households you invite, kept once for every function.",
+      "contacts": "Open contacts",
+      "eventsTitle": "Something to go to",
+      "eventsLead": "Concerts, festivals and Nepali events.",
+      "events": "See what’s on"
+    },
+    "invitations": {
+      "title": "Invitations",
+      "lead": "Functions families have invited you to.",
+      "none": "No invitations yet",
+      "noneHint": "When a family invites your mobile or email, it’s here.",
+      "addContact": "Add an email or mobile",
+      "awaiting": "Waiting for your answer",
+      "notComing": "Not coming",
+      "coming": "{count, plural, other {{shown} coming}}"
+    },
+    "tickets": {
+      "title": "Tickets",
+      "lead": "Bought with any email or mobile on your account.",
+      "find": "Find tickets",
+      "none": "No tickets yet",
+      "noneHint": "Bought with another email or mobile? Add it under Account.",
+      "browse": "See what’s on"
+    }
+  },
+  "invite": {
+    "metaTitle": "{name}: you’re invited",
+    "metaDated": "On {day}. See the day and the place on Mela.",
+    "metaUndated": "See the day and the place on Mela.",
+    "missingTitle": "This invitation link doesn’t work",
+    "eyebrow": "You’re invited",
+    "day": "Day",
+    "place": "Place",
+    "dayToCome": "The day is still to be fixed",
+    "ownLink": "The family sends each household its own invitation, to say how many are coming and to show at the gate.",
+    "cancelled": "The family called this function off.",
+    "done": "This function has taken place.",
+    "appTitle": "Keep your invitations in Mela",
+    "appLead": "Every invitation in one place, answered in a tap, with your pass for the gate.",
+    "appAction": "Get the app",
+    "planTitle": "Planning a function?",
+    "planLead": "Plan a wedding, bratabandha, pasni or puja on Mela, free: the guests, the invitations and the day.",
+    "planAction": "Plan yours"
+  },
+  "appPage": {
+    "metaTitle": "The Mela app",
+    "title": "Mela, on your phone",
+    "lead": "Your tickets, your functions and every invitation, in one app.",
+    "tickets": {
+      "title": "Tickets",
+      "body": "Your tickets open at the gate even with no signal."
+    },
+    "functions": {
+      "title": "Functions",
+      "body": "Plan the day, invite guests from your phone’s contacts and send each their invitation."
+    },
+    "invitations": {
+      "title": "Invitations",
+      "body": "Every invitation you get, answered in a tap, with your pass for the gate."
+    },
+    "storesTitle": "Coming soon to the App Store and Google Play",
+    "storesBody": "Until then, everything the app does is here on the web, with the same account.",
+    "onTheWeb": "Open Mela on the web"
+  },
+  "share": {
+    "copy": "Copy link",
+    "copied": "Link copied"
   }
 }

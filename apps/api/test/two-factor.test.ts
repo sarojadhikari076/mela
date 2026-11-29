@@ -11,246 +11,344 @@ import { PrismaService } from '#core/database/prisma.service.js';
 import {
   addMember,
   anyAddress,
+  cookiesOf,
   createAccount,
   createOrganization,
   DASHBOARD_ORIGIN,
+  signInByCode,
   type Account,
 } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
+import { fakeGoogle } from './support/fake-google.js';
 import { totpCode } from './support/totp.js';
 import { enrolTwoFactor } from './support/two-factor.js';
 
-// Before the imports, because the environment is read as the app's modules load.
+// Before the imports, because the environment is read as the app's modules load. Google's client id
+// is `GOOGLE_CLIENT_ID` in `fake-google.ts`, which a hoisted block can't import.
 vi.hoisted(() => {
   process.env.TWO_FACTOR_REQUIRED = 'on';
+  process.env.GOOGLE_CLIENT_ID = 'test-client.apps.googleusercontent.com';
+  process.env.GOOGLE_CLIENT_SECRET = 'test-google-secret';
 });
 
-const PASSWORD = 'correct-horse-battery-staple';
+/**
+ * ADR 0015: nobody has a password, so two-step belongs to the session. A session made by a code
+ * passes the authenticator app once before an owner's, an admin's, finance's or Mela staff's
+ * protected work; a Google or Apple session passes as it is (decision 249).
+ */
+let app: INestApplication<App>;
+let prisma: PrismaService;
+let google: ReturnType<typeof fakeGoogle>;
 
-const cookiesOf = (response: request.Response) =>
-  (response.headers['set-cookie'] as unknown as string[] | undefined) ?? [];
+const http = () => request(app.getHttpServer());
+const post = (path: string, cookie: string[] = []) =>
+  http()
+    .post(`/v1/auth${path}`)
+    .set('Origin', DASHBOARD_ORIGIN)
+    .set('X-Forwarded-For', anyAddress())
+    .set('Cookie', cookie);
 
-describe('two-factor sign-in', () => {
-  let app: INestApplication<App>;
-  let prisma: PrismaService;
+/** Another session for the same person, by a code, as a second browser or phone makes. */
+const codeSession = async (account: Account) => cookiesOf(await signInByCode(app, account.email));
 
-  const http = () => request(app.getHttpServer());
-  const post = (path: string, cookie: string[] = []) =>
-    http()
-      .post(`/v1/auth${path}`)
-      .set('Origin', DASHBOARD_ORIGIN)
-      .set('X-Forwarded-For', anyAddress())
-      .set('Cookie', cookie);
+const twoFactorOf = async (cookie: string[]) =>
+  currentUserSchema.parse((await http().get('/v1/me').set('Cookie', cookie).expect(200)).body)
+    .twoFactor;
 
-  const enrol = (account: Account) => enrolTwoFactor(app, account);
+const refusalOf = (response: request.Response) =>
+  problemSchema.safeParse(response.body).data?.code ?? null;
 
-  function signIn(email: string) {
-    return post('/sign-in/email').send({ email, password: PASSWORD }).expect(200);
-  }
+const TWO_STEP_REFUSALS = ['TWO_FACTOR_REQUIRED', 'TWO_STEP_NEEDED'];
+
+const wrongCodeFor = (secret: string) => (totpCode(secret) === '000000' ? '111111' : '000000');
+
+beforeAll(async () => {
+  app = await createHttpApp();
+  prisma = app.get(PrismaService);
+  google = fakeGoogle(() => app);
+});
+
+afterAll(async () => {
+  vi.restoreAllMocks();
+  await app.close();
+});
+
+describe('setting up the authenticator app', () => {
+  it('needs no password, and is off until a code from the app confirms it', async () => {
+    const account = await createAccount(app);
+    const enabled = await post('/two-factor/enable', account.cookie).send({}).expect(200);
+
+    expect(enabled.body).toMatchObject({
+      totpURI: expect.stringContaining('otpauth://totp/') as string,
+    });
+    expect(
+      (await prisma.user.findUniqueOrThrow({ where: { id: account.id } })).twoFactorEnabled,
+    ).toBe(false);
+  });
+
+  it('stores the secret and backup codes encrypted', async () => {
+    const account = await createAccount(app);
+    const { backupCodes } = await enrolTwoFactor(app, account);
+    const row = await prisma.twoFactor.findFirstOrThrow({ where: { userId: account.id } });
+
+    expect(backupCodes).toHaveLength(10);
+    expect(row.backupCodes).not.toContain(backupCodes[0]);
+    expect(row.verified).toBe(true);
+    expect(
+      (await prisma.user.findUniqueOrThrow({ where: { id: account.id } })).twoFactorEnabled,
+    ).toBe(true);
+  });
+
+  it('passes the session that set it up', async () => {
+    const account = await createAccount(app);
+
+    expect(await twoFactorOf(account.cookie)).toEqual({
+      enabled: false,
+      enforced: true,
+      passed: false,
+    });
+
+    await enrolTwoFactor(app, account);
+
+    expect(await twoFactorOf(account.cookie)).toEqual({
+      enabled: true,
+      enforced: true,
+      passed: true,
+    });
+  });
+
+  it('asks for nothing at sign-in: a code signs in, and the session waits to pass', async () => {
+    const account = await createAccount(app);
+
+    await enrolTwoFactor(app, account);
+
+    const signedIn = await signInByCode(app, account.email);
+
+    expect(signedIn.body).not.toHaveProperty('twoFactorRedirect');
+    expect(await twoFactorOf(cookiesOf(signedIn))).toEqual({
+      enabled: true,
+      enforced: true,
+      passed: false,
+    });
+  });
+});
+
+describe('protected work for owners, admins and finance', () => {
+  let owner: Account;
+  let organizationId: string;
+  let secret: string;
+  let backupCodes: string[];
 
   beforeAll(async () => {
-    app = await createHttpApp();
-    prisma = app.get(PrismaService);
+    owner = await createAccount(app);
+    ({ id: organizationId } = await createOrganization(app, owner));
   });
 
-  afterAll(async () => {
-    await app.close();
+  // Made one at a time: supertest opens a listener for each as it is built.
+  const protectedPaths = () => [
+    `/v1/organizations/${organizationId}/invitations`,
+    `/v1/organizations/${organizationId}/orders/${randomUUID()}/refunds`,
+    `/v1/organizations/${organizationId}/stripe/onboarding-link`,
+  ];
+  const attempt = (path: string, cookie: string[]) =>
+    http().post(path).set('Cookie', cookie).set('Origin', DASHBOARD_ORIGIN).send({});
+
+  async function expectRefused(cookie: string[], code: string) {
+    for (const path of protectedPaths()) {
+      expect(refusalOf(await attempt(path, cookie).expect(403))).toBe(code);
+    }
+  }
+
+  async function expectLetThrough(cookie: string[]) {
+    for (const path of protectedPaths()) {
+      expect(TWO_STEP_REFUSALS).not.toContain(refusalOf(await attempt(path, cookie)));
+    }
+  }
+
+  // Decision 596: a new organiser builds their first event before any authenticator is asked for.
+  it('lets them read and build without it', async () => {
+    await http()
+      .get(`/v1/organizations/${organizationId}/members`)
+      .set('Cookie', owner.cookie)
+      .expect(200);
+    await http()
+      .get(`/v1/organizations/${organizationId}/events`)
+      .set('Cookie', owner.cookie)
+      .expect(200);
+
+    const me = currentUserSchema.parse(
+      (await http().get('/v1/me').set('Cookie', owner.cookie).expect(200)).body,
+    );
+
+    expect(me.twoFactor).toEqual({ enabled: false, enforced: true, passed: false });
+    expect(needsTwoFactor(me, 'owner')).toBe(true);
   });
 
-  describe('enrolling', () => {
-    it('needs the password', async () => {
-      const account = await createAccount(app);
-
-      await post('/two-factor/enable', account.cookie)
-        .send({ password: 'wrong-password' })
-        .expect(400);
-    });
-
-    it("isn't switched on until a code from the app is confirmed", async () => {
-      const account = await createAccount(app);
-
-      await post('/two-factor/enable', account.cookie).send({ password: PASSWORD }).expect(200);
-
-      const user = await prisma.user.findUniqueOrThrow({ where: { id: account.id } });
-
-      expect(user.twoFactorEnabled).toBe(false);
-
-      // Signing in still works with the password alone, because nothing was confirmed.
-      const response = await signIn(account.email);
-
-      expect(response.body).not.toHaveProperty('twoFactorRedirect');
-    });
-
-    it('stores the secret and backup codes encrypted', async () => {
-      const account = await createAccount(app);
-      const { backupCodes } = await enrol(account);
-
-      const row = await prisma.twoFactor.findFirstOrThrow({ where: { userId: account.id } });
-
-      expect(backupCodes).toHaveLength(10);
-      expect(row.backupCodes).not.toContain(backupCodes[0]);
-      expect(row.verified).toBe(true);
-      expect(
-        (await prisma.user.findUniqueOrThrow({ where: { id: account.id } })).twoFactorEnabled,
-      ).toBe(true);
-    });
+  it('asks an account without the app to set it up first', async () => {
+    await expectRefused(owner.cookie, 'TWO_FACTOR_REQUIRED');
   });
 
-  describe('signing in', () => {
-    let account: Account;
-    let secret: string;
-    let backupCodes: string[];
+  it('lets the session that set the app up through', async () => {
+    ({ secret, backupCodes } = await enrolTwoFactor(app, owner));
 
-    beforeAll(async () => {
-      account = await createAccount(app);
-      ({ secret, backupCodes } = await enrol(account));
-    });
-
-    it('asks for a code and issues no session', async () => {
-      const response = await signIn(account.email);
-      const cookies = cookiesOf(response).join(';');
-
-      expect(response.body).toMatchObject({ twoFactorRedirect: true });
-      expect(cookies).not.toMatch(/session_token=[^;]+/);
-
-      await http().get('/v1/me').set('Cookie', cookiesOf(response)).expect(401);
-    });
-
-    it('refuses a wrong code', async () => {
-      const challenge = await signIn(account.email);
-
-      await post('/two-factor/verify-totp', cookiesOf(challenge))
-        .send({ code: '000000' === totpCode(secret) ? '111111' : '000000' })
-        .expect(401);
-    });
-
-    it('signs in with a code from the app', async () => {
-      const challenge = await signIn(account.email);
-      const verified = await post('/two-factor/verify-totp', cookiesOf(challenge))
-        .send({ code: totpCode(secret) })
-        .expect(200);
-
-      const me = await http().get('/v1/me').set('Cookie', cookiesOf(verified)).expect(200);
-
-      expect(currentUserSchema.parse(me.body).twoFactor.enabled).toBe(true);
-    });
-
-    it('takes each backup code once', async () => {
-      const [code] = backupCodes;
-      const first = await signIn(account.email);
-
-      await post('/two-factor/verify-backup-code', cookiesOf(first)).send({ code }).expect(200);
-
-      const second = await signIn(account.email);
-
-      await post('/two-factor/verify-backup-code', cookiesOf(second)).send({ code }).expect(401);
-    });
-
-    it("can't be skipped by calling a route without the code", async () => {
-      const challenge = await signIn(account.email);
-
-      await http().get('/v1/organizations').set('Cookie', cookiesOf(challenge)).expect(401);
-    });
+    await expectLetThrough(owner.cookie);
   });
 
-  describe('required for owners, admins and finance', () => {
-    let owner: Account;
-    let organizationId: string;
+  it("asks each new code session for the app's code, and passes it once that is right", async () => {
+    const session = await codeSession(owner);
 
-    beforeAll(async () => {
-      owner = await createAccount(app);
-      ({ id: organizationId } = await createOrganization(app, owner));
+    await expectRefused(session, 'TWO_STEP_NEEDED');
+
+    await post('/two-factor/verify-totp', session)
+      .send({ code: wrongCodeFor(secret) })
+      .expect(401);
+    await expectRefused(session, 'TWO_STEP_NEEDED');
+
+    await post('/two-factor/verify-totp', session)
+      .send({ code: totpCode(secret) })
+      .expect(200);
+
+    expect((await twoFactorOf(session)).passed).toBe(true);
+    await expectLetThrough(session);
+    // Passing one session passes no other.
+    await expectRefused(await codeSession(owner), 'TWO_STEP_NEEDED');
+  });
+
+  it('passes a session with a backup code, each code once', async () => {
+    const [code] = backupCodes;
+    const first = await codeSession(owner);
+
+    await post('/two-factor/verify-backup-code', first).send({ code }).expect(200);
+    await expectLetThrough(first);
+
+    const second = await codeSession(owner);
+
+    await post('/two-factor/verify-backup-code', second).send({ code }).expect(401);
+    await expectRefused(second, 'TWO_STEP_NEEDED');
+  });
+
+  /**
+   * Whoever has the inbox has a code session. Reading the app's secret, making backup codes or
+   * turning the app off from one would pass two-step with nothing but the code.
+   */
+  it("won't let a session that hasn't passed read the secret, make backup codes or turn it off", async () => {
+    const session = await codeSession(owner);
+    const uri = await post('/two-factor/get-totp-uri', session).send({});
+    const codes = await post('/two-factor/generate-backup-codes', session).send({});
+    const disabled = await post('/two-factor/disable', session).send({});
+
+    expect([uri.status, codes.status, disabled.status]).toEqual([403, 403, 403]);
+    expect(uri.body).not.toHaveProperty('totpURI');
+    expect(codes.body).not.toHaveProperty('backupCodes');
+    expect(
+      (await prisma.user.findUniqueOrThrow({ where: { id: owner.id } })).twoFactorEnabled,
+    ).toBe(true);
+    await expectRefused(session, 'TWO_STEP_NEEDED');
+  });
+
+  it("doesn't ask event managers or door staff", async () => {
+    const manager = await createAccount(app);
+
+    await addMember(app, organizationId, manager, 'event_manager');
+    await http()
+      .get(`/v1/organizations/${organizationId}/events`)
+      .set('Cookie', manager.cookie)
+      .expect(200);
+
+    const me = await http().get('/v1/me').set('Cookie', manager.cookie).expect(200);
+
+    expect(needsTwoFactor(currentUserSchema.parse(me.body), 'event_manager')).toBe(false);
+  });
+
+  describe('signed in with Google', () => {
+    it('passes as it is, for an account Google made', async () => {
+      const signedIn = await google.signIn({ email: `${randomUUID()}@example.com` }).expect(200);
+      const cookie = cookiesOf(signedIn);
+      const userId = (signedIn.body as { user: { id: string } }).user.id;
+
+      await addMember(app, organizationId, { id: userId, email: '', cookie }, 'finance');
+
+      expect(await twoFactorOf(cookie)).toEqual({ enabled: false, enforced: true, passed: true });
+      await expectLetThrough(cookie);
     });
 
-    // Made one at a time: supertest opens a listener for each as it is built.
-    const protectedPaths = () => [
-      `/v1/organizations/${organizationId}/invitations`,
-      `/v1/organizations/${organizationId}/orders/${randomUUID()}/refunds`,
-      `/v1/organizations/${organizationId}/stripe/onboarding-link`,
-    ];
-    const attempt = (path: string) =>
-      http().post(path).set('Cookie', owner.cookie).set('Origin', DASHBOARD_ORIGIN).send({});
-
-    // Decision 596: a new organiser builds their first event before any authenticator is asked for.
-    it('lets them read and build without it', async () => {
-      await http()
-        .get(`/v1/organizations/${organizationId}/members`)
-        .set('Cookie', owner.cookie)
-        .expect(200);
-      await http()
-        .get(`/v1/organizations/${organizationId}/events`)
-        .set('Cookie', owner.cookie)
-        .expect(200);
-
-      const me = await http().get('/v1/me').set('Cookie', owner.cookie).expect(200);
-      const user = currentUserSchema.parse(me.body);
-
-      expect(user.twoFactor).toEqual({ enabled: false, enforced: true });
-      expect(needsTwoFactor(user, 'owner')).toBe(true);
-    });
-
-    it('refuses to move money or change the team until it is on, and says why', async () => {
-      for (const path of protectedPaths()) {
-        const response = await attempt(path).expect(403);
-
-        expect(problemSchema.parse(response.body).code).toBe('TWO_FACTOR_REQUIRED');
-      }
-    });
-
-    it('lets them through once it is on', async () => {
-      await enrol(owner);
-
-      for (const path of protectedPaths()) {
-        const response = await attempt(path);
-
-        expect(problemSchema.safeParse(response.body).data?.code).not.toBe('TWO_FACTOR_REQUIRED');
-      }
-    });
-
-    it("doesn't ask event managers or door staff", async () => {
-      const manager = await createAccount(app);
-
-      await addMember(app, organizationId, manager, 'event_manager');
-
-      await http()
-        .get(`/v1/organizations/${organizationId}/events`)
-        .set('Cookie', manager.cookie)
-        .expect(200);
-
-      const me = await http().get('/v1/me').set('Cookie', manager.cookie).expect(200);
-
-      expect(needsTwoFactor(currentUserSchema.parse(me.body), 'event_manager')).toBe(false);
-    });
-
-    it("doesn't ask someone with no password, whose provider signed them in", async () => {
+    it('passes as it is, for an account made by a code with the app set up', async () => {
       const finance = await createAccount(app);
 
       await addMember(app, organizationId, finance, 'finance');
-      await prisma.account.updateMany({
-        where: { userId: finance.id, providerId: 'credential' },
-        data: { providerId: 'google', accountId: `google-${finance.id}`, password: null },
-      });
+      await enrolTwoFactor(app, finance);
 
-      await http()
-        .get(`/v1/organizations/${organizationId}`)
-        .set('Cookie', finance.cookie)
-        .expect(200);
+      const signedIn = await google.signIn({ email: finance.email }).expect(200);
+
+      expect((signedIn.body as { user: { id: string } }).user.id).toBe(finance.id);
+      await expectLetThrough(cookiesOf(signedIn));
+    });
+
+    it('still passes once its account turns the app off', async () => {
+      const admin = await createAccount(app);
+
+      await addMember(app, organizationId, admin, 'admin');
+      await enrolTwoFactor(app, admin);
+
+      const signedIn = await google.signIn({ email: admin.email }).expect(200);
+      // Better Auth replaces the session as the app goes off.
+      const disabled = await post('/two-factor/disable', cookiesOf(signedIn)).send({}).expect(200);
+
+      expect(await twoFactorOf(cookiesOf(disabled))).toMatchObject({
+        enabled: false,
+        passed: true,
+      });
+      await expectLetThrough(cookiesOf(disabled));
     });
   });
+});
 
-  describe('turning it off', () => {
-    it('needs the password', async () => {
-      const account = await createAccount(app);
+describe('the platform console (decision 270)', () => {
+  let staff: Account;
+  let secret: string;
 
-      await enrol(account);
-      await post('/two-factor/disable', account.cookie)
-        .send({ password: 'wrong-password' })
-        .expect(400);
-      await post('/two-factor/disable', account.cookie).send({ password: PASSWORD }).expect(200);
+  const overview = (cookie: string[]) => http().get('/v1/platform/overview').set('Cookie', cookie);
 
-      expect(
-        (await prisma.user.findUniqueOrThrow({ where: { id: account.id } })).twoFactorEnabled,
-      ).toBe(false);
-    });
+  beforeAll(async () => {
+    staff = await createAccount(app);
+    await prisma.user.update({ where: { id: staff.id }, data: { platformRole: 'SUPPORT' } });
+  });
+
+  it('answers staff without the app only to say it must be set up', async () => {
+    expect(refusalOf(await overview(staff.cookie).expect(403))).toBe('TWO_FACTOR_REQUIRED');
+  });
+
+  it('opens to the session that set it up', async () => {
+    ({ secret } = await enrolTwoFactor(app, staff));
+
+    await overview(staff.cookie).expect(200);
+  });
+
+  it("asks a new code session for the app's code first", async () => {
+    const session = await codeSession(staff);
+
+    expect(refusalOf(await overview(session).expect(403))).toBe('TWO_STEP_NEEDED');
+    await post('/two-factor/verify-totp', session)
+      .send({ code: totpCode(secret) })
+      .expect(200);
+    await overview(session).expect(200);
+  });
+
+  it('opens to a Google session as it is', async () => {
+    await overview(cookiesOf(await google.signIn({ email: staff.email }).expect(200))).expect(200);
+  });
+});
+
+describe('turning it off', () => {
+  it('needs no password from a session that passed', async () => {
+    const account = await createAccount(app);
+
+    await enrolTwoFactor(app, account);
+    await post('/two-factor/disable', account.cookie).send({}).expect(200);
+
+    expect(
+      (await prisma.user.findUniqueOrThrow({ where: { id: account.id } })).twoFactorEnabled,
+    ).toBe(false);
+    expect(await prisma.twoFactor.count({ where: { userId: account.id } })).toBe(0);
   });
 });

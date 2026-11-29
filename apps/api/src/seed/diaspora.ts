@@ -50,7 +50,7 @@ const BUYERS = [
 ] as const;
 
 /** Safe to repeat: nothing is written once the organisation exists. */
-export async function seedDiaspora(prisma: PrismaClient, password: string) {
+export async function seedDiaspora(prisma: PrismaClient) {
   const existing = await prisma.organization.findUnique({
     where: { slug: ORGANISER.organization.slug },
   });
@@ -59,7 +59,7 @@ export async function seedDiaspora(prisma: PrismaClient, password: string) {
     return;
   }
 
-  const ownerId = await seedUser(prisma, ORGANISER.owner, password);
+  const ownerId = await seedUser(prisma, ORGANISER.owner);
   const { buyerPaysMinor } = quoteTicket(
     TICKET.priceMinor,
     'PASS_ON',

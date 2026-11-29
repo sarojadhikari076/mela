@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowRightFromSquare, Check } from '@gravity-ui/icons';
+import { ArrowRightFromSquare } from '@gravity-ui/icons';
 import { Button, Paragraph, Spinner } from '@heroui/react';
 import {
   attempt,
@@ -18,8 +18,7 @@ import { browserApi } from '../../lib/browser/browser-api';
 import { clearInvitationToken, takeInvitationToken } from '../../lib/browser/fragment-token';
 import { useAuthCalls } from '../../lib/browser/use-auth-calls';
 import { useProblem } from '../../lib/browser/use-problem';
-import { ButtonLink } from '../../shared/button-link';
-import { useFirstPasswordStep } from '../../shared/first-password-step';
+import { SignInForm } from '../../shared/sign-in/sign-in-form';
 import { TextLink } from '../../shared/text-link';
 
 type Loaded = { token: string; invitation: InvitationPreview };
@@ -42,10 +41,7 @@ function Message({ title, body }: MessageProps) {
 
 export type JoinStepProps = { loaded: Loaded };
 
-/**
- * Joining, for the invited address. An account made by a code sets a password first, here, and
- * then joins (decision 1058).
- */
+/** Joining, for the invited address, signed in however it signs in (ADR 0015). */
 function JoinStep({ loaded }: JoinStepProps) {
   const t = useTranslations('invite');
   const sayProblem = useProblem();
@@ -53,7 +49,6 @@ function JoinStep({ loaded }: JoinStepProps) {
   const router = useRouter();
   const [isJoining, setIsJoining] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  const firstPassword = useFirstPasswordStep();
   const { token, invitation } = loaded;
 
   async function join() {
@@ -72,17 +67,11 @@ function JoinStep({ loaded }: JoinStepProps) {
       await runAuthCall(() => authClient.organization.setActive({ organizationId }));
       router.replace('/');
       router.refresh();
-    } else if (!result.ok && !firstPassword.meets(result)) {
+    } else if (!result.ok) {
       setProblem(sayProblem(result, t('unreachable')));
     }
 
     setIsJoining(false);
-  }
-
-  const step = firstPassword.step(() => void join());
-
-  if (step !== null) {
-    return step;
   }
 
   return (
@@ -181,26 +170,37 @@ export function InvitationPanel({ signedInEmail }: InvitationPanelProps) {
   }
 
   const isRightAccount = signedInEmail?.toLowerCase() === invitation.email;
+  const invitedYou = t('invitedYou', {
+    inviter: invitation.inviterName,
+    email: invitation.email,
+    role: roles(invitation.role),
+  });
+
+  // Signed out: the code to the invited address signs in, or makes the account, here, and the
+  // page comes back with the way to join (ADR 0015).
+  if (signedInEmail === null) {
+    return (
+      <SignInForm
+        email={invitation.email}
+        heading={t('join', { organisation: invitation.organizationName })}
+        lead={invitedYou}
+        next="/invite"
+      />
+    );
+  }
 
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
         <PageTitle density="app">
-          <Check aria-hidden />
           {t('join', { organisation: invitation.organizationName })}
         </PageTitle>
-        <Paragraph>
-          {t('invitedYou', {
-            inviter: invitation.inviterName,
-            email: invitation.email,
-            role: roles(invitation.role),
-          })}
-        </Paragraph>
+        <Paragraph>{invitedYou}</Paragraph>
       </div>
 
-      {isRightAccount && <JoinStep loaded={loaded} />}
-
-      {signedInEmail !== null && !isRightAccount && (
+      {isRightAccount ? (
+        <JoinStep loaded={loaded} />
+      ) : (
         <div className="flex flex-col gap-3">
           <Paragraph size="sm">
             {t('signedInAs', { email: signedInEmail, invitee: invitation.email })}
@@ -215,17 +215,6 @@ export function InvitationPanel({ signedInEmail }: InvitationPanelProps) {
             <ArrowRightFromSquare aria-hidden />
             {t('signOut')}
           </Button>
-        </div>
-      )}
-
-      {signedInEmail === null && (
-        <div className="flex flex-col gap-3">
-          <ButtonLink href="/sign-up?next=invite">{t('createAccount')}</ButtonLink>
-          <Paragraph size="sm" className="text-center">
-            {t.rich('haveAccount', {
-              link: (chunks) => <TextLink href="/sign-in?next=invite">{chunks}</TextLink>,
-            })}
-          </Paragraph>
         </div>
       )}
     </div>

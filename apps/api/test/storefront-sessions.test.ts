@@ -15,8 +15,9 @@ import { SIGN_IN_CODE_REQUESTED_TOPIC } from '../src/modules/identity/index.js';
 import {
   anyAddress,
   createAccount,
+  createOrganization,
   DASHBOARD_ORIGIN,
-  TEST_PASSWORD,
+  signInByCode,
   type Account,
 } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
@@ -24,9 +25,11 @@ import { fakeEmails } from './support/emails.js';
 import { signInCodeHandler } from './support/handlers.js';
 
 /**
- * Decision 1046, reworking 733: buyers sign in on the storefront, and its session is the buyer's
- * own and nothing more. It lives under a cookie name of its own, opens only the account's routes
- * and only through the storefront's proxy, and no other app's session is read through it.
+ * Decision 1046, reworking 733, and ADR 0015: buyers and families sign in on the storefront, and
+ * its session is theirs and nothing more. It lives under a cookie name of its own, opens only the
+ * routes of the people who take what Mela's providers offer (the account's, functions', contacts'
+ * and the family pack's) and only through the storefront's proxy, never an organisation's, and no
+ * other app's session is read through it.
  */
 const STOREFRONT = 'http://localhost:3000';
 const SESSION = 'mela-shop.session_token';
@@ -38,7 +41,7 @@ let handler: ReturnType<typeof signInCodeHandler>;
 type Via = 'web' | 'dashboard' | null;
 
 /** A call as a browser makes it, sent on by an app's proxy, which names itself (or none, direct). */
-function call(method: 'get' | 'post', path: string, via: Via, cookies: string[] = []) {
+function call(method: 'get' | 'post' | 'patch', path: string, via: Via, cookies: string[] = []) {
   const test = request(app.getHttpServer())
     [method](`/v1${path}`)
     .set('X-Forwarded-For', anyAddress());
@@ -47,7 +50,7 @@ function call(method: 'get' | 'post', path: string, via: Via, cookies: string[] 
     test.set(PROXIED_BY_HEADER, via);
   }
 
-  if (method === 'post') {
+  if (method !== 'get') {
     // What a browser sends on a page's own call: its origin, and that the call is its own site's.
     test
       .set('Origin', via === 'dashboard' ? DASHBOARD_ORIGIN : STOREFRONT)
@@ -77,12 +80,11 @@ const jar = (cookies: string[]) =>
 const cookieNamed = (cookies: string[], name: string) =>
   cookies.find((cookie) => nameOf(cookie) === name);
 
-async function signInOnStorefront(account: Account): Promise<string[]> {
-  const response = await call('post', '/auth/sign-in/email', 'web')
-    .send({ email: account.email, password: TEST_PASSWORD })
-    .expect(200);
+/** A call to Better Auth from the storefront's page, through its proxy. */
+const fromStorefront = (path: string) => call('post', `/auth${path}`, 'web');
 
-  return setCookies(response);
+async function signInOnStorefront(account: Account): Promise<string[]> {
+  return setCookies(await signInByCode(app, account.email, { via: fromStorefront }));
 }
 
 beforeAll(async () => {
@@ -121,7 +123,10 @@ describe("the storefront's session", () => {
     await handler.handle(
       (
         await app.get(PrismaService).outboxEvent.findFirstOrThrow({
-          where: { topic: SIGN_IN_CODE_REQUESTED_TOPIC },
+          where: {
+            topic: SIGN_IN_CODE_REQUESTED_TOPIC,
+            payload: { path: ['email'], equals: email },
+          },
           orderBy: { id: 'desc' },
         })
       ).payload,
@@ -146,11 +151,37 @@ describe("the storefront's session", () => {
     expect(accountContactListSchema.parse(contacts.body).items).toBeDefined();
   });
 
-  it('reaches nothing else through the storefront, as decision 733 had it', async () => {
+  // A new family names itself as it first lands in `/me`; `/v1/me` stays the dashboard's.
+  it('changes the account’s name through the storefront, on its own route', async () => {
     const cookies = await signInOnStorefront(await createAccount(app));
+
+    await call('patch', '/account', 'web', cookies).send({ name: 'Sita Shrestha' }).expect(204);
+    await call('patch', '/account', 'web', cookies).send({ name: '' }).expect(422);
+
+    const session = await call('get', '/auth/get-session', 'web', cookies).expect(200);
+
+    expect((session.body as { user: { name: string } }).user.name).toBe('Sita Shrestha');
+  });
+
+  it("opens a family's functions, contacts and pack through the storefront", async () => {
+    const cookies = await signInOnStorefront(await createAccount(app));
+
+    for (const path of ['/occasions', '/contacts', '/family/bookings']) {
+      await call('get', path, 'web', cookies).expect(200);
+      await call('get', path, 'web').expect(401);
+    }
+  });
+
+  it('reaches nothing else through the storefront, and never an organisation', async () => {
+    const owner = await createAccount(app);
+    const { id } = await createOrganization(app, owner);
+    const cookies = await signInOnStorefront(owner);
 
     await call('get', '/me', 'web', cookies).expect(401);
     await call('get', '/me/sessions', 'web', cookies).expect(401);
+    await call('get', '/organizations', 'web', cookies).expect(401);
+    await call('get', `/organizations/${id}`, 'web', cookies).expect(401);
+    await call('get', `/organizations/${id}/events`, 'web', cookies).expect(401);
   });
 
   it('is no session through any other app, nor sent straight to the API', async () => {
@@ -168,11 +199,10 @@ describe("the storefront's session", () => {
   });
 
   it("trusts the storefront's page only through the storefront", async () => {
-    const account = await createAccount(app);
-    const body = { email: account.email, password: TEST_PASSWORD };
+    const body = { email: `${String(Date.now())}@example.com`, type: 'sign-in' };
 
     await request(app.getHttpServer())
-      .post('/v1/auth/sign-in/email')
+      .post('/v1/auth/email-otp/send-verification-otp')
       .set('X-Forwarded-For', anyAddress())
       .set(PROXIED_BY_HEADER, 'dashboard')
       .set('Origin', STOREFRONT)
@@ -180,7 +210,7 @@ describe("the storefront's session", () => {
       .set('Sec-Fetch-Mode', 'cors')
       .send(body)
       .expect(403);
-    await call('post', '/auth/sign-in/email', 'web').send(body).expect(200);
+    await fromStorefront('/email-otp/send-verification-otp').send(body).expect(200);
   });
 
   it('signs out, taking the hint with it', async () => {

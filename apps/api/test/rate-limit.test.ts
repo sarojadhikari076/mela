@@ -8,8 +8,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { RedisThrottlerStorage } from '#core/rate-limit/redis-throttler-storage.js';
 import type { RedisService } from '#core/redis/redis.service.js';
 
-import { SIGN_IN_LIMIT } from '../src/modules/identity/infrastructure/create-auth.js';
-
+import { authRateLimit, DASHBOARD_ORIGIN } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
 
 // Before the imports, because the environment is read as the app's modules load.
@@ -103,13 +102,12 @@ describe('rate limits', () => {
   it('counts the address the trusted proxy saw, not one the client added', async () => {
     const real = address();
     const signIn = (forwardedFor: string) =>
-      from(http().post('/v1/auth/sign-in/email'), forwardedFor).send({
-        email: 'nobody@example.com',
-        password: 'not-the-password',
-      });
+      from(http().post('/v1/auth/sign-in/email-otp'), forwardedFor)
+        .set('Origin', DASHBOARD_ORIGIN)
+        .send({ email: 'nobody@example.com', otp: '000000' });
     const statuses: number[] = [];
 
-    for (let index = 0; index <= SIGN_IN_LIMIT; index += 1) {
+    for (let index = 0; index <= authRateLimit(app, '/sign-in/email-otp'); index += 1) {
       statuses.push((await signIn(`${address()}, ${real}`)).status);
     }
 

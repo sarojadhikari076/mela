@@ -250,9 +250,7 @@
     "join": "Join {organisation}",
     "invitedYou": "{inviter} invited {email} to join as {role}.",
     "signedInAs": "You're signed in as {email}. Sign out, then use {invitee}.",
-    "signOut": "Sign out",
-    "createAccount": "Create an account",
-    "haveAccount": "Already have one? <link>Sign in</link>"
+    "signOut": "Sign out"
   },
   "organisation": {
     "metaTitle": "Set up your organisation",
@@ -274,44 +272,23 @@
     "back": "Your account",
     "blocked": "Your role at {organisations} needs two-step verification before refunds, payouts or team changes.",
     "and": " and ",
-    "cancel": "Cancel",
-    "password": {
-      "title": "Password",
-      "description": "Change it here if you think someone else knows it.",
-      "change": "Change",
-      "formLabel": "Change password",
-      "current": "Current password",
-      "new": "New password",
-      "newHint": "At least {count, number, count} characters.",
-      "again": "Type it again",
-      "note": "You stay signed in here. Every other device is signed out, and we email you to say it changed.",
-      "submit": "Change password",
-      "changed": "Password changed. Other devices are signed out.",
-      "linkSent": "We’ve emailed a link to {email}. Open it within 30 minutes to choose a password.",
-      "none": "You sign in with Google or Apple, so there’s no password. To add one, we email a link to {email}.",
-      "byMobile": "You sign in with a code texted to {mobile}, so there’s no password to remember.",
-      "emailLink": "Email me a link"
-    },
     "twoFactor": {
       "title": "Two-step verification",
-      "description": "A code from your phone, so a stolen password isn’t enough.",
+      "description": "A code from an authenticator app, asked once each time you sign in with a code, before refunds, payouts or team changes.",
       "on": "On",
       "needed": "Needed",
       "off": "Off",
       "needsApp": "Two-step verification needs an authenticator app.",
       "turnedOff": "Two-step verification is off",
       "turnedOn": "Two-step verification is on",
-      "providerOnly": "You sign in with Google or Apple, so they check it’s you. Turn on 2-step verification in that account to protect it.",
-      "byMobile": "Each sign-in already needs a code texted to your mobile, so nobody gets in without your phone.",
-      "enabledRequired": "Your role needs it, so turning it off asks you to set it up again.",
+      "enabledRequired": "Your role needs it, so turning it off stops refunds, payouts and team changes until it’s back on.",
       "newCodes": "New backup codes",
       "turnOff": "Turn off",
+      "turnOffTitle": "Turn off two-step verification?",
+      "turnOffBody": "Your authenticator app’s codes and your backup codes stop working.",
+      "turnOffRequired": "Your authenticator app’s codes and your backup codes stop working, and refunds, payouts and team changes wait until you set it up again.",
       "introRequired": "Your role can move money or change the team, so it’s needed.",
-      "setUp": "Set up",
-      "continue": "Continue",
-      "makeCodes": "Make new codes",
-      "passwordLabel": "Your password",
-      "passwordHint": "So nobody at an unlocked computer can change this."
+      "setUp": "Set up"
     },
     "scan": {
       "step1": "Open an authenticator app, such as Google Authenticator, Microsoft Authenticator, 1Password or Authy.",
@@ -323,15 +300,31 @@
       "submit": "Turn on"
     },
     "backup": {
-      "intro": "Keep these somewhere safe, away from your phone. Each one signs you in once. They won’t be shown again.",
+      "intro": "Keep these somewhere safe, away from your phone. Each one works once, in place of your app’s code. They won’t be shown again.",
       "copy": "Copy",
       "copied": "Codes copied",
       "download": "Download",
       "saved": "I’ve saved them"
     },
+    "verify": {
+      "appCode": "Code from your authenticator app",
+      "submit": "Confirm",
+      "lostPhone": "Lost your phone? Use a backup code",
+      "backupCode": "Backup code",
+      "backupHint": "Each one works once. You saved them when you set this up.",
+      "useBackup": "Use backup code",
+      "useApp": "Use the code from my app"
+    },
+    "stepUp": {
+      "setUpTitle": "Set up two-step verification",
+      "setUpLead": "Refunds, payouts and team changes need a code from an authenticator app as well as the one you signed in with. It takes a minute.",
+      "verifyTitle": "Confirm it’s you",
+      "verifyLead": "Enter the code your authenticator app shows for Mela. We ask once each time you sign in with a code.",
+      "passed": "Confirmed. Carry on where you were."
+    },
     "connected": {
       "title": "Connected accounts",
-      "description": "Sign in with these as well as, or instead of, your password.",
+      "description": "Sign in with these as well as a code to {contact}.",
       "connected": "Connected",
       "connect": "Connect",
       "disconnect": "Disconnect",
@@ -351,14 +344,6 @@
       "othersBody": "{count, plural, one {The other device is signed out straight away.} other {The other # devices are signed out straight away.}}",
       "keep": "Keep them",
       "othersDone": "Signed out everywhere else"
-    },
-    "firstPassword": {
-      "title": "Set a password first",
-      "body": "You signed in with a code. Running an organisation or joining a team needs a password, because the dashboard and Mela Business don’t sign in with codes. Owners, admins and finance then set up two-step verification too.",
-      "mobileBody": "This account was made with a mobile number, so it has no email to sign in with. Sign out, then make your business account with your email address.",
-      "formLabel": "Set a password",
-      "submit": "Set password and continue",
-      "saved": "Password set. We’ve emailed you to say so."
     }
   },
   "accountPage": {
@@ -457,7 +442,7 @@
         },
         "security": {
           "label": "Sign-in and security",
-          "description": "Passwords, two-step verification and new sign-in methods."
+          "description": "Two-step verification and new ways to sign in."
         }
       }
     }

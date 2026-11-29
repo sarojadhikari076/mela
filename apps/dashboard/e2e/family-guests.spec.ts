@@ -1,5 +1,5 @@
 import { DESKTOP, atUtsav, householdLink, PHONE, openAsHost } from './family-support';
-import { openFunctionTab } from './mine-support';
+import { openFunctionTab } from './me-support';
 import { expect, followLink, test } from './support';
 
 /**
@@ -27,7 +27,7 @@ test('a family invites a household, which answers by its link, and the venue see
   await openAsHost(page, HOST, 'Karki family');
   await openFunctionTab(page, 'पाहुना');
 
-  const guests = page.getByRole('region', { name: 'पाहुना' });
+  const guests = page.getByRole('main');
 
   await expect(guests.getByText('Adhikari family, Chabahil', { exact: true })).toBeVisible();
   await expect(guests.getByText('४ जना आउने', { exact: false }).first()).toBeVisible();

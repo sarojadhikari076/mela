@@ -3,9 +3,9 @@ import { useLocalSearchParams } from 'expo-router';
 import { useTranslations } from 'use-intl';
 
 import { HouseholdSaver } from '../../../features/family/household-saver';
-import { useOccasionWords } from '../../../features/occasion/occasion-words';
 import { functionGuests } from '../../../shared/family/guests-calls';
 import { OccasionSheet, type OccasionSheetArgs } from '../../../shared/family/occasion-sheet';
+import { useOccasionWords } from '../../../shared/family/occasion-words';
 import { occasionQuery } from '../../../shared/family/occasions-api';
 
 type HouseholdProps = OccasionSheetArgs & { householdId?: string };

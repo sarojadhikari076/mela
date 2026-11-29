@@ -1,11 +1,8 @@
 export type { EmailSite } from './components/layout.js';
 export type { RenderedEmail } from './render.js';
 export {
-  renderPasswordChangedEmail,
-  renderPasswordResetEmail,
   renderSignInMethodEmail,
   renderTwoFactorChangedEmail,
-  renderVerifyEmail,
   renderWelcomeEmail,
 } from './account-emails.js';
 export {
@@ -30,6 +27,11 @@ export {
   type OrderNoticeFacts,
 } from './buyer-notices.js';
 export { translatorFor, type EmailTranslator } from './i18n.js';
+export {
+  renderFunctionInvitationEmail,
+  type FunctionInvitationEmailArgs,
+  type InvitedPlace,
+} from './invitation-emails.js';
 export {
   renderIssueReceivedEmail,
   renderIssueUpdateEmail,

@@ -50,6 +50,12 @@ model Household {
   invited        Int
   // E.164, or none: the family sends the link another way.
   phone          String?
+  // Lower case, or none: where Mela emails the invitation when no account has the mobile.
+  email          String?
+  // When Mela sent the invitation, and how (ADR 0015): to the guest's Mela account, by email or
+  // by text. Null until the family sends it; a link shared from the family's phone isn't counted.
+  invitedAt      DateTime? @map("invited_at") @db.Timestamptz
+  invitedVia     InvitationChannel? @map("invited_via")
   rsvpCount      Int?      @map("rsvp_count")
   rsvpAt         DateTime? @map("rsvp_at") @db.Timestamptz
   // When Mela texted this household its invitation, on the venue's plan.
@@ -75,7 +81,20 @@ model Household {
   @@index([organizationId])
   @@index([occasionId])
   @@index([contactId])
+  // An account finds the invitations sent to its proved mobiles and addresses (ADR 0015).
+  @@index([phone])
+  @@index([email])
   @@map("household")
+}
+
+// How Mela delivered a household its invitation (ADR 0015): a push and the guest's own Invitations
+// when an account has proved its mobile or address, else an email, else a text.
+enum InvitationChannel {
+  APP
+  EMAIL
+  SMS
+
+  @@map("invitation_channel")
 }
 
 // A confirmed booking's function as a private, unlisted event (P2c, decision 931): the event the

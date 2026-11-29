@@ -1,14 +1,14 @@
 'use client';
 
-import { Copy, Display, Eye, PaperPlane } from '@gravity-ui/icons';
-import { Button, Paragraph, buttonVariants } from '@heroui/react';
+import { Display, Eye } from '@gravity-ui/icons';
+import { Paragraph, buttonVariants } from '@heroui/react';
 import { abroadLink } from '@mela/buyer-core';
 import type { FamilyBooking } from '@mela/contracts';
 import { useBrowserValue } from '@mela/ui';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
 
 import { Link } from '../../../i18n/navigation';
+import { ShareToApps } from '../../share-to-apps';
 
 const origin = () => window.location.origin;
 
@@ -21,50 +21,17 @@ export type AbroadShareProps = { booking: FamilyBooking; pageKey: string };
 export function AbroadShare({ booking, pageKey }: AbroadShareProps) {
   const t = useTranslations('abroad.host');
   const occasions = useTranslations('family.occasion');
-  const [isCopied, setCopied] = useState(false);
   const link = abroadLink(useBrowserValue(origin, ''), pageKey);
-  const message = encodeURIComponent(
-    t('shareText', {
-      family: booking.familyName,
-      occasion: occasions(booking.occasion),
-      link,
-    }),
-  );
-  const linkClass = buttonVariants({ size: 'sm', variant: 'secondary' });
+  const text = t('shareText', {
+    family: booking.familyName,
+    occasion: occasions(booking.occasion),
+    link,
+  });
 
   return (
     <div className="flex flex-col gap-3">
       <Paragraph className="break-all text-sm text-muted">{link}</Paragraph>
-      <div className="flex flex-wrap gap-2">
-        <a
-          className={linkClass}
-          href={`https://wa.me/?text=${message}`}
-          rel="noreferrer"
-          target="_blank"
-        >
-          <PaperPlane aria-hidden />
-          {t('whatsapp')}
-        </a>
-        <a className={linkClass} href={`viber://forward?text=${message}`} rel="noreferrer">
-          <PaperPlane aria-hidden />
-          {t('viber')}
-        </a>
-        <Button
-          size="sm"
-          variant="secondary"
-          onPress={() => {
-            void navigator.clipboard.writeText(link).then(
-              () => {
-                setCopied(true);
-              },
-              () => undefined,
-            );
-          }}
-        >
-          <Copy aria-hidden />
-          {isCopied ? t('copied') : t('copy')}
-        </Button>
-      </div>
+      <ShareToApps text={text} url={link} />
       <div className="flex flex-wrap gap-2">
         <Link
           className={buttonVariants({ size: 'sm', variant: 'tertiary' })}

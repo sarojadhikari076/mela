@@ -1,6 +1,7 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
+import { useCallback } from 'react';
 
 import type en from '../../messages/en.json';
 
@@ -20,8 +21,11 @@ export function useProblemText(): (failure: Failure) => string {
   const t = useTranslations('problems');
   const locale = useLocale();
 
-  return ({ message, code }) =>
-    locale !== 'en' && code !== null && t.has(code as ProblemCode)
-      ? t(code as ProblemCode)
-      : message;
+  return useCallback(
+    ({ message, code }) =>
+      locale !== 'en' && code !== null && t.has(code as ProblemCode)
+        ? t(code as ProblemCode)
+        : message,
+    [locale, t],
+  );
 }

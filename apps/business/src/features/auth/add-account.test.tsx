@@ -1,16 +1,7 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
-import type { AuthMessages } from '@mela/contracts';
 import { act } from '@testing-library/react-native';
 
-import {
-  asksForACode,
-  fakeAuthClient,
-  fakePhone,
-  person,
-  setUpPhone,
-  signsInAs,
-  tokenOf,
-} from '../../../test/fake-auth';
+import { fakePhone, person, setUpPhone, signsInAs } from '../../../test/fake-auth';
 import type * as FakeAuth from '../../../test/fake-auth';
 import { renderAppHook, testQueryClient } from '../../../test/render';
 
@@ -29,13 +20,6 @@ jest.mock('@mela/api-client', () => ({
 
 const ADA = person('Ada Admin', 1);
 const FINN = person('Finn Finance', 3);
-const PASSWORD = { email: FINN.email, password: 'Admin@123' };
-
-const MESSAGES: AuthMessages = {
-  byCode: {},
-  unreachable: 'No connection',
-  tooManyAttempts: 'Too many tries',
-};
 
 /** Ada is signed in, with her answers cached, and opens Add another account. */
 async function addingFromAda() {
@@ -43,7 +27,7 @@ async function addingFromAda() {
 
   queryClient.setQueryData(['orders'], ['an order of Ada’s']);
 
-  const { result } = await renderAppHook(() => useAddAccount(MESSAGES), queryClient);
+  const { result } = await renderAppHook(() => useAddAccount(), queryClient);
 
   return { queryClient, result };
 }
@@ -52,16 +36,15 @@ beforeEach(() => {
   setUpPhone(ADA);
 });
 
-describe('adding another account', () => {
-  it('signs it in beside the first, empties what was cached, and goes home as it', async () => {
-    signsInAs(FINN);
+describe('adding another account (ADR 0015)', () => {
+  it('keeps it beside the first, empties what was cached, and goes home as it', async () => {
     const { queryClient, result } = await addingFromAda();
 
+    // What the code does on the API: a session for Finn, Ada's kept beside it.
+    signsInAs(FINN);
+    await fakeSignIn();
     await act(async () => {
-      expect(await result.current.signIn(PASSWORD)).toEqual({
-        problem: null,
-        needsCode: false,
-      });
+      await result.current.signedIn();
     });
 
     expect(fakePhone.inUse).toBe(FINN);
@@ -70,53 +53,18 @@ describe('adding another account', () => {
     expect(result.current.next).toBe('home');
   });
 
-  it('stays put, holding no session, while two-step asks for the code', async () => {
-    asksForACode();
+  it('stays where it is until the code is in', async () => {
     const { result } = await addingFromAda();
 
-    await act(async () => {
-      expect(await result.current.signIn(PASSWORD)).toEqual({ problem: null, needsCode: true });
-    });
-
-    expect(fakePhone.inUse).toBeNull();
-    expect(result.current.isAwaitingCode).toBe(true);
     expect(result.current.next).toBeNull();
   });
-
-  it('goes back to the account that was in use when the code is never given', async () => {
-    asksForACode();
-    const { result } = await addingFromAda();
-
-    await act(async () => {
-      await result.current.signIn(PASSWORD);
-    });
-    await act(async () => {
-      result.current.goBack();
-      await Promise.resolve();
-    });
-
-    expect(fakeAuthClient.multiSession.setActive).toHaveBeenCalledWith({
-      sessionToken: tokenOf(ADA),
-    });
-    expect(fakePhone.inUse).toBe(ADA);
-    expect(result.current.next).toBe('home');
-  });
-
-  it("goes to sign-in when the account that was in use can't be opened again", async () => {
-    asksForACode();
-    const { result } = await addingFromAda();
-
-    await act(async () => {
-      await result.current.signIn(PASSWORD);
-    });
-    // Signed out of on another device meanwhile, so the API no longer has its session.
-    fakePhone.signedIn = [];
-    await act(async () => {
-      result.current.goBack();
-      await Promise.resolve();
-    });
-
-    expect(fakePhone.inUse).toBeNull();
-    expect(result.current.next).toBe('sign-in');
-  });
 });
+
+/** Runs the sign-in the fake stands in for, as the code screen's call does. */
+async function fakeSignIn() {
+  const { fakeAuthClient } = jest.requireActual<typeof FakeAuth>('../../../test/fake-auth');
+
+  await act(async () => {
+    await fakeAuthClient.signIn.emailOtp({ email: FINN.email, otp: '123456' });
+  });
+}

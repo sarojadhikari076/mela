@@ -1,5 +1,6 @@
-import { describe, expect, it, jest } from '@jest/globals';
+import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { Alert, type AlertButton } from 'react-native';
 
 import { renderScreen } from '../../../test/render';
 
@@ -41,20 +42,29 @@ async function openTwoStep(overrides: Partial<TwoStepScreenProps> = {}) {
   return props;
 }
 
-async function confirmPassword(button: string) {
-  await fireEvent.changeText(screen.getByLabelText('Your password'), 'Admin@123');
-  await fireEvent.press(screen.getByText(button));
+/** Says yes to the alert the app asked, as a thumb on its destructive button does. */
+function answerYes() {
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+
+  return async () => {
+    const buttons = alert.mock.calls[0]?.[2] as AlertButton[];
+
+    await buttons.find(({ style }) => style === 'destructive')?.onPress?.();
+  };
 }
 
+afterEach(() => {
+  jest.restoreAllMocks();
+});
+
 describe('Settings › Security › Two-step verification', () => {
-  it('turns it on: the password, the authenticator by its link or key, the code, then the codes', async () => {
+  it('turns it on with no password: the authenticator by its link or key, the code, then the codes', async () => {
     const props = await openTwoStep();
 
     await fireEvent.press(screen.getByText('Set up'));
-    await confirmPassword('Continue');
     await fireEvent.press(await screen.findByText('Open in my authenticator app'));
 
-    expect(props.onEnable).toHaveBeenCalledWith('Admin@123');
+    expect(props.onEnable).toHaveBeenCalledWith();
     expect(props.onOpenAuthenticator).toHaveBeenCalledWith(SETUP.totpURI);
     expect(screen.getByText('JBSW Y3DP EHPK 3PXP')).toBeTruthy();
 
@@ -76,7 +86,6 @@ describe('Settings › Security › Two-step verification', () => {
     await openTwoStep({ onVerify: jest.fn(() => Promise.resolve('That code isn’t right.')) });
 
     await fireEvent.press(screen.getByText('Set up'));
-    await confirmPassword('Continue');
     await fireEvent.changeText(
       await screen.findByLabelText('Code from your authenticator app'),
       '000000',
@@ -87,14 +96,13 @@ describe('Settings › Security › Two-step verification', () => {
     expect(screen.queryByText('Share or save the codes')).toBeNull();
   });
 
-  it('asks the password again on a wrong one, and goes no further', async () => {
-    const onEnable = jest.fn(() => Promise.resolve({ problem: 'That password isn’t right.' }));
+  it('says why it could not be set up, and goes no further', async () => {
+    const onEnable = jest.fn(() => Promise.resolve({ problem: 'No connection. Try again.' }));
 
     await openTwoStep({ onEnable });
     await fireEvent.press(screen.getByText('Set up'));
-    await confirmPassword('Continue');
 
-    expect(await screen.findByText('That password isn’t right.')).toBeTruthy();
+    expect(await screen.findByText('No connection. Try again.')).toBeTruthy();
     expect(screen.queryByText('Open in my authenticator app')).toBeNull();
   });
 
@@ -106,21 +114,22 @@ describe('Settings › Security › Two-step verification', () => {
     ).toBeTruthy();
 
     await fireEvent.press(screen.getByText('New backup codes'));
-    await confirmPassword('Make new codes');
 
     expect(await screen.findByText('cccc-3333')).toBeTruthy();
-    expect(props.onNewCodes).toHaveBeenCalledWith('Admin@123');
+    expect(props.onNewCodes).toHaveBeenCalledWith();
   });
 
-  it('turns it off after the password, and leaves', async () => {
+  it('turns it off once the alert is answered, and leaves', async () => {
+    const yes = answerYes();
     const props = await openTwoStep({ isEnabled: true });
 
     await fireEvent.press(screen.getByText('Turn off'));
-    await confirmPassword('Turn off');
+    expect(props.onDisable).not.toHaveBeenCalled();
+    await yes();
 
     await waitFor(() => {
       expect(props.onDone).toHaveBeenCalled();
     });
-    expect(props.onDisable).toHaveBeenCalledWith('Admin@123');
+    expect(props.onDisable).toHaveBeenCalledWith();
   });
 });

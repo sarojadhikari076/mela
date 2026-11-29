@@ -18,8 +18,7 @@ export function person(name: string, number: number, language: Language = 'en'):
     name,
     email: `${(name.split(' ')[0] ?? name).toLowerCase()}@mela.com`,
     activeOrganizationId: null,
-    hasPassword: true,
-    twoFactor: { enabled: false, enforced: false },
+    twoFactor: { enabled: false, enforced: false, passed: true },
     platformRole: null,
     language,
     memberships: [],
@@ -48,7 +47,9 @@ export const fakePhone = {
 
 export const fakeAuthClient = {
   useSession: () => ({ data: fakePhone.inUse && sessionOf(fakePhone.inUse), isPending: false }),
-  signIn: { email: jest.fn<Call>() },
+  signIn: { emailOtp: jest.fn<Call>() },
+  emailOtp: { sendVerificationOtp: jest.fn<Call>() },
+  $fetch: jest.fn<(path: string, options: unknown) => Promise<Answer>>(),
   twoFactor: { verifyTotp: jest.fn<Call>(), verifyBackupCode: jest.fn<Call>() },
   multiSession: {
     listDeviceSessions: jest.fn(() =>
@@ -81,8 +82,11 @@ export function setUpPhone(inUse: CurrentUser | null, ...others: CurrentUser[]):
   fakePhone.signedIn = [...(inUse ? [inUse] : []), ...others];
   fakePhone.refused.clear();
 
-  fakeAuthClient.signIn.email.mockReset();
+  fakeAuthClient.signIn.emailOtp.mockReset();
+  fakeAuthClient.emailOtp.sendVerificationOtp.mockReset();
+  fakeAuthClient.$fetch.mockReset();
   fakeAuthClient.twoFactor.verifyTotp.mockReset();
+  fakeAuthClient.twoFactor.verifyBackupCode.mockReset();
   fakeAuthClient.multiSession.listDeviceSessions.mockClear();
   fakeAuthClient.multiSession.setActive.mockReset().mockImplementation(({ sessionToken }) => {
     const found = fakePhone.signedIn.find((someone) => tokenOf(someone) === sessionToken);
@@ -108,22 +112,13 @@ export function setUpPhone(inUse: CurrentUser | null, ...others: CurrentUser[]):
   });
 }
 
-/** The password signs `someone` in beside the others, as the API does without two-step. */
+/** The code signs `someone` in beside the others, as the API does: a session, not yet two-step. */
 export function signsInAs(someone: CurrentUser): void {
-  fakeAuthClient.signIn.email.mockImplementationOnce(() => {
+  fakeAuthClient.signIn.emailOtp.mockImplementationOnce(() => {
     fakePhone.signedIn = [...fakePhone.signedIn, someone];
     fakePhone.inUse = someone;
 
     return Promise.resolve({ data: { user: someone }, error: null });
-  });
-}
-
-/** The password is right and two-step asks for a code, putting the account in use aside. */
-export function asksForACode(): void {
-  fakeAuthClient.signIn.email.mockImplementationOnce(() => {
-    fakePhone.inUse = null;
-
-    return Promise.resolve({ data: { twoFactorRedirect: true }, error: null });
   });
 }
 

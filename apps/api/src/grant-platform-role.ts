@@ -32,7 +32,6 @@ const MESSAGES = {
   UNCHANGED: `${email} already has ${role}. Nothing changed.`,
   NO_ACCOUNT: `No account uses ${email}. Sign up in the dashboard first, then run this again.`,
   DISABLED: `${email} is disabled. Enable it first.`,
-  NO_SIGN_IN_METHOD: `${email} signs in only with a code. They set a password in the dashboard first.`,
 } as const;
 
 try {

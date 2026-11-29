@@ -198,9 +198,6 @@ const FOREIGN_READS: Record<string, string> = {
     'amounts and the organiser’s PAN (decision 468), and its PDF lists the order’s lines.',
   'invoices:Organization':
     'The seller on an invoice is the organiser, by the name and PAN it has as the order is paid.',
-  'identity:Member':
-    'A code signs in only an account on no team (decision 1034), so it can never stand in for a ' +
-    'team member’s password and two-step. One count, as the session starts.',
   'discovery:Event':
     'The public listing and search read events across every organiser: what is listed, its name, ' +
     'its search column and where it is (decisions 524 and 525). Writes stay with `events`.',
@@ -260,9 +257,6 @@ const FOREIGN_READS: Record<string, string> = {
     'A ledger row names its order: the balance groups proceeds by the event they came from, and ' +
     'the statement shows the order’s code. Writes to the ledger come from the order’s own ' +
     'transaction, through `LedgerService`.',
-  'platform-admin:Account':
-    '`pnpm platform:grant` runs without Nest, so it counts the sign-in methods itself and refuses an ' +
-    'account made by a code, as `SignInMethodPolicy` does in the console (decision 1058).',
   'platform-admin:Event': 'The console searches and lists events across every organisation.',
   'platform-admin:Issue': 'Urgent attendee reports on the overview.',
   'platform-admin:IssuedTicket': 'Tickets issued, as a platform health figure.',

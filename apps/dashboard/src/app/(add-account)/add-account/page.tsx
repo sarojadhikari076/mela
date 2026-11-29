@@ -3,9 +3,9 @@ import { Problem } from '@mela/ui';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
-import { SignInForm } from '../../../components/auth/sign-in-form';
 import type { AuthParams } from '../../../lib/auth-params';
 import { providerErrorMessage } from '../../../lib/labels/auth-messages';
+import { SignInForm } from '../../../shared/sign-in/sign-in-form';
 import { SocialSignIn } from '../../../shared/social-sign-in';
 import { TextLink } from '../../../shared/text-link';
 
@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export type AddAccountPageProps = { searchParams: Promise<AuthParams> };
 
-/** Always back to the home page, whichever account ends up active. */
+/** Sign-in's own flow for a second account (decision 615), always back to the home page. */
 export default async function AddAccountPage({ searchParams }: AddAccountPageProps) {
   const params = await searchParams;
   const t = await getTranslations('auth.addAccount');

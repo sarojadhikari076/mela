@@ -7,8 +7,8 @@ import { useTranslations } from 'use-intl';
 import { useGuestActions } from '../../../features/family/guest-actions';
 import { GuestsScreen } from '../../../features/family/guests-screen';
 import { OccasionTitle } from '../../../features/occasion/occasion-title';
-import { useOccasionWords } from '../../../features/occasion/occasion-words';
 import { functionGuests, guestsQuery } from '../../../shared/family/guests-calls';
+import { useOccasionWords } from '../../../shared/family/occasion-words';
 import { occasionQuery } from '../../../shared/family/occasions-api';
 import { useAccessIn } from '../../../shared/family/use-family';
 import { useHomeFunctions } from '../../../shared/family/use-occasions';
@@ -31,7 +31,7 @@ function OccasionGuests({ occasionId }: OccasionGuestsProps) {
   const pull = usePull(() => Promise.all([occasion.refetch(), guests.refetch()]));
   const actions = useGuestActions({
     calls,
-    canText: guests.data?.canText ?? false,
+    functionName: occasion.data ? words.name(occasion.data) : '',
     shareText: (link) =>
       t('shareFunctionText', { function: occasion.data ? words.name(occasion.data) : '', link }),
   });
@@ -44,6 +44,7 @@ function OccasionGuests({ occasionId }: OccasionGuestsProps) {
           header={<OccasionTitle eyebrow={t('title')} occasion={occasion.data} />}
           isFailing={guests.isError}
           isRefreshing={pull.isRefreshing}
+          isSending={actions.isSending}
           onAdd={() => {
             router.push(calls.sheet());
           }}
@@ -54,6 +55,8 @@ function OccasionGuests({ occasionId }: OccasionGuestsProps) {
           onRetry={() => {
             void guests.refetch();
           }}
+          onSend={actions.sendAll}
+          onShare={actions.shareInvitation}
         />
       ) : (
         <FamilyRefused hint={t('notAllowedHint')} title={t('notAllowed')} />

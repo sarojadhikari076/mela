@@ -4,10 +4,10 @@ import { Problem } from '@mela/ui';
 import type { Metadata, Route } from 'next';
 import { getTranslations } from 'next-intl/server';
 
-import { SignUpForm } from '../../../components/auth/sign-up-form';
 import { TermsLine } from '../../../components/auth/terms-line';
 import { nextPage, nextQuery, type AuthParams } from '../../../lib/auth-params';
 import { providerErrorMessage } from '../../../lib/labels/auth-messages';
+import { SignInForm } from '../../../shared/sign-in/sign-in-form';
 import { SocialSignIn } from '../../../shared/social-sign-in';
 import { TextLink } from '../../../shared/text-link';
 
@@ -19,6 +19,10 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export type SignUpPageProps = { searchParams: Promise<AuthParams> };
 
+/**
+ * Sign-in's own flow under a new account's words (ADR 0015): a code to a new address or mobile
+ * makes the account, which then gives its name.
+ */
 export default async function SignUpPage({ searchParams }: SignUpPageProps) {
   const params = await searchParams;
   const t = await getTranslations('auth.signUp');
@@ -28,7 +32,9 @@ export default async function SignUpPage({ searchParams }: SignUpPageProps) {
 
   return (
     <div className="flex flex-col gap-6">
-      <SignUpForm
+      <SignInForm
+        heading={t('heading')}
+        lead={t('lead')}
         next={next}
         before={
           <>

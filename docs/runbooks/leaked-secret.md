@@ -15,7 +15,7 @@ somewhere it should not have been.
 | `RESEND_API_KEY` | Resend → API keys | Whoever has it can send email as you, which is a phishing engine aimed at your buyers |
 | `STORAGE_SECRET_ACCESS_KEY` | Cloudflare R2 → API tokens | Can read the private uploads bucket and write the public one |
 | `TICKET_SIGNING_SECRET` | **Not during an event** | See below |
-| A person's password | They reset it from Security, which signs out every other device | Their account, and anything their role can reach |
+| A person's inbox, phone or session | Sign out everywhere else from Security, and turn on two-step if their role allows it (ADR 0015: a code to that inbox or phone is the way in) | Their account, and anything their role can reach |
 
 ## Before rotating `BETTER_AUTH_SECRET`
 

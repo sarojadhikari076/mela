@@ -6,7 +6,7 @@ import {
   INVITE_TOKEN_HEADER,
 } from '@mela/contracts';
 
-import { API, DOOR_APP, expect, test, type Page } from './support';
+import { API, DOOR_APP, expect, signInAs, test, type Page } from './support';
 
 /**
  * A household's pass at the door (doc 22, P2c; decision 930): the door scans the QR the household
@@ -24,7 +24,7 @@ const DESKTOP = { width: 1440, height: 900 };
 const HOST = { phone: '9801000003', country: 'NP' };
 const HOUSEHOLD = 'Khadka family, Budhanilkantha';
 /** An owner or admin: door staff only see the events they're assigned to (doc 20). */
-const ADMIN = { email: 'admin@mela.com', password: 'Admin@123' };
+const ADMIN = { email: 'admin@mela.com' };
 /** The API refuses a change from a page it doesn't know. */
 const ORIGIN = { Origin: DOOR_APP };
 const MAILPIT_API = `${process.env.MAILPIT_URL ?? 'http://localhost:8025'}/api/v1`;
@@ -120,10 +120,7 @@ test('a household’s pass lets in as many as the door counts, and its late arri
   expect(pass.admits).toBe(4);
 
   await page.setViewportSize(PHONE);
-  await page.goto(DOOR_APP);
-  await page.getByLabel('Email').fill(ADMIN.email);
-  await page.getByLabel('Password').fill(ADMIN.password);
-  await page.getByRole('button', { name: 'Sign in' }).click();
+  await signInAs(page, ADMIN.email);
   await page.getByRole('button', { name: /Bhattarai family · Utsav Party Palace/ }).click();
   await expect(page.getByRole('status').filter({ hasText: /Live/ })).toBeVisible({
     timeout: 20_000,

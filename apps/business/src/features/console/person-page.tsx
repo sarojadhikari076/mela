@@ -25,7 +25,7 @@ export type PersonPageProps = {
   onAction: (action: ConsoleAction) => void;
 };
 
-const METHOD_LABELS = { password: 'Password', google: 'Google', apple: 'Apple' } as const;
+const METHOD_LABELS = { google: 'Google', apple: 'Apple' } as const;
 
 /** How they sign in, and how safely. */
 function Account({ detail, isAdmin, isSelf, onAccess }: PersonPageProps) {
@@ -47,8 +47,8 @@ function Account({ detail, isAdmin, isSelf, onAccess }: PersonPageProps) {
         title="Signs in with"
         value={
           user.signInMethods.length === 0
-            ? '—'
-            : user.signInMethods.map((method) => METHOD_LABELS[method]).join(', ')
+            ? 'A code'
+            : ['A code', ...user.signInMethods.map((method) => METHOD_LABELS[method])].join(', ')
         }
       />
       <ListRow title="Two-step" value={user.twoFactorEnabled ? 'On' : 'Off'} />

@@ -56,7 +56,8 @@ export default async function PlatformUserPage({ params }: PlatformUserPageProps
           <Panel title="Account">
             <dl className="flex flex-col gap-3">
               <Fact label="Signs in with">
-                <span className="capitalize">{user.signInMethods.join(', ') || 'Nothing yet'}</span>
+                {/* Everyone signs in by a code (ADR 0015); Google and Apple are what they have joined. */}
+                <span className="capitalize">{['code', ...user.signInMethods].join(', ')}</span>
               </Fact>
               <Fact label="Two-step verification">{user.twoFactorEnabled ? 'On' : 'Off'}</Fact>
               <Fact label="Last signed in">

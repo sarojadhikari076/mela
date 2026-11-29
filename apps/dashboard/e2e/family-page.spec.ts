@@ -1,11 +1,11 @@
 import { randomInt } from 'node:crypto';
 
-import { openFunctionTab, signInByMobile } from './mine-support';
+import { openFunctionTab, signInToMe, storefrontUrl } from './me-support';
 import { DASHBOARD, expect, followLink, signIn, test, type Page } from './support';
 
 /**
  * The family's page (doc 22, P2a; decisions 922 to 925), now a function's Booking and People tabs
- * in Mine (decision 1125), as a palace and a family use it: the manager shares the page from the
+ * in `/me` (decision 1125, ADR 0015), as a palace and a family use it: the manager shares the page from the
  * booking into WhatsApp, the host opens it on their phone and signs in by a code to the number the
  * venue has, sees the money and receipts, and trusts a relative, who signs in by their own number
  * and sees only what the host chose. Removing the relative shuts them out on their next tap. The
@@ -13,7 +13,7 @@ import { DASHBOARD, expect, followLink, signIn, test, type Page } from './suppor
  * screenshots of each new screen at 375 and 1440 pixels for the owner.
  */
 const SHOTS = 'test-results/screenshots';
-const MANAGER = { email: 'manager@mela.com', password: 'Admin@123' };
+const MANAGER = { email: 'manager@mela.com' };
 const PHONE = { width: 375, height: 812 };
 const DESKTOP = { width: 1440, height: 900 };
 /** The Shresthas' number in the seed (`palace-bookings.ts`), as they would type it. */
@@ -45,10 +45,10 @@ async function sharedLink(page: Page): Promise<string> {
 
   await page.keyboard.press('Escape');
 
-  return /https?:\/\/\S+\/ne\/f\/[\w-]+/.exec(text)?.[0] ?? '';
+  return /https?:\/\/\S+\/ne\/(?:f|me\/functions)\/[\w-]+/.exec(text)?.[0] ?? '';
 }
 
-test('a family opens their booking in Mine by a code, trusts a relative, and takes it back', async ({
+test('a family opens their booking in /me by a code, trusts a relative, and takes it back', async ({
   page,
   browser,
 }) => {
@@ -65,19 +65,21 @@ test('a family opens their booking in Mine by a code, trusts a relative, and tak
 
   const link = await sharedLink(page);
 
-  expect(link).toMatch(/\/ne\/f\//);
+  expect(link).toMatch(/\/ne\/(?:f|me\/functions)\//);
   await page.setViewportSize(PHONE);
   await page.screenshot({ fullPage: true, path: `${SHOTS}/p2a-booking-share-phone.png` });
 
-  // The host, on their phone: the shared link opens the function's booking in Mine, signed in
+  // The host, on their phone: the shared link opens the function's booking in /me, signed in
   // on the way by a code to the number the venue has (decisions 1124 and 1125).
   const host = await (await browser.newContext({ viewport: PHONE })).newPage();
 
   await host.goto(link);
   await host.waitForURL(/\/sign-in/);
   await host.screenshot({ fullPage: true, path: `${SHOTS}/a3-booking-sign-in-phone.png` });
-  await signInByMobile(host, HOST, 'ne');
-  await host.waitForURL(/\/mine\/functions\/[\w-]+\/booking$/);
+  await signInToMe(host, { mobile: HOST }, { language: 'ne' });
+  // The link opens the function, and its Booking tab is the venue's page for the family.
+  await host.waitForURL(/\/me\/functions\/[\w-]+(\/booking)?$/);
+  await openFunctionTab(host, 'बुकिङ');
 
   // Their wedding: the hall and the day, the money and the receipts.
   await expect(host.getByRole('heading', { level: 2, name: 'Shrestha family' })).toBeVisible();
@@ -109,8 +111,12 @@ test('a family opens their booking in Mine by a code, trusts a relative, and tak
   const guest = await (await browser.newContext({ viewport: PHONE })).newPage();
 
   await guest.goto(link);
-  await signInByMobile(guest, relative, 'ne');
-  await guest.waitForURL(/\/booking$/);
+  // Signed out, the link sends them to sign in and back; waited for, or the helper's own trip to
+  // the sign-in page would bring them back to Home instead.
+  await guest.waitForURL(/\/sign-in/);
+  await signInToMe(guest, { mobile: relative }, { language: 'ne' });
+  await guest.waitForURL(/\/me\/functions\/[\w-]+(\/booking)?$/);
+  await openFunctionTab(guest, 'बुकिङ');
   await expect(guest.getByRole('heading', { level: 2, name: 'Shrestha family' })).toBeVisible();
   await expect(guest.getByText('मुख्य व्यक्तिले भुक्तानी तपाईंसँग बाँडेका छैनन्।')).toBeVisible();
   await expect(guest.getByRole('heading', { name: 'भुक्तानी' })).toHaveCount(0);
@@ -120,10 +126,11 @@ test('a family opens their booking in Mine by a code, trusts a relative, and tak
   await host.getByRole('button', { name: 'Mina Maiju लाई हटाउनुहोस्' }).click();
   await expect(host.getByText('Mina Maiju ले अब यो पेज खोल्न सक्नुहुन्न।').first()).toBeVisible();
   await guest.reload();
-  await expect(guest.getByText('हामीले त्यो पृष्ठ भेटाउन सकेनौं')).toBeVisible();
+  await expect(guest.getByRole('heading', { name: 'भेटिएन' })).toBeVisible();
+  await expect(guest.getByText('यो तपाईंले खोल्ने होइन, वा हटिसकेको छ।')).toBeVisible();
 
   // Every function the host's number reaches, the wedding among them.
-  await host.goto(`${DASHBOARD}/mine/functions`);
+  await host.goto(storefrontUrl('/me/functions', 'ne'));
   await expect(host.getByRole('link', { name: /विवाह|Shrestha/ }).first()).toBeVisible();
   await host.screenshot({ fullPage: true, path: `${SHOTS}/a3-functions-palace-phone.png` });
 });

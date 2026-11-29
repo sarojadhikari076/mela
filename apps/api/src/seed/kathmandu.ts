@@ -150,7 +150,7 @@ async function seedAdminMember(prisma: PrismaClient, organizationId: string) {
  * Safe to repeat. Once the organisation exists, only what the seed has gained since is added: a
  * ticket the event didn't have (`seedEvent` fills those in), and `admin@`'s membership.
  */
-export async function seedKathmandu(prisma: PrismaClient, password: string) {
+export async function seedKathmandu(prisma: PrismaClient) {
   const existing = await prisma.organization.findUnique({
     where: { slug: ORGANISER.organization.slug },
   });
@@ -164,7 +164,7 @@ export async function seedKathmandu(prisma: PrismaClient, password: string) {
     return;
   }
 
-  const ownerId = await seedUser(prisma, ORGANISER.owner, password);
+  const ownerId = await seedUser(prisma, ORGANISER.owner);
   const organization = await prisma.organization.create({
     data: {
       ...ORGANISER.organization,

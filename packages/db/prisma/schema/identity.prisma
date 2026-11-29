@@ -65,6 +65,12 @@ model Session {
   expiresAt            DateTime @map("expires_at") @db.Timestamptz
   createdAt            DateTime @default(now()) @map("created_at") @db.Timestamptz
   updatedAt            DateTime @updatedAt @map("updated_at") @db.Timestamptz
+  // How the session was signed in (ADR 0015): `CODE` by an emailed or texted code, `GOOGLE` or
+  // `APPLE`. A session from before it, or one Better Auth made otherwise, is treated as a code's.
+  signInMethod         String?  @map("sign_in_method")
+  // When the session passed two-step with the authenticator app: a code's session needs it for an
+  // owner's, an admin's, finance's or Mela staff's work (ADR 0015, decision 1130).
+  twoStepAt            DateTime? @map("two_step_at") @db.Timestamptz
 
   user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   // The phone this session's app takes pushes on, if it asked to (notifications module).

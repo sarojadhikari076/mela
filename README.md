@@ -18,9 +18,9 @@ A single-developer, production-intent SaaS: multi-tenant, real money, two countr
 |               |                                                                                                                                                         |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Stack**     | TypeScript · NestJS 11 · Next.js 16 · Expo with HeroUI Native · PostgreSQL 18 + Prisma 7 · Redis + BullMQ · Stripe Connect, Khalti, eSewa · Better Auth |
-| **Shape**     | 3 Next.js apps, 2 Expo apps and 1 API (HTTP and worker) in a pnpm + Turborepo monorepo · 36 API modules · 107 tables · 389 API operations               |
-| **Tested by** | 411 unit and component spec files · 146 integration suites against real Postgres, PgBouncer and Redis · 72 browser specs                                |
-| **Decisions** | [14 ADRs](docs/adr) for the load-bearing ones, and [every decision](docs/14-decision-log.md) with the option rejected and why                           |
+| **Shape**     | 3 Next.js apps, 2 Expo apps and 1 API (HTTP and worker) in a pnpm + Turborepo monorepo · 37 API modules · 108 tables · 401 API operations               |
+| **Tested by** | 403 unit and component spec files · 149 integration suites against real Postgres, PgBouncer and Redis · 74 browser specs                                |
+| **Decisions** | [15 ADRs](docs/adr) for the load-bearing ones, and [every decision](docs/14-decision-log.md) with the option rejected and why                           |
 | **Licence**   | [AGPL-3.0](LICENSE)                                                                                                                                     |
 
 <!-- facts:end -->
@@ -170,7 +170,7 @@ pnpm dev
 
 The phone apps run in the iOS Simulator or an Android emulator from a development build: `pnpm --filter @mela/business ios` and `pnpm --filter @mela/mobile ios` the first time, then `pnpm --filter <app> start` (Metro on 8081 and 8082). [`docs/23-mobile-apps.md`](docs/23-mobile-apps.md) has the rest.
 
-Sign in as `admin@mela.com` / `Admin@123`. The seed keeps one event in each state — full, partially sold and empty — so every screen can be seen with and without data. `pnpm demo:record` records a captioned walkthrough.
+Sign in as `admin@mela.com` with the code emailed to it, which lands in Mailpit at http://localhost:8025 (nobody has a password, ADR 0015). The seed keeps one event in each state — full, partially sold and empty — so every screen can be seen with and without data. `pnpm demo:record` records a captioned walkthrough.
 
 **Prerequisites:** Node 24, pnpm 11 (`corepack enable`), Docker, and [Gitleaks](https://gitleaks.io) for the commit hook.
 

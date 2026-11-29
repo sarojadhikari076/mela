@@ -17,9 +17,9 @@ import { fromMela } from './support/native-app.js';
 import { phoneSaleSteps, startPhoneSale, type PhoneSale } from './support/phone-sale.js';
 
 /**
- * Decision 1034: a buyer signs up and in with a code, by email or by text, from Mela or the
- * storefront, as ADR 0012 promised. A code is never a key to a team's account or to one with
- * two-step on, and never resets a password.
+ * Decision 1034 and ADR 0015: anyone signs up and in with a code, by email or by text, from Mela or
+ * the storefront, as ADR 0012 promised. Two-step waits for protected work, session by session
+ * (`two-factor.test.ts`), and nothing a code reaches resets a password or moves an address.
  */
 let phoneSale: PhoneSale;
 let handler: ReturnType<typeof signInCodeHandler>;
@@ -38,10 +38,13 @@ const auth = (path: string, body: object) =>
 const account = (cookie: string[], path: string) =>
   fromMela(request(phoneSale.app.getHttpServer()).get(`/v1/account${path}`)).set('Cookie', cookie);
 
-/** Sends the newest queued code as the worker would. */
-async function sendQueuedCode() {
+/**
+ * Sends the newest code queued for an address or a mobile as the worker would: by its contact, as
+ * other files queue codes in the same database at the same time, each under its own app's secret.
+ */
+async function sendQueuedCode(field: 'email' | 'phone', value: string) {
   const row = await phoneSale.prisma.outboxEvent.findFirstOrThrow({
-    where: { topic: SIGN_IN_CODE_REQUESTED_TOPIC },
+    where: { topic: SIGN_IN_CODE_REQUESTED_TOPIC, payload: { path: [field], equals: value } },
     orderBy: { id: 'desc' },
   });
 
@@ -50,7 +53,7 @@ async function sendQueuedCode() {
 
 async function emailedSignInCode(email: string): Promise<string> {
   await auth('/email-otp/send-verification-otp', { email, type: 'sign-in' }).expect(200);
-  await sendQueuedCode();
+  await sendQueuedCode('email', email);
 
   const sent = emails.sent.at(-1);
 
@@ -61,7 +64,7 @@ async function emailedSignInCode(email: string): Promise<string> {
 
 async function textedSignInCode(phone: string): Promise<string> {
   await auth('/phone-number/send-otp', { phoneNumber: phone, country: 'NP' }).expect(200);
-  await sendQueuedCode();
+  await sendQueuedCode('phone', e164(phone));
 
   return phoneSale.sms.codeFor(phone, 'NP') ?? '';
 }
@@ -135,29 +138,29 @@ describe('signing in with an emailed code', () => {
   });
 });
 
-describe('a code never stands in for a password and two-step', () => {
-  async function refusedByCode(person: Account) {
-    const response = await auth('/sign-in/email-otp', {
+describe('a code signs anyone in, and never stands in for more', () => {
+  async function signsInByCode(person: Account) {
+    const signedIn = await auth('/sign-in/email-otp', {
       email: person.email,
       otp: await emailedSignInCode(person.email),
-    }).expect(403);
+    }).expect(200);
 
-    expect(response.body).toMatchObject({ code: 'SIGN_IN_WITH_PASSWORD' });
-    expect(response.headers['set-cookie']).toBeUndefined();
+    expect((signedIn.body as { user: { id: string } }).user.id).toBe(person.id);
+    expect(cookieOf(signedIn).join(';')).toMatch(/session_token=[^;]/);
   }
 
-  it('refuses a team member', async () => {
+  it('signs in a team member', async () => {
     const owner = await createAccount(phoneSale.app);
     const member = await createAccount(phoneSale.app);
     const organization = await createOrganization(phoneSale.app, owner);
 
     await addMember(phoneSale.app, organization.id, member, 'door_staff');
 
-    await refusedByCode(owner);
-    await refusedByCode(member);
+    await signsInByCode(owner);
+    await signsInByCode(member);
   });
 
-  it('refuses an account with two-step on, and one of Mela’s staff', async () => {
+  it('signs in an account with two-step on, and one of Mela’s staff', async () => {
     const guarded = await createAccount(phoneSale.app);
     const staff = await createAccount(phoneSale.app);
 
@@ -170,8 +173,8 @@ describe('a code never stands in for a password and two-step', () => {
       data: { platformRole: 'SUPPORT' },
     });
 
-    await refusedByCode(guarded);
-    await refusedByCode(staff);
+    await signsInByCode(guarded);
+    await signsInByCode(staff);
   });
 
   it('keeps every route that would let a code reset or skip a password closed', async () => {

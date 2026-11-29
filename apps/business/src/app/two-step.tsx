@@ -1,4 +1,4 @@
-import { authFailureMessage, TWO_FACTOR_ROLES, type AuthFailure } from '@mela/contracts';
+import { authFailureMessage, type AuthFailure } from '@mela/contracts';
 import { useToast } from '@mela/native/toast';
 import { useQueryClient } from '@tanstack/react-query';
 import { openURL } from 'expo-linking';
@@ -7,6 +7,7 @@ import { Share } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { TwoStepScreen } from '../features/security/two-step-screen';
+import { hasRoleNeedingTwoStep } from '../lib/two-step';
 import { auth, ME_QUERY, useCurrentSession } from '../shared/session';
 import { useAuthMessages } from '../shared/use-auth-messages';
 
@@ -36,12 +37,9 @@ export default function TwoStepRoute() {
       <Stack.Screen options={{ title: t('title') }} />
       <TwoStepScreen
         isEnabled={user.twoFactor.enabled}
-        isRequired={
-          user.twoFactor.enforced &&
-          user.memberships.some(({ role }) => TWO_FACTOR_ROLES.some((needed) => needed === role))
-        }
-        onDisable={async (password) => {
-          const { error } = await auth.twoFactor.disable({ password });
+        isRequired={hasRoleNeedingTwoStep(user)}
+        onDisable={async () => {
+          const { error } = await auth.twoFactor.disable({});
 
           if (error) {
             return failed(error);
@@ -55,8 +53,8 @@ export default function TwoStepRoute() {
         onDone={() => {
           router.back();
         }}
-        onEnable={async (password) => {
-          const { data, error } = await auth.twoFactor.enable({ password });
+        onEnable={async () => {
+          const { data, error } = await auth.twoFactor.enable({});
 
           if (error) {
             return { problem: failed(error) };
@@ -67,8 +65,8 @@ export default function TwoStepRoute() {
             ? { value: { totpURI: data.totpURI, backupCodes: data.backupCodes } }
             : { problem: t('needsApp') };
         }}
-        onNewCodes={async (password) => {
-          const { data, error } = await auth.twoFactor.generateBackupCodes({ password });
+        onNewCodes={async () => {
+          const { data, error } = await auth.twoFactor.generateBackupCodes({});
 
           return error ? { problem: failed(error) } : { value: data.backupCodes };
         }}

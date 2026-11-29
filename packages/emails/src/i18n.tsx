@@ -6,6 +6,8 @@ import { createTranslator } from 'use-intl/core';
 import { complaintsNe } from './messages/complaints-ne.js';
 import { complaintsEn } from './messages/complaints.js';
 import { en as buyerEn } from './messages/en.js';
+import { invitationsNe } from './messages/invitations-ne.js';
+import { invitationsEn } from './messages/invitations.js';
 import { moneyNe } from './messages/money-ne.js';
 import { moneyEn } from './messages/money.js';
 import { myDataNe } from './messages/my-data-ne.js';
@@ -18,7 +20,10 @@ import { staffEn } from './messages/staff.js';
 import { teamNe } from './messages/team-ne.js';
 import { teamEn } from './messages/team.js';
 
-/** Every email's words: a buyer's, the team's, about money, staff's, complaints', and pushes'. */
+/**
+ * Every email's words: a buyer's, the team's, about money, staff's, complaints', pushes', and a
+ * family's invitations.
+ */
 const en = {
   ...buyerEn,
   ...teamEn,
@@ -27,6 +32,7 @@ const en = {
   ...complaintsEn,
   ...pushEn,
   ...myDataEn,
+  ...invitationsEn,
 };
 const ne = {
   ...buyerNe,
@@ -36,6 +42,7 @@ const ne = {
   ...complaintsNe,
   ...pushNe,
   ...myDataNe,
+  ...invitationsNe,
 };
 
 const MESSAGES = { en, ne } as const;

@@ -10,8 +10,8 @@ import { NATIVE_APP_IDS } from './native-apps.js';
 /** The venue's pages, which the app has screens for. Opened at any path under this. */
 const VENUE = '/venue';
 
-/** Links the app answers at the dashboard's own path, with the token in the fragment (992, 994). */
-const ANSWERED_AS_IS = ['/reset-password', '/invite'] as const;
+/** Links the app answers at the dashboard's own path, with the token in the fragment (994). */
+const ANSWERED_AS_IS = ['/invite'] as const;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

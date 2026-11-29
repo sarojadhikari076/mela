@@ -4,7 +4,13 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { anyAddress, createAccount, type Account } from './support/accounts.js';
+import {
+  anyAddress,
+  cookiesOf,
+  createAccount,
+  signInByCode,
+  type Account,
+} from './support/accounts.js';
 import { cookieJar } from './support/cookie-jar.js';
 import { createHttpApp } from './support/create-http-app.js';
 import { APP, APP_ORIGIN } from './support/native-app.js';
@@ -16,18 +22,19 @@ import { enrolTwoFactor } from './support/two-factor.js';
  * as Better Auth's Expo client keeps it, with no `Origin`; it names itself in `x-mela-app`, and to
  * Better Auth in `expo-origin`. Nothing here may open a door for a browser on another site.
  */
-const PASSWORD = 'correct-horse-battery-staple';
-
 let app: INestApplication<App>;
 let person: Account;
 
-const signInFromApp = (email: string, extra: Record<string, string> = {}) =>
+/** A call to Better Auth from the app: no `Origin`, the app named, its scheme for Better Auth. */
+const fromApp = (path: string) =>
   request(app.getHttpServer())
-    .post('/v1/auth/sign-in/email')
+    .post(`/v1/auth${path}`)
     .set('X-Forwarded-For', anyAddress())
     .set(NATIVE_APP_HEADER, APP)
-    .set('expo-origin', APP_ORIGIN)
-    .send({ email, password: PASSWORD, ...extra });
+    .set('expo-origin', APP_ORIGIN);
+
+const signInFromApp = (email: string, body: Record<string, string> = {}, status = 200) =>
+  signInByCode(app, email, { via: fromApp, body, status });
 
 beforeAll(async () => {
   app = await createHttpApp();
@@ -39,15 +46,15 @@ afterAll(async () => {
 });
 
 describe('signing in from a native app', () => {
-  it('signs in with no Origin and hands back a session', async () => {
-    const response = await signInFromApp(person.email).expect(200);
+  it('signs in by a code with no Origin and hands back a session', async () => {
+    const response = await signInFromApp(person.email);
 
-    expect(response.headers['set-cookie']).toBeDefined();
+    expect(cookiesOf(response).join(';')).toMatch(/session_token=[^;]/);
   });
 
   it('returns a sign-in only to an app scheme Mela trusts', async () => {
-    await signInFromApp(person.email, { callbackURL: `${APP_ORIGIN}home` }).expect(200);
-    await signInFromApp(person.email, { callbackURL: 'evil://home' }).expect(403);
+    await signInFromApp(person.email, { callbackURL: `${APP_ORIGIN}home` });
+    await signInFromApp(person.email, { callbackURL: 'evil://home' }, 403);
   });
 });
 
@@ -55,9 +62,7 @@ describe("a native app's session", () => {
   let cookie: string[];
 
   beforeAll(async () => {
-    cookie = (await signInFromApp(person.email).expect(200)).headers[
-      'set-cookie'
-    ] as unknown as string[];
+    cookie = cookiesOf(await signInFromApp(person.email));
   });
 
   const changePreferences = () =>
@@ -111,8 +116,18 @@ function phone() {
       .body as DeviceSession[];
 
   return {
-    signIn: (email: string) => post('/auth/sign-in/email', { email, password: PASSWORD }),
+    signIn: async (email: string) => {
+      const response = await signInByCode(app, email, {
+        via: (path) => call('post', `/auth${path}`),
+      });
+
+      jar.keep(response.headers['set-cookie']);
+
+      return response;
+    },
     verify: (code: string) => post('/auth/two-factor/verify-totp', { code }),
+    twoFactor: async () =>
+      currentUserSchema.parse((await call('get', '/me').expect(200)).body).twoFactor,
     switchTo: (sessionToken: string) => post('/auth/multi-session/set-active', { sessionToken }),
     signOutOf: (sessionToken: string) => post('/auth/multi-session/revoke', { sessionToken }),
     emails: async () => (await accounts()).map((entry) => entry.user.email).sort(),
@@ -146,6 +161,7 @@ describe('several accounts on one phone (decision 991)', () => {
     expect(await on.emails()).toEqual([second.email]);
   });
 
+  // ADR 0015: a code signs the second account in at once; its two-step waits for protected work.
   describe('adding an account with two-step', () => {
     let first: Account;
     let second: Account;
@@ -156,36 +172,23 @@ describe('several accounts on one phone (decision 991)', () => {
       ({ secret } = await enrolTwoFactor(app, second));
     });
 
-    async function askedForTheCode() {
+    it('signs it in beside the first, then passes its two-step on the phone', async () => {
       const on = phone();
 
       await on.signIn(first.email);
+      await on.signIn(second.email);
 
-      const asked = await on.signIn(second.email);
-
-      expect(asked.body).toMatchObject({ twoFactorRedirect: true });
-
-      return on;
-    }
-
-    it('holds no session while the code is asked, but keeps the first account to go back to', async () => {
-      const on = await askedForTheCode();
-
-      // Better Auth clears the session cookie until the code is in, so the code is checked
-      // against the account signing in, not the one already here.
-      expect(await on.whoAmI()).toBeNull();
-      expect(await on.emails()).toEqual([first.email]);
-
-      expect((await on.switchTo(await on.tokenOf(first.email))).status).toBe(200);
-      expect(await on.whoAmI()).toBe(first.email);
-    });
-
-    it('lists both once the code is in, with the second account in use', async () => {
-      const on = await askedForTheCode();
-
-      expect((await on.verify(totpCode(secret))).status).toBe(200);
       expect(await on.whoAmI()).toBe(second.email);
       expect(await on.emails()).toEqual([first.email, second.email].sort());
+      expect(await on.twoFactor()).toMatchObject({ enabled: true, passed: false });
+
+      expect((await on.verify(totpCode(secret))).status).toBe(200);
+      expect(await on.twoFactor()).toMatchObject({ enabled: true, passed: true });
+      expect(await on.emails()).toEqual([first.email, second.email].sort());
+
+      // Switching back to the first account finds it as it was.
+      expect((await on.switchTo(await on.tokenOf(first.email))).status).toBe(200);
+      expect(await on.whoAmI()).toBe(first.email);
     });
   });
 });

@@ -1,12 +1,11 @@
+import type { CodeMode } from '@mela/native/contact-code';
 import { Text } from '@mela/native/text';
 import { Button, LinkButton } from 'heroui-native';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import type { CodeMode } from '../../shared/use-contact-code';
-
-/** The steps of signing in: who, the code sent to them, or a password and its second factor. */
-export type Step = 'contact' | 'code' | 'password' | 'twoStep';
+/** The steps of signing in: who, then the code sent to them. */
+export type Step = 'contact' | 'code';
 
 type PrimaryActionProps = { step: Step; mode: CodeMode; isBusy: boolean; onPress: () => void };
 
@@ -27,41 +26,21 @@ type SecondaryActionProps = {
   mode: CodeMode;
   onBack: () => void;
   onCancel: () => void;
-  onPassword: () => void;
 };
 
-/** The way back from a step, or to a password, or out of signing in altogether. */
-export function SecondaryAction({
-  step,
-  mode,
-  onBack,
-  onCancel,
-  onPassword,
-}: SecondaryActionProps) {
+/** The way back to another address or number, or out of signing in altogether. */
+export function SecondaryAction({ step, mode, onBack, onCancel }: SecondaryActionProps) {
   const t = useTranslations('signIn');
   const common = useTranslations('common');
 
-  if (step === 'code' || step === 'password' || step === 'twoStep') {
-    const back = mode === 'email' ? t('backEmail') : t('backPhone');
-
-    return (
-      <Button onPress={onBack} size="lg" variant="ghost">
-        {step === 'code' ? back : t('withCode')}
-      </Button>
-    );
-  }
-
-  return (
-    <>
-      {mode === 'email' && (
-        <Button onPress={onPassword} size="lg" variant="ghost">
-          {t('withPassword')}
-        </Button>
-      )}
-      <Button onPress={onCancel} size="lg" variant="ghost">
-        {common('notNow')}
-      </Button>
-    </>
+  return step === 'code' ? (
+    <Button onPress={onBack} size="lg" variant="ghost">
+      {mode === 'email' ? t('backEmail') : t('backPhone')}
+    </Button>
+  ) : (
+    <Button onPress={onCancel} size="lg" variant="ghost">
+      {common('notNow')}
+    </Button>
   );
 }
 

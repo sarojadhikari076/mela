@@ -45,6 +45,7 @@ function show(props: Partial<FunctionsScreenProps>) {
     onPlan: jest.fn(),
     onSignIn: jest.fn(),
     onAddMobile: jest.fn(),
+    onContacts: jest.fn(),
     onRetry: jest.fn(),
   };
 

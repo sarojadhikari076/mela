@@ -48,7 +48,6 @@ import { NO_REGISTRY } from './support/handlers.js';
 import { ticketTypePayload } from './support/payloads.js';
 import { secretFrom, totpCode } from './support/totp.js';
 
-const PASSWORD = 'correct-horse-battery-staple';
 const HOUR_MS = 3_600_000;
 
 const details = {
@@ -115,29 +114,27 @@ describe('notification emails', () => {
       );
     });
 
-    it('welcomes someone who signs up, once', async () => {
+    // ADR 0015: everyone signs up by a code, as buyers did, and a buyer is no organiser to welcome.
+    it('queues no welcome for an account made by a code, and sends one when asked', async () => {
       const account = await createAccount(app);
-      const [row, ...rest] = await queued(USER_SIGNED_UP_TOPIC, 'userId', account.id);
 
-      expect(rest).toEqual([]);
+      expect(await queued(USER_SIGNED_UP_TOPIC, 'userId', account.id)).toEqual([]);
 
-      await handler.signedUp(row?.payload);
+      await handler.signedUp({ userId: account.id });
 
       expect(sent).toMatchObject([{ to: account.email, subject: 'Welcome to Mela' }]);
     });
 
     it('tells someone when two-step verification is turned on, then off', async () => {
       const account = await createAccount(app);
-      const enabled = await auth('/two-factor/enable', account.cookie)
-        .send({ password: PASSWORD })
-        .expect(200);
+      const enabled = await auth('/two-factor/enable', account.cookie).send({}).expect(200);
       const secret = secretFrom((enabled.body as { totpURI: string }).totpURI);
       const verified = await auth('/two-factor/verify-totp', account.cookie)
         .send({ code: totpCode(secret) })
         .expect(200);
 
       account.cookie = verified.headers['set-cookie'] as unknown as string[];
-      await auth('/two-factor/disable', account.cookie).send({ password: PASSWORD }).expect(200);
+      await auth('/two-factor/disable', account.cookie).send({}).expect(200);
 
       const rows = await queued(TWO_FACTOR_CHANGED_TOPIC, 'userId', account.id);
 

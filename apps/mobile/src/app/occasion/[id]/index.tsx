@@ -14,8 +14,8 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { OccasionScreen } from '../../../features/occasion/occasion-screen';
-import { useOccasionWords } from '../../../features/occasion/occasion-words';
 import { functionGuests, guestsQuery } from '../../../shared/family/guests-calls';
+import { useOccasionWords } from '../../../shared/family/occasion-words';
 import {
   occasionKeys,
   occasionPlanQuery,

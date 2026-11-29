@@ -81,7 +81,7 @@ export function useFocusable(attach: (node: TextInputInstance | null) => void) {
 
 /**
  * One field of a form. The input names itself for VoiceOver and TalkBack, which HeroUI
- * Native's `Label` doesn't do for it, and says what the password manager should fill. In a
+ * Native's `Label` doesn't do for it, and says what the phone should fill. In a
  * `FormGroup` it is a row of the group's card (decision 1080); elsewhere, a label over a box.
  */
 export function FormField<Values extends FieldValues, Output>({

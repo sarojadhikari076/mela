@@ -45,7 +45,8 @@ export function UsersTable({ page }: UsersTableProps) {
       from: 'wide',
       cell: ({ signInMethods, twoFactorEnabled }) => (
         <span className="cell-stack">
-          <span className="capitalize">{signInMethods.join(', ') || 'Nothing yet'}</span>
+          {/* Everyone signs in by a code (ADR 0015); Google and Apple are what they have joined. */}
+          <span className="capitalize">{['code', ...signInMethods].join(', ')}</span>
           <span className="on-card-hidden text-xs text-muted">
             {twoFactorEnabled ? 'Two-step on' : 'Two-step off'}
           </span>

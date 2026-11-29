@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 
 import { createOrganisation, signUpAndConfirm } from './sign-up';
-import { API, createEvent, expect, PASSWORD, STORAGE_STATE, test, openEventTab } from './support';
+import { API, createEvent, expect, STORAGE_STATE, test, openEventTab } from './support';
 
 /**
  * Stream C's slice C3 (decisions 532 and 533): the event form's city, venue and lineup, the
@@ -122,7 +122,6 @@ test('a Nepali organiser sees the same fields in Nepali', async ({ page }) => {
   await signUpAndConfirm(page, {
     name: 'Bhasa Organiser',
     email: `placing-${String(Date.now())}@example.com`,
-    password: PASSWORD,
   });
   await createOrganisation(page, { name: `E2E Nepali ${String(Date.now())}`, country: 'Nepal' });
   await expect(page).not.toHaveURL('/organizations/new');

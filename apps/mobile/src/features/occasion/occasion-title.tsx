@@ -5,7 +5,7 @@ import { Chip } from 'heroui-native';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { useOccasionWords } from './occasion-words';
+import { useOccasionWords } from '../../shared/family/occasion-words';
 
 type OccasionTitleProps = {
   occasion: Pick<Occasion, 'title' | 'kind' | 'date'>;

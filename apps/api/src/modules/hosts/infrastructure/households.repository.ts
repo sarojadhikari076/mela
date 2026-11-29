@@ -1,4 +1,4 @@
-import { isUuid } from '@mela/contracts';
+import { isUuid, type InvitationChannel } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '#core/database/prisma.service.js';
@@ -15,9 +15,12 @@ const ROW = {
   name: true,
   invited: true,
   phone: true,
+  email: true,
   rsvpCount: true,
   rsvpAt: true,
   textedAt: true,
+  invitedAt: true,
+  invitedVia: true,
   passOrderId: true,
   contactId: true,
 } as const;
@@ -27,14 +30,24 @@ export type HouseholdRow = {
   name: string;
   invited: number;
   phone: string | null;
+  email: string | null;
   rsvpCount: number | null;
   rsvpAt: Date | null;
   textedAt: Date | null;
+  /** When Mela sent its invitation, and how (ADR 0015). */
+  invitedAt: Date | null;
+  invitedVia: InvitationChannel | null;
   passOrderId: string | null;
   contactId: string | null;
 };
 
-export type HouseholdFields = { name: string; invited: number; phone: string | null };
+/** A household's own fields: a mobile in E.164 and an address in lower case, each or none. */
+export type HouseholdFields = {
+  name: string;
+  invited: number;
+  phone: string | null;
+  email: string | null;
+};
 
 /** Where a household is, found across functions from its link (P2b, decision 927). */
 export type HouseholdAt = { occasionId: string | null };
@@ -171,6 +184,24 @@ export class HouseholdsRepository {
       where: { id, ...LIVE, textedAt: null },
       data: { textedAt: now },
     });
+  }
+
+  /**
+   * Its invitation delivered (ADR 0015), once for the send it answers: only while it still stands
+   * as it did when the family sent it, so a retried delivery changes nothing. False otherwise.
+   */
+  async markInvited(
+    id: string,
+    sentAfter: Date | null,
+    at: Date,
+    via: InvitationChannel,
+  ): Promise<boolean> {
+    const { count } = await this.prisma.client.household.updateMany({
+      where: { id, ...LIVE, invitedAt: sentAfter },
+      data: { invitedAt: at, invitedVia: via, ...(via === 'SMS' && { textedAt: at }) },
+    });
+
+    return count > 0;
   }
 
   /** The household's pass, once: a second issue for it finds the first already there. */

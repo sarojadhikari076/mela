@@ -90,8 +90,8 @@ export { expect };
 export type { Page };
 
 /** The shared local account from `pnpm db:seed`, so anyone can see what these tests create. */
-export const ADMIN = { email: 'admin@mela.com', password: 'Admin@123' };
-export const FINANCE = { email: 'finance@mela.com', password: 'Admin@123' };
+export const ADMIN = { email: 'admin@mela.com' };
+export const FINANCE = { email: 'finance@mela.com' };
 export const SEEDED_ORGANIZATION = { name: 'Riverside Events', slug: 'riverside-events' };
 
 export const STORAGE_STATE = '.playwright/admin.json';
@@ -99,7 +99,6 @@ export const STORAGE_STATE = '.playwright/admin.json';
 /** Only for journeys that need someone new, such as creating a first organisation. */
 export const NEW_ORGANISER_STATE = '.playwright/new-organiser.json';
 export const NAME = 'Playwright Organiser';
-export const PASSWORD = 'e2e-only-test-password';
 
 export function organiserEmail(): string {
   const email = process.env.E2E_EMAIL;
@@ -284,13 +283,16 @@ export async function openEvent(page: Page, name: string) {
   await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
 }
 
-type SignInArgs = { email: string; password: string };
+type SignInArgs = { email: string };
 
-export async function signIn(page: Page, { email, password }: SignInArgs) {
+/**
+ * Signs in on the dashboard by the code emailed to a seeded person (ADR 0015): nobody has a
+ * password. Holds the address's lock, because the seeded staff are shared by workers running side
+ * by side and a new code replaces the one before it.
+ */
+export async function signIn(page: Page, { email }: SignInArgs) {
   await page.goto('/sign-in');
-  await page.getByLabel('Email', { exact: true }).fill(email);
-  await page.getByLabel('Password').fill(password);
-  await page.getByRole('button', { name: 'Sign in' }).click();
+  await signInByEmail(page, email);
   await expect(page).toHaveURL('/');
 }
 
@@ -353,23 +355,72 @@ export async function readText(page: Page, address: string, pattern: RegExp): Pr
   return found;
 }
 
+/**
+ * The six digits at the front of the newest email to `address` whose subject carries one, read
+ * from Mailpit: a sign-in code's subject opens with it (ADR 0015), in either language. Waiting for
+ * it also proves the outbox, the worker and delivery all ran (decision 761).
+ */
+export async function emailedCode(page: Page, address: string): Promise<string> {
+  let code = '';
+
+  await expect(async () => {
+    const search = await page.request.get(
+      `${MAILPIT_API}/search?query=${encodeURIComponent(`to:"${address}"`)}`,
+    );
+    const { messages } = (await search.json()) as { messages: { Subject: string }[] };
+
+    // Newest first, and only a sign-in code's subject starts with its digits.
+    code = messages.map(({ Subject }) => /^(\d{6}) /.exec(Subject)?.[1]).find(Boolean) ?? '';
+    expect(code).not.toBe('');
+  }).toPass({ timeout: 20_000 });
+
+  return code;
+}
+
+/**
+ * Types the six digits into the dashboard's code boxes, which send themselves on the last one, or
+ * the storefront's, which do the same and also have a button.
+ */
+export async function typeCode(page: Page, code: string): Promise<void> {
+  await page
+    .getByRole('textbox', { name: /6-digit code|^Code$|६ अङ्कको कोड|^कोड$/ })
+    .first()
+    .click();
+  await page.keyboard.type(code);
+}
+
+/**
+ * Signs in on the dashboard's sign-in or sign-up page, already open, by a code emailed to a
+ * seeded or new address. Locked by address, and starting from an empty inbox, so the code read is
+ * the one this press made. A name step, which only a new account has, is left to the caller.
+ */
+export async function signInByEmail(page: Page, address: string): Promise<void> {
+  await withLock(address, async () => {
+    await clearTexts(page, address);
+    await page.getByRole('textbox', { name: 'Email' }).fill(address);
+    await page.getByRole('button', { name: 'Send me a code' }).click();
+    await typeCode(page, await emailedCode(page, address));
+  });
+}
+
 /** Clears what earlier runs texted this address, so a code read next is this run's. */
 export async function clearTexts(page: Page, address: string): Promise<void> {
   await page.request.delete(`${MAILPIT_API}/search?query=${encodeURIComponent(`to:"${address}"`)}`);
 }
 
-/** How long a spec may hold a family number's lock before another treats it as abandoned. */
+/** How long a spec may hold an address's or number's lock before another treats it as abandoned. */
 const NUMBER_LOCK_STALE_MS = 240_000;
 const NUMBER_LOCK_POLL_MS = 500;
 
 /**
- * One spec at a time proves a given family number. Specs run side by side in separate workers,
- * and a seeded number gets one code a minute, so two specs proving the Shresthas' number at once
- * would spend each other's codes or clear each other's texts. A directory is the lock, because
- * `mkdir` either makes it or fails, in one step, across processes.
+ * One spec at a time signs in as a given address or number. Specs run side by side in separate
+ * workers, a new code replaces the one before it, and a seeded number gets one code a minute, so
+ * two specs signing in as the same person at once would spend each other's codes or clear each
+ * other's mail. A directory is the lock, because `mkdir` either makes it or fails, in one step,
+ * across processes.
  */
-export async function withNumberLock(mobile: string, work: () => Promise<void>): Promise<void> {
-  const lock = path.join(os.tmpdir(), `mela-e2e-family-${mobile}.lock`);
+export async function withLock<T>(who: string, work: () => Promise<T>): Promise<T> {
+  const lock = path.join(os.tmpdir(), `mela-e2e-${who.replaceAll(/\W/g, '_')}.lock`);
 
   for (;;) {
     try {
@@ -389,7 +440,7 @@ export async function withNumberLock(mobile: string, work: () => Promise<void>):
   }
 
   try {
-    await work();
+    return await work();
   } finally {
     await rm(lock, { recursive: true, force: true });
   }
@@ -404,7 +455,7 @@ export async function proveFamilyNumber(page: Page, mobile: string): Promise<voi
   const inbox = `977${mobile}@sms.localhost`;
   const codeField = page.getByLabel('SMS को कोड');
 
-  await withNumberLock(mobile, async () => {
+  await withLock(mobile, async () => {
     await expect(async () => {
       if (await codeField.isVisible()) {
         await page.getByRole('button', { name: 'अर्को नम्बर प्रयोग गर्नुहोस्' }).click();

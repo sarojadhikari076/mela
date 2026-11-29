@@ -1,15 +1,13 @@
-import { expect, followLink, test, type Page } from './support';
+import { expect, followLink, signInByEmail, test, type Page } from './support';
 
 /** Support, not the shared admin session, so viewing can't move other tests' organisation. */
-const SUPPORT = { email: 'support@mela.com', password: 'Admin@123' };
+const SUPPORT = { email: 'support@mela.com' };
 const HARBOUR = 'Harbour Sound Co.';
 const SHOTS = 'test-results/screenshots';
 
 async function signInAsSupport(page: Page) {
   await page.goto('/sign-in');
-  await page.getByLabel('Email', { exact: true }).fill(SUPPORT.email);
-  await page.getByLabel('Password').fill(SUPPORT.password);
-  await page.getByRole('button', { name: 'Sign in' }).click();
+  await signInByEmail(page, SUPPORT.email);
   await expect(page).not.toHaveURL(/sign-in/);
 }
 

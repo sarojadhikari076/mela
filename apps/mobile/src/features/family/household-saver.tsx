@@ -60,5 +60,5 @@ export function HouseholdSaver({ calls, householdId, shareText }: HouseholdSaver
     return null;
   };
 
-  return <HouseholdForm asksPhone={guests.data.canText} household={household} onSave={save} />;
+  return <HouseholdForm household={household} onSave={save} />;
 }

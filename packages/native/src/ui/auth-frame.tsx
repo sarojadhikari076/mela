@@ -22,7 +22,7 @@ type AuthFrameProps = {
 };
 
 /**
- * The frame of a screen outside the app (decision 1015): signing in, a new password, an
+ * The frame of a screen outside the app (decision 1015): signing in, a code, an
  * invitation, the steps between. Its mark, title and one-line lead centred over the form, 32 points above its fields
  * and 24 between those and its button, the whole of it centred in the screen and scrolling clear
  * of the keyboard, so a phone of any height keeps its button in reach. Padding on Android too:

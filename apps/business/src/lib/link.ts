@@ -36,7 +36,7 @@ function asDashboardUrl(link: string): URL | null {
 /**
  * Where a link into the app opens (decision 1002): a dashboard venue page at the app's own screen
  * for it, and a team email's switch into one through `/switch`, which makes its organisation the
- * one in use first. Anything else, the password reset and invitation links among them, opens as
+ * one in use first. Anything else, the invitation link among them, opens as
  * it came, its fragment kept for the screen to read.
  */
 export function appPathForLink(link: string): string {

@@ -5,6 +5,7 @@ import {
   publicEventsControllerAvailability,
   publicEventsControllerFind,
   publicFeesControllerDescribe,
+  publicInvitationsControllerRead,
   signInMethodsControllerMethods,
 } from '../generated/sdk.gen.js';
 import type {
@@ -12,6 +13,7 @@ import type {
   PublicCapabilitiesDtoOutput,
   PublicEventDtoOutput,
   PublicFeesDtoOutput,
+  PublicInvitationDtoOutput,
   ReadinessDtoOutput,
 } from '../generated/types.gen.js';
 
@@ -37,7 +39,7 @@ export async function getReadiness(client: ApiClient): Promise<ReadinessDtoOutpu
 
 const NO_SIGN_IN_METHODS = { google: false, apple: false };
 
-/** Falls back to password only, so the sign-in page still works when the API can't say. */
+/** Falls back to codes only, so the sign-in page still works when the API can't say. */
 export async function getSignInMethods(
   client: ApiClient,
 ): Promise<{ google: boolean; apple: boolean }> {
@@ -113,4 +115,22 @@ export async function getPublicFees(client: ApiClient): Promise<PublicFeesDtoOut
   } catch {
     return null;
   }
+}
+
+/**
+ * A function's public invitation (ADR 0015), which the family shares to any chat, group or post.
+ * Returns null for a code that isn't one, which the page explains rather than failing.
+ */
+export async function getPublicInvitation(
+  client: ApiClient,
+  code: string,
+): Promise<PublicInvitationDtoOutput | null> {
+  return unlessMissing(
+    'the invitation',
+    await publicInvitationsControllerRead({
+      client,
+      path: { code },
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    }),
+  );
 }

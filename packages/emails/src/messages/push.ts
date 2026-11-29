@@ -64,6 +64,11 @@ export const pushEn = {
         untitled: 'Your function',
         body: '{count, plural, one {# task is} other {# tasks are}} due in the next week. Open the plan to tick them off.',
       },
+      /** To a guest whose mobile or address the family invited (ADR 0015): the function's name over it. */
+      invitation: {
+        untitled: 'An invitation',
+        body: 'You’re invited. Open it to see the day and the place, and say how many of you are coming.',
+      },
     },
   },
 };

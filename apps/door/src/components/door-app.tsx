@@ -55,7 +55,7 @@ function savePlace(place: Place | null): void {
 /** Sign in, then scan or sell (decision 457). */
 export function DoorApp() {
   const t = useTranslations('events');
-  const { session, events, eventsProblem, signIn, signOut, expire } = useSession();
+  const { session, events, eventsProblem, sendCode, signIn, signOut, expire } = useSession();
   const boxOffice = useBoxOffice(session.kind === 'signed-in');
   const [mode, setMode] = useState<DoorMode>(savedMode);
   // Read once. The server has no storage and renders the spinner, so the two never differ.
@@ -76,7 +76,7 @@ export function DoorApp() {
   }
 
   if (session.kind === 'signed-out') {
-    return <SignInScreen reason={session.reason} onSignIn={signIn} />;
+    return <SignInScreen onSendCode={sendCode} onSignIn={signIn} reason={session.reason} />;
   }
 
   const canScan = (events?.length ?? 0) > 0;

@@ -6,13 +6,18 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { PrismaService } from '#core/database/prisma.service.js';
 
-import { SIGN_IN_LIMIT } from '../src/modules/identity/infrastructure/create-auth.js';
-
-import { anyAddress, DASHBOARD_ORIGIN, emailedCode } from './support/accounts.js';
+import {
+  authRateLimit,
+  cookiesOf,
+  createAccount,
+  DASHBOARD_ORIGIN,
+  fromDashboard,
+  signInByCode,
+} from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
 
 // Before the imports, because the environment is read as the app's modules load. This file proves
-// sign-in's limit, which is off for the rest of the suite.
+// signing in by code has a limit, which is off for the rest of the suite.
 vi.hoisted(() => {
   process.env.RATE_LIMITS = 'on';
 });
@@ -23,11 +28,7 @@ vi.hoisted(() => {
 const STOREFRONT_ORIGIN = 'http://localhost:3000';
 const UUID_V7 = /^[\da-f]{8}-[\da-f]{4}-7[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/;
 
-const credentials = {
-  name: 'Alex Organiser',
-  email: 'alex@example.com',
-  password: 'correct-horse-battery-staple',
-};
+const credentials = { name: 'Alex Organiser', email: 'alex@example.com' };
 
 describe('Better Auth inside NestJS', () => {
   let app: INestApplication<App>;
@@ -48,43 +49,29 @@ describe('Better Auth inside NestJS', () => {
     expect(problemSchema.parse(response.body).code).toBe('UNAUTHORIZED');
   });
 
-  it('signs up through the mounted handler and stores a UUIDv7 user', async () => {
-    const response = await request(app.getHttpServer())
-      .post('/v1/auth/sign-up/email')
-      .set('X-Forwarded-For', anyAddress())
-      .send(credentials)
-      .expect(200);
-
+  it('signs up by an emailed code through the mounted handler, as a UUIDv7 user', async () => {
+    const response = await signInByCode(app, credentials.email, {
+      body: { name: credentials.name },
+    });
     const { user } = response.body as { user: { id: string } };
 
     expect(user.id).toMatch(UUID_V7);
 
-    await request(app.getHttpServer())
-      .post('/v1/auth/email-otp/verify-email')
-      .set('X-Forwarded-For', anyAddress())
-      .set('Origin', DASHBOARD_ORIGIN)
-      .send({ email: credentials.email, otp: await emailedCode(app, credentials.email) })
-      .expect(200);
-  });
-
-  it('rejects the wrong password', async () => {
-    await request(app.getHttpServer())
-      .post('/v1/auth/sign-in/email')
-      .set('X-Forwarded-For', anyAddress())
-      .send({ email: credentials.email, password: 'wrong-password' })
-      .expect(401);
-  });
-
-  it('signs in and issues an HttpOnly session cookie', async () => {
-    const response = await request(app.getHttpServer())
-      .post('/v1/auth/sign-in/email')
-      .set('X-Forwarded-For', anyAddress())
-      .send({ email: credentials.email, password: credentials.password })
-      .expect(200);
-
-    cookie = response.headers['set-cookie'] as unknown as string[];
+    cookie = cookiesOf(response);
 
     expect(cookie.join(';')).toContain('HttpOnly');
+  });
+
+  it('refuses a wrong code, and signs nobody in', async () => {
+    const post = await fromDashboard(app);
+    const email = `wrong-${String(Date.now())}@example.com`;
+
+    await post('/email-otp/send-verification-otp').send({ email, type: 'sign-in' }).expect(200);
+
+    const refused = await post('/sign-in/email-otp').send({ email, otp: '000000' }).expect(400);
+
+    expect(cookiesOf(refused).join(';')).not.toMatch(/session_token=[^;]/);
+    expect(await app.get(PrismaService).user.count({ where: { email } })).toBe(0);
   });
 
   it('reaches a protected Nest route with that session', async () => {
@@ -152,64 +139,64 @@ describe('Better Auth inside NestJS', () => {
 
   it('starts an account in the language its person chose on the sign-in page', async () => {
     const email = `nepali-${String(Date.now())}@example.com`;
+    const post = await fromDashboard(app);
 
-    await request(app.getHttpServer())
-      .post('/v1/auth/sign-up/email')
-      .set('X-Forwarded-For', anyAddress())
-      .set('Origin', DASHBOARD_ORIGIN)
-      .set('Cookie', 'theme=dark; mela_language=ne')
-      .send({ ...credentials, email })
-      .expect(200);
+    await signInByCode(app, email, {
+      via: (path) => post(path).set('Cookie', 'theme=dark; mela_language=ne'),
+    });
 
     const user = await app.get(PrismaService).user.findUniqueOrThrow({ where: { email } });
 
     expect(user.language).toBe('ne');
   });
 
-  it('stores the password as Argon2id', async () => {
-    const account = await app
-      .get(PrismaService)
-      .account.findFirstOrThrow({ where: { user: { email: credentials.email } } });
+  it('signs in to the same account with each code, making no second one', async () => {
+    const again = await signInByCode(app, credentials.email);
 
-    expect(account.password).toMatch(/^\$argon2id\$/);
-  });
-
-  it('rejects a password below the minimum length', async () => {
-    await request(app.getHttpServer())
-      .post('/v1/auth/sign-up/email')
-      .set('X-Forwarded-For', anyAddress())
-      .send({ ...credentials, email: 'short@example.com', password: 'a'.repeat(11) })
-      .expect(422);
-  });
-
-  it('rejects a name the shared schema refuses', async () => {
-    const response = await request(app.getHttpServer())
-      .post('/v1/auth/sign-up/email')
-      .set('X-Forwarded-For', anyAddress())
-      .send({ ...credentials, email: 'long@example.com', name: 'a'.repeat(101) })
-      .expect(422);
-
-    expect(response.body).toMatchObject({ code: 'VALIDATION_FAILED' });
-  });
-
-  it('makes no second account with the same email, and answers as for a new one', async () => {
-    const before = await app.get(PrismaService).user.count({ where: { email: credentials.email } });
-    const response = await request(app.getHttpServer())
-      .post('/v1/auth/sign-up/email')
-      .set('X-Forwarded-For', anyAddress())
-      .send(credentials)
-      .expect(200);
-
-    // The same reply either way, so sign-up no longer says which addresses have accounts.
-    expect(response.body).toMatchObject({ token: null });
+    expect(cookiesOf(again).join(';')).toMatch(/session_token=[^;]/);
     expect(await app.get(PrismaService).user.count({ where: { email: credentials.email } })).toBe(
-      before,
+      1,
     );
+  });
+
+  // ADR 0015: nobody has a password, so every route that would take or set one is closed.
+  it('takes no password anywhere, signed in or not', async () => {
+    const person = await createAccount(app);
+    const post = await fromDashboard(app);
+    const password = 'correct-horse-battery-staple';
+    const attempts = [
+      () => post('/sign-up/email').send({ name: 'Alex', email: `new-${person.email}`, password }),
+      () => post('/sign-in/email').send({ email: person.email, password }),
+      () => post('/request-password-reset').send({ email: person.email }),
+      () => post('/reset-password').send({ token: 'made-up', newPassword: password }),
+      () =>
+        post('/change-password')
+          .set('Cookie', person.cookie)
+          .send({ currentPassword: password, newPassword: `${password}-2` }),
+      () =>
+        request(app.getHttpServer())
+          .post('/v1/me/password')
+          .set('Cookie', person.cookie)
+          .set('Origin', DASHBOARD_ORIGIN)
+          .send({ password }),
+    ];
+
+    for (const attempt of attempts) {
+      const response = await attempt();
+
+      expect(response.status).toBeGreaterThanOrEqual(400);
+      expect(response.status).toBeLessThan(500);
+      expect(cookiesOf(response).join(';')).not.toMatch(/session_token=[^;]/);
+    }
+
+    expect(
+      await app.get(PrismaService).account.count({ where: { providerId: 'credential' } }),
+    ).toBe(0);
   });
 
   it('lets an allow-listed origin send credentials', async () => {
     const response = await request(app.getHttpServer())
-      .options('/v1/auth/sign-in/email')
+      .options('/v1/auth/sign-in/email-otp')
       .set('Origin', 'http://localhost:3001')
       .set('Access-Control-Request-Method', 'POST')
       .expect(204);
@@ -220,7 +207,7 @@ describe('Better Auth inside NestJS', () => {
 
   it('gives any other origin no CORS access', async () => {
     const response = await request(app.getHttpServer())
-      .options('/v1/auth/sign-in/email')
+      .options('/v1/auth/sign-in/email-otp')
       .set('Origin', 'https://evil.example')
       .set('Access-Control-Request-Method', 'POST');
 
@@ -252,27 +239,30 @@ describe('Better Auth inside NestJS', () => {
       .expect(200);
   });
 
-  it('limits repeated sign-in attempts from one address', async () => {
+  it('limits repeated codes typed from one address', async () => {
+    const limit = authRateLimit(app, '/sign-in/email-otp');
     const attempt = () =>
       request(app.getHttpServer())
-        .post('/v1/auth/sign-in/email')
+        .post('/v1/auth/sign-in/email-otp')
         .set('X-Forwarded-For', '203.0.113.7')
-        .send({ email: credentials.email, password: 'wrong-password' });
+        .set('Origin', DASHBOARD_ORIGIN)
+        .send({ email: credentials.email, otp: '000000' });
 
     const statuses = await Promise.all(
-      Array.from({ length: SIGN_IN_LIMIT + 2 }, async () => (await attempt()).status),
+      Array.from({ length: limit + 2 }, async () => (await attempt()).status),
     );
 
-    expect(statuses.filter((status) => status === 401)).toHaveLength(SIGN_IN_LIMIT);
+    expect(statuses.filter((status) => status !== 429)).toHaveLength(limit);
     expect(statuses.filter((status) => status === 429)).toHaveLength(2);
   });
 
   it('counts attempts from each address separately', async () => {
     await request(app.getHttpServer())
-      .post('/v1/auth/sign-in/email')
+      .post('/v1/auth/sign-in/email-otp')
       .set('X-Forwarded-For', '203.0.113.8')
-      .send({ email: credentials.email, password: 'wrong-password' })
-      .expect(401);
+      .set('Origin', DASHBOARD_ORIGIN)
+      .send({ email: credentials.email, otp: '000000' })
+      .expect(400);
   });
 
   it('ends the session on sign-out', async () => {

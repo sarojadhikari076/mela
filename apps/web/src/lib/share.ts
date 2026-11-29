@@ -5,10 +5,14 @@
 export function shareLinks(text: string, url: string) {
   const message = encodeURIComponent(text);
 
+  const link = encodeURIComponent(url);
+
   return {
     whatsapp: `https://wa.me/?text=${message}`,
     viber: `viber://forward?text=${message}`,
-    facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,
+    facebook: `https://www.facebook.com/sharer/sharer.php?u=${link}`,
+    /** Messenger's app, on a phone; its web dialog needs an app id Mela doesn't have. */
+    messenger: `fb-messenger://share/?link=${link}`,
   };
 }
 

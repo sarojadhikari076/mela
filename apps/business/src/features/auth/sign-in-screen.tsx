@@ -1,35 +1,30 @@
-import { zodResolver } from '@hookform/resolvers/zod';
+import { ContactFields, useContactCode, type CodeMode } from '@mela/native/contact-code';
 import { AuthFrame } from '@mela/native/ui/auth-frame';
 import { IconTile } from '@mela/native/ui/icon-tile';
 import { MelaMark } from '@mela/native/ui/mark';
+import { useCountdown } from '@mela/native/use-countdown';
 import { Button, LinkButton } from 'heroui-native';
-import { useMemo, useState } from 'react';
-import { useForm, type Control } from 'react-hook-form';
+import { useState } from 'react';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
-import { z } from 'zod';
 
+import { useCodeWords } from '../../shared/code-words';
 import { FormField, Notice } from '../../shared/form-parts';
 
-import type { SignInFields, SignInResult } from './sign-in';
+import type { SignInCalls } from './sign-in';
 
-type FieldMessages = { email: string; password: string };
+/** A new code may be asked for this long after the last, as the API sends one a minute (455). */
+const RESEND_SECONDS = 60;
 
-/** Made where the words are known, because a schema's own message beats any error map. */
-function fieldsSchemaWith(messages: FieldMessages) {
-  return z.object({
-    email: z.string().trim().toLowerCase().pipe(z.email(messages.email)),
-    password: z.string().min(1, messages.password),
-    code: z.string().transform((code) => code.replace(/\s/g, '')),
-  });
-}
+/** Better Auth's sign-in codes are six digits, by email and by text alike. */
+const CODE = /^\d{6}$/;
 
-type FieldsSchema = ReturnType<typeof fieldsSchemaWith>;
+type Step = 'contact' | 'code';
 
 export type SignInScreenProps = {
-  onSignIn: (fields: SignInFields) => Promise<SignInResult>;
-  /** To choose a new password by email, with whatever address is typed so far (decision 992). */
-  onForgotPassword: (email: string) => void;
+  calls: Pick<SignInCalls, 'sendCode' | 'signInWithCode'>;
+  /** The code is in and the phone holds the session: the signed-in routes take over from here. */
+  onSignedIn?: () => void;
   /** In place of the app's name and promise, as for adding another account (decision 991). */
   heading?: string;
   lead?: string;
@@ -37,163 +32,200 @@ export type SignInScreenProps = {
   onCancel?: () => void;
   /** Filled in already, as for the address an invitation is for (decision 994). */
   initialEmail?: string;
-  /** To make an account instead, for someone new to Mela (decision 1022). */
-  onSignUp?: () => void;
+  /** The other way round, for someone new to Mela, or someone who has an account already. */
+  onSwitch?: { label: string; press: () => void };
+  /** What making an account agrees to, each page on the web: asked of a new account's screen. */
+  onOpenTerms?: (page: 'organiser-terms' | 'privacy') => void;
 };
 
-type PasswordFieldsProps = {
-  control: Control<z.input<FieldsSchema>, unknown, z.output<FieldsSchema>>;
-  onMoveOn: () => void;
-  onSend: () => void;
-  onForgot: () => void;
-};
+type StepWordsArgs = { step: Step; mode: CodeMode; sentTo: string } & Pick<
+  SignInScreenProps,
+  'heading' | 'lead'
+>;
 
-/** The address and password, Return moving from one to the other and then signing in. */
-function PasswordFields({ control, onMoveOn, onSend, onForgot }: PasswordFieldsProps) {
+/** The words and mark over the form: what this step asks for. */
+function useStepWords({ step, mode, sentTo, heading, lead }: StepWordsArgs) {
   const t = useTranslations('signIn');
+
+  if (step === 'code') {
+    return {
+      title: t('codeTitle'),
+      lead:
+        mode === 'email'
+          ? t('codeLeadEmail', { email: sentTo })
+          : t('codeLeadPhone', { phone: sentTo }),
+      mark: <IconTile name={mode === 'email' ? 'mail' : 'message'} size="lg" />,
+    };
+  }
+
+  return {
+    title: heading ?? t('heading'),
+    lead: lead ?? t('lead'),
+    mark: heading === undefined ? <MelaMark /> : <IconTile name="addPerson" size="lg" />,
+  };
+}
+
+type StepsArgs = Pick<SignInScreenProps, 'calls' | 'onSignedIn' | 'initialEmail'>;
+
+/** Each step's call: asking for a code, then spending it. Every step keeps what was typed. */
+function useSignInSteps({ calls, onSignedIn, initialEmail }: StepsArgs) {
+  const t = useTranslations('signIn');
+  const flow = useContactCode({ words: useCodeWords(), initialEmail });
+  const [step, setStep] = useState<Step>('contact');
+  const [news, setNews] = useState<string | null>(null);
+  const countdown = useCountdown();
+  const code = () => flow.getValues('code').replace(/\s/g, '');
+
+  async function sendCode(isAgain = false) {
+    setNews(null);
+
+    if (flow.isContactValid() && (await flow.run(() => calls.sendCode(flow.contact()))) !== null) {
+      countdown.start(RESEND_SECONDS);
+      flow.markSent();
+      setStep('code');
+      setNews(isAgain ? t('resent') : null);
+    }
+  }
+
+  async function submitCode() {
+    if (!CODE.test(code())) {
+      flow.setError('code', { message: t('codeError') });
+    } else if ((await flow.run(() => calls.signInWithCode(flow.contact(), code()))) !== null) {
+      onSignedIn?.();
+    }
+  }
+
+  return {
+    flow,
+    step,
+    news,
+    countdown,
+    sendCode,
+    submit: () => void (step === 'contact' ? sendCode() : submitCode()),
+    back: () => {
+      setStep('contact');
+      setNews(null);
+      flow.clearProblem();
+    },
+  };
+}
+
+type FooterProps = Pick<SignInScreenProps, 'onCancel' | 'onSwitch' | 'onOpenTerms'> & {
+  step: Step;
+  mode: CodeMode;
+  onBack: () => void;
+};
+
+/** The way back from the code, or out of signing in: to another account type, or away. */
+function Footer({ step, mode, onBack, onCancel, onSwitch, onOpenTerms }: FooterProps) {
+  const t = useTranslations('signIn');
+
+  if (step === 'code') {
+    return (
+      <Button onPress={onBack} size="lg" variant="ghost">
+        {mode === 'email' ? t('backEmail') : t('backPhone')}
+      </Button>
+    );
+  }
 
   return (
     <>
-      <FormField
-        control={control}
-        kind="email"
-        label={t('email')}
-        name="email"
-        onReturn={{ next: onMoveOn }}
-      />
-      <FormField
-        control={control}
-        kind="password"
-        label={t('password')}
-        name="password"
-        onReturn={{ send: onSend }}
-      />
-      <LinkButton className="-mt-1 self-end" onPress={onForgot} size="sm">
-        {t('forgot')}
-      </LinkButton>
+      {onOpenTerms && (
+        <View className="flex-row flex-wrap justify-center gap-x-4">
+          <LinkButton
+            onPress={() => {
+              onOpenTerms('organiser-terms');
+            }}
+            size="sm"
+          >
+            {t('terms')}
+          </LinkButton>
+          <LinkButton
+            onPress={() => {
+              onOpenTerms('privacy');
+            }}
+            size="sm"
+          >
+            {t('privacy')}
+          </LinkButton>
+        </View>
+      )}
+      {onSwitch && (
+        <Button onPress={onSwitch.press} size="lg" variant="ghost">
+          {onSwitch.label}
+        </Button>
+      )}
+      {onCancel && (
+        <Button onPress={onCancel} size="lg" variant="ghost">
+          {t('cancel')}
+        </Button>
+      )}
     </>
   );
 }
 
-type StepMarkProps = { needsCode: boolean; isAdding: boolean };
-
-/** Mela's mark to sign in; the step's own icon for the code, or for adding another account. */
-function StepMark({ needsCode, isAdding }: StepMarkProps) {
-  if (needsCode) {
-    return <IconTile name="lock" size="lg" />;
-  }
-
-  return isAdding ? <IconTile name="addPerson" size="lg" /> : <MelaMark />;
-}
-
-type ActionsProps = {
-  needsCode: boolean;
-  isSubmitting: boolean;
-  onSubmit: () => void;
-  onCancel: (() => void) | undefined;
-  onSignUp: (() => void) | undefined;
-};
-
-/** The one button that signs in or verifies, full width under the thumb, and the way back. */
-function Actions({ needsCode, isSubmitting, onSubmit, onCancel, onSignUp }: ActionsProps) {
+/**
+ * Signing in to Mela Business, and signing up (ADR 0015): an email or a mobile, then the six-digit
+ * code sent to it, which makes the account if it's new. No password anywhere. Where an account's
+ * role needs two-step, the app asks for its code once the session is made (doc 23).
+ */
+export function SignInScreen(props: SignInScreenProps) {
   const t = useTranslations('signIn');
-  const words = useTranslations('signUp');
+  const { flow, step, news, countdown, sendCode, submit, back } = useSignInSteps(props);
+  const words = useStepWords({ step, mode: flow.mode, sentTo: flow.sentTo, ...props });
+  const codeWords = useCodeWords();
 
   return (
-    <View className="gap-2">
-      <Button isDisabled={isSubmitting} onPress={onSubmit} size="lg">
-        {needsCode ? t('verify') : t('submit')}
-      </Button>
-      {onCancel && (
-        <Button isDisabled={isSubmitting} onPress={onCancel} size="lg" variant="ghost">
-          {t('cancel')}
-        </Button>
-      )}
-      {onSignUp && !needsCode && (
-        <Button isDisabled={isSubmitting} onPress={onSignUp} size="lg" variant="ghost">
-          {words('createAccount')}
-        </Button>
-      )}
-    </View>
-  );
-}
-
-/** The dashboard's account, with its two-step, and the way to make one for someone new. */
-export function SignInScreen({
-  onSignIn,
-  onForgotPassword,
-  heading,
-  lead,
-  onCancel,
-  initialEmail = '',
-  onSignUp,
-}: SignInScreenProps) {
-  const t = useTranslations('signIn');
-  const schema = useMemo(
-    () => fieldsSchemaWith({ email: t('emailError'), password: t('passwordError') }),
-    [t],
-  );
-  const [problem, setProblem] = useState<string | null>(null);
-  const [needsCode, setNeedsCode] = useState(false);
-  const { control, handleSubmit, formState, getValues, setFocus } = useForm<
-    z.input<FieldsSchema>,
-    unknown,
-    z.output<FieldsSchema>
-  >({
-    resolver: zodResolver(schema),
-    defaultValues: { email: initialEmail, password: '', code: '' },
-  });
-
-  const submit = handleSubmit(async ({ email, password, code }) => {
-    if (needsCode && code === '') {
-      setProblem(t('codeError'));
-      return;
-    }
-
-    const result = await onSignIn({ email, password, ...(needsCode && { code }) });
-
-    setProblem(result.problem);
-    setNeedsCode(result.needsCode);
-  });
-
-  return (
-    <AuthFrame
-      lead={needsCode ? t('codeLead') : (lead ?? t('lead'))}
-      mark={<StepMark isAdding={heading !== undefined} needsCode={needsCode} />}
-      title={heading ?? t('heading')}
-    >
+    <AuthFrame isNews={step === 'code'} lead={words.lead} mark={words.mark} title={words.title}>
       <View className="gap-4">
-        {problem !== null && <Notice status="danger" title={problem} />}
-        {needsCode ? (
+        {flow.problem !== null && <Notice status="danger" title={flow.problem} />}
+        {news !== null && <Notice status="success" title={news} />}
+        {step === 'code' ? (
           <FormField
             autoFocus
-            control={control}
-            description={t('codeError')}
+            control={flow.control}
             kind="code"
             label={t('code')}
             name="code"
-            onReturn={{ send: () => void submit() }}
+            onReturn={{ send: submit }}
           />
         ) : (
-          <PasswordFields
-            control={control}
-            onForgot={() => {
-              onForgotPassword(getValues('email').trim());
-            }}
-            onMoveOn={() => {
-              setFocus('password');
-            }}
-            onSend={() => void submit()}
+          <ContactFields
+            control={flow.control}
+            mode={flow.mode}
+            onModeChange={flow.changeMode}
+            onSend={submit}
+            words={codeWords}
           />
         )}
       </View>
-      <Actions
-        isSubmitting={formState.isSubmitting}
-        needsCode={needsCode}
-        onCancel={onCancel}
-        onSignUp={onSignUp}
-        onSubmit={() => void submit()}
-      />
+      <View className="gap-2">
+        <Button isDisabled={flow.isBusy} onPress={submit} size="lg">
+          {step === 'contact'
+            ? flow.mode === 'email'
+              ? t('emailCode')
+              : t('phoneCode')
+            : t('submit')}
+        </Button>
+        {step === 'code' && (
+          <Button
+            isDisabled={flow.isBusy || countdown.seconds > 0}
+            onPress={() => void sendCode(true)}
+            size="lg"
+            variant="ghost"
+          >
+            {countdown.seconds > 0 ? t('resendIn', { seconds: countdown.seconds }) : t('resend')}
+          </Button>
+        )}
+        <Footer
+          mode={flow.mode}
+          onBack={back}
+          onCancel={props.onCancel}
+          onOpenTerms={props.onOpenTerms}
+          onSwitch={props.onSwitch}
+          step={step}
+        />
+      </View>
     </AuthFrame>
   );
 }

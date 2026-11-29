@@ -70,7 +70,7 @@ git-ignored and exists only on the owner's machine.
 | Repository | Private; the owner's private material is git-ignored in `private/` (decision 737) |
 | Mobile | Two Expo apps on HeroUI Native, Mela for buyers and families and Mela Business for staff, sharing the web's contracts; Mela Business first (ADR 0011, doc 23, planned) |
 | Buyers | Accounts on the web and in the app, reaching orders through the contacts they prove; guest checkout stays (ADR 0012, planned) |
-| Accounts | One account per person, signing in five ways in every app; families plan in the dashboard's personal workspace, Mine, and keep their contacts there (ADR 0014) |
+| Accounts | One account per person, signing in or up the same passwordless way in every app (a code by email or text, Google, Apple), two-step per session for the roles that need it; people who take (buyers, families, guests) use Mela and the storefront's `/me`, providers use Mela Business and the dashboard (ADR 0015), replacing ADR 0014's Mine; contacts and invitations travel by app, email or text |
 | Functions | A family's function is its own root, scoped to its members; vendors are organisations that offer services; requests capped at six offers; reviews only from bookings; vendors subscribe and Mela never holds money (doc 24, ADR 0013, planned) |
 
 ## Non-negotiable engineering rules

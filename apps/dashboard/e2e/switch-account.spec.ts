@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 
-import { expect, test, ADMIN, FINANCE, signIn } from './support';
+import { expect, test, ADMIN, FINANCE, signIn, signInByEmail } from './support';
 
 /*
  * Several accounts on one browser, switched from the account menu (decisions 615 and 893). Each
@@ -51,18 +51,16 @@ async function switchTo(page: Page, email: string) {
   await expect(page).toHaveURL('/');
 }
 
-type AddAccountArgs = { email: string; password: string };
+type AddAccountArgs = { email: string };
 
-async function addAccount(page: Page, { email, password }: AddAccountArgs) {
+async function addAccount(page: Page, { email }: AddAccountArgs) {
   const accounts = await openAccounts(page);
 
   await accounts.getByRole('menuitem', { name: 'Add another account' }).click();
   await expect(page).toHaveURL('/add-account');
   await expect(page.getByRole('heading', { level: 1, name: 'Add another account' })).toBeVisible();
 
-  await page.getByLabel('Email', { exact: true }).fill(email);
-  await page.getByLabel('Password').fill(password);
-  await page.getByRole('button', { name: 'Sign in' }).click();
+  await signInByEmail(page, email);
   await expect(page).toHaveURL('/');
 }
 

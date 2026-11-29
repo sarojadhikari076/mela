@@ -3,8 +3,7 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { SIGN_IN_LIMIT } from '../src/modules/identity/infrastructure/create-auth.js';
-
+import { authRateLimit, DASHBOARD_ORIGIN } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
 
 // Before the imports, because the environment is read as the app's modules load.
@@ -35,11 +34,12 @@ describe('the client address with no proxy trusted', () => {
   it('ignores a forwarded address the client made up', async () => {
     const statuses: number[] = [];
 
-    for (let index = 0; index <= SIGN_IN_LIMIT; index += 1) {
+    for (let index = 0; index <= authRateLimit(app, '/sign-in/email-otp'); index += 1) {
       const { status } = await request(app.getHttpServer())
-        .post('/v1/auth/sign-in/email')
+        .post('/v1/auth/sign-in/email-otp')
         .set('X-Forwarded-For', address())
-        .send({ email: 'nobody@example.com', password: 'not-the-password' });
+        .set('Origin', DASHBOARD_ORIGIN)
+        .send({ email: 'nobody@example.com', otp: '000000' });
 
       statuses.push(status);
     }

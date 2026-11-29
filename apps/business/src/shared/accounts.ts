@@ -60,7 +60,7 @@ export const deviceAccountsQuery = queryOptions({
 });
 
 /**
- * An account signed out elsewhere, by a new password or from the dashboard's devices, drops off
+ * An account signed out elsewhere, from the dashboard's devices for one, drops off
  * the API's list; its database goes the next time the phone reads the list (decision 994).
  */
 function forgetAccountsNoLongerHere(accounts: SignedInAccount[]): void {
@@ -160,8 +160,8 @@ function useLeaveAccount(): (userId: string) => Promise<void> {
 
 /**
  * When the API no longer takes the session in use, the phone lets the account go as if it had
- * signed out here (doc 23, decision 994): a new password, or a sign-out from the dashboard's
- * devices, ends it on the phone too. It shows two ways. `GET /v1/me` refuses it; or Better Auth,
+ * signed out here (doc 23, decision 994): a sign-out from the dashboard's devices, or the API
+ * ending every session of an account, ends it on the phone too. It shows two ways. `GET /v1/me` refuses it; or Better Auth,
  * reading the session again, is told there is none and names nobody, while the app is open or
  * before it opens. With nobody in use, the phone's list says which: an account still on it was
  * put aside, as two-step does while it asks another account for its code, and stays; one gone

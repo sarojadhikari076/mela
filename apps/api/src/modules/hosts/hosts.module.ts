@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 
+import { EmailSender } from '#core/email/email-sender.js';
 import { OutboxWorkerModule } from '#core/outbox/outbox-worker.module.js';
 
 import { FamilyBookingsModule } from '../bookings/index.js';
@@ -17,6 +18,7 @@ import { FamilyGuestsController } from './api/family-guests.controller.js';
 import { FamilyController } from './api/family.controller.js';
 import { HouseholdInvitationsController } from './api/invitations.controller.js';
 import { OccasionGuestsController } from './api/occasion-guests.controller.js';
+import { PublicInvitationsController } from './api/public-invitations.controller.js';
 import { VenueHeadcountController } from './api/venue-headcount.controller.js';
 import { Delegates } from './application/delegates.service.js';
 import { FamilyCodeHandler, FamilyCodes } from './application/family-codes.js';
@@ -29,8 +31,12 @@ import { GuestBook } from './application/guest-book.js';
 import { GuestContacts } from './application/guest-contacts.js';
 import { GuestFunctions } from './application/guest-functions.js';
 import { GuestTexts } from './application/guest-texts.js';
+import { HouseholdReach } from './application/household-reach.js';
 import { Households } from './application/households.service.js';
+import { InvitationDelivery } from './application/invitation-delivery.js';
+import { InvitationSends } from './application/invitation-sends.js';
 import { Invitations } from './application/invitations.service.js';
+import { PublicInvitations } from './application/public-invitations.js';
 import { VenueHeadcount } from './application/venue-headcount.service.js';
 import { FamilyAccessModule } from './family-access.module.js';
 import { ContactInvitationsModule } from './infrastructure/contact-invitations.js';
@@ -49,9 +55,12 @@ const GUESTS = [
   GuestBook,
   GuestFunctions,
   GuestTexts,
+  HouseholdReach,
   Households,
   HouseholdsRepository,
+  InvitationSends,
   Invitations,
+  PublicInvitations,
   VenueHeadcount,
 ];
 
@@ -80,6 +89,7 @@ const GUESTS = [
     FamilyGuestsController,
     HouseholdInvitationsController,
     OccasionGuestsController,
+    PublicInvitationsController,
     VenueHeadcountController,
   ],
   providers: [Delegates, FamilyCodes, FamilyView, GuestContacts, ...GUESTS],
@@ -87,8 +97,9 @@ const GUESTS = [
 export class HostsModule {}
 
 /**
- * The worker's side: it texts the code that proves a family's number, and makes a function's event
- * and passes follow its booking (decision 934).
+ * The worker's side: it texts the code that proves a family's number, makes a function's event
+ * and passes follow its booking (decision 934), and delivers the invitations a family sends
+ * (ADR 0015), to the accounts `buyers` finds through `GuestAccounts`.
  */
 @Module({
   imports: [
@@ -96,6 +107,7 @@ export class HostsModule {}
     EventsWorkerModule,
     FamilyBookingsModule,
     GuestsWorkerModule,
+    MessagingModule,
     OccasionReachModule,
     OutboxWorkerModule,
     PlatformSettingsModule,
@@ -103,13 +115,16 @@ export class HostsModule {}
   ],
   providers: [
     DelegatesRepository,
+    EmailSender,
     FamilyCodeHandler,
     FamilyReach,
     FunctionEventsRepository,
     FunctionFollower,
     FunctionPasses,
     GuestFunctions,
+    GuestTexts,
     HouseholdsRepository,
+    InvitationDelivery,
   ],
 })
 export class HostsWorkerModule {}

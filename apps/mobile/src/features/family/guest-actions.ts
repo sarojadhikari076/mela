@@ -7,27 +7,30 @@ import { useRouter } from 'expo-router';
 import { Share } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { addressBookQuery, keepAsContacts } from '../../shared/family/contacts-calls';
+import { addressBookQuery, keepAsContacts } from '../../shared/contacts-calls';
 import { useFunctionWords } from '../../shared/family/function-words';
 import type { GuestsCalls } from '../../shared/family/guests-calls';
 import { useProblemWords } from '../../shared/problem-words';
+
+import { useInvitationSends } from './invitation-sends';
 
 type GuestActionsArgs = {
   calls: GuestsCalls;
   /** The message a household's link is sent in. */
   shareText: (link: string) => string;
-  /** Whether Mela texts links for this function: a palace's, on the venue's plan (1121). */
-  canText: boolean;
+  /** The function's name, as its public invitation's message says it. */
+  functionName: string;
 };
 
 /**
- * What the host, or a member with `GUESTS`, does to a household (doc 22's P2b, decision 1121):
- * send its link from this phone at no cost, have the venue text it once, change it, or take the
- * invitation back. Each change reads the households and the headcount again.
+ * What the host, or a member with `GUESTS`, does to the guests (doc 22's P2b, decisions 1121 and
+ * 1131): send every invitation, or one, by Mela; share a household's link from this phone or the
+ * function's public invitation; change one, or take it back; keep them as contacts. Each change
+ * reads the households and the headcount again.
  */
-export function useGuestActions({ calls, shareText, canText }: GuestActionsArgs) {
+export function useGuestActions({ calls, shareText, functionName }: GuestActionsArgs) {
   const t = useTranslations('family.guests');
-  const contactWords = useTranslations('family.contacts');
+  const contactWords = useTranslations('contacts');
   const words = useTranslations('common');
   const digits = useFunctionWords().digits;
   const problemWords = useProblemWords();
@@ -35,12 +38,20 @@ export function useGuestActions({ calls, shareText, canText }: GuestActionsArgs)
   const router = useRouter();
   const { toast } = useToast();
 
+  const readAgain = () =>
+    Promise.all(calls.keys.map((queryKey) => queryClient.invalidateQueries({ queryKey })));
+  const { deliver, shareInvitation, isSending } = useInvitationSends({
+    calls,
+    functionName,
+    readAgain,
+  });
+
   const run = async (call: () => Promise<Attempt<unknown>>, done: string) => {
     const result = await call();
 
     if (result.ok) {
       toast.show({ variant: 'success', label: done });
-      await Promise.all(calls.keys.map((queryKey) => queryClient.invalidateQueries({ queryKey })));
+      await readAgain();
     } else {
       toast.show({ variant: 'danger', label: problemWords(result) });
     }
@@ -78,20 +89,21 @@ export function useGuestActions({ calls, shareText, canText }: GuestActionsArgs)
     });
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: addressBookQuery.queryKey }),
-      ...calls.keys.map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+      readAgain(),
     ]);
   };
 
   return {
     send,
     keep,
+    isSending,
+    sendAll: () => void deliver(),
+    shareInvitation: () => void shareInvitation(),
     fromContacts: () => {
       router.push(calls.contactsSheet);
     },
     /** Everything that may be done to one household, as iOS's action sheet offers it. */
     open: (household: HouseholdView) => {
-      const textsIt = canText && household.phone !== null && household.textedAt === null;
-
       showMenu({
         title: household.name,
         cancel: words('cancel'),
@@ -102,15 +114,12 @@ export function useGuestActions({ calls, shareText, canText }: GuestActionsArgs)
               send(household);
             },
           },
-          ...(textsIt
+          // Mela sends only to a household it can reach (decision 1133).
+          ...(household.reachable
             ? [
                 {
-                  label: t('text'),
-                  onPress: () =>
-                    void run(
-                      () => calls.text(household.id),
-                      t('textedNow', { name: household.name }),
-                    ),
+                  label: household.sent === null ? t('sendOne') : t('sendAgain'),
+                  onPress: () => void deliver([household.id]),
                 },
               ]
             : []),

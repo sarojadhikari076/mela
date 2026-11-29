@@ -8,7 +8,7 @@ import { ADMIN, expect, signIn, test } from './support';
  * change, and one of its payouts as waiting for it (`seed/organizer-checks.ts`, `seed/payouts.ts`),
  * so each step here needs the one before: they run in order, on one organiser.
  */
-const DHUN_OWNER = { email: 'pemba@dhunlive.example', password: ADMIN.password };
+const DHUN_OWNER = { email: 'pemba@dhunlive.example' };
 const ACCOUNT_NUMBER = '00101234567890';
 const BANK_REFERENCE = 'NABIL-2026-118842';
 

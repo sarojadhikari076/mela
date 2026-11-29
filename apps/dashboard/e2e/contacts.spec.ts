@@ -1,8 +1,8 @@
-import { openFunctionTab, signInByMobile } from './mine-support';
-import { DASHBOARD, expect, test, type Page } from './support';
+import { openFunctionTab, signInToMe, storefrontUrl } from './me-support';
+import { expect, test, type Page } from './support';
 
 /**
- * An account's contacts in Mine (ADR 0014, A4; decision 1126): a family keeps its relatives once,
+ * An account's contacts in the storefront's `/me` (ADR 0015; decision 1126): a family keeps its relatives once,
  * with its own tags, and invites them to a function by picking them, in Nepali on a phone; and on
  * a laptop keeps a function's guests as contacts for the next one. Each contact's page shows what
  * it was invited to. Screenshots of each new screen for the owner.
@@ -34,12 +34,18 @@ async function addContact(page: Page, words: ContactWords, contact: NewContactAr
 }
 
 /** Starts a puja, which opens its console. */
-async function startPuja(page: Page, kind: RegExp, puja: string, submit: string) {
-  await page.goto(`${DASHBOARD}/mine/functions/new`);
+async function startPuja(
+  page: Page,
+  language: 'en' | 'ne',
+  kind: RegExp,
+  puja: string,
+  submit: string,
+) {
+  await page.goto(storefrontUrl('/me/functions/new', language));
   await page.getByRole('button', { name: kind }).click();
   await page.getByRole('option', { name: puja }).first().click();
   await page.getByRole('button', { name: submit }).click();
-  await page.waitForURL(/\/mine\/functions\/[\w-]+$/);
+  await page.waitForURL(/\/me\/functions\/[\w-]+$/);
 }
 
 const NEPALI = {
@@ -57,9 +63,8 @@ test('a family keeps its relatives as contacts and invites them by picking them,
 
   const page = await (await browser.newContext({ viewport: PHONE })).newPage();
 
-  await page.goto(`${DASHBOARD}/mine/contacts`);
-  await signInByMobile(page, newMobile(0), 'ne');
-  await page.waitForURL(`${DASHBOARD}/mine/contacts`);
+  await signInToMe(page, { mobile: newMobile(0) }, { next: '/me/contacts', language: 'ne' });
+  await page.waitForURL(storefrontUrl('/me/contacts', 'ne'));
   await expect(page.getByText('अझै कुनै सम्पर्क छैन')).toBeVisible();
   await page.screenshot({ path: `${SHOTS}/a4-contacts-empty-ne-phone.png` });
 
@@ -75,7 +80,7 @@ test('a family keeps its relatives as contacts and invites them by picking them,
   await page.screenshot({ fullPage: true, path: `${SHOTS}/a4-contacts-list-ne-phone.png` });
 
   // A puja, and its guests from the contacts: both picked at once.
-  await startPuja(page, /कस्तो कार्यक्रम/, 'पूजा', 'योजना सुरु गर्नुहोस्');
+  await startPuja(page, 'ne', /कस्तो कार्यक्रम/, 'पूजा', 'योजना सुरु गर्नुहोस्');
   await openFunctionTab(page, 'पाहुना');
   await page.getByRole('button', { name: 'सम्पर्कबाट निम्तो' }).click();
 
@@ -86,7 +91,7 @@ test('a family keeps its relatives as contacts and invites them by picking them,
   await picker.getByRole('button', { name: '२ घरलाई निम्तो दिनुहोस्' }).click();
   await expect(page.getByText('२ घरलाई निम्तो गरियो').first()).toBeVisible();
 
-  const guests = page.getByRole('region', { name: 'पाहुना' });
+  const guests = page.getByRole('main');
 
   await expect(guests.getByText('थापा परिवार, बानेश्वर', { exact: true })).toBeVisible();
   await expect(guests.getByText('राई परिवार', { exact: true })).toBeVisible();
@@ -98,7 +103,7 @@ test('a family keeps its relatives as contacts and invites them by picking them,
   await page.keyboard.press('Escape');
 
   // The contact's own page has the puja it was invited to.
-  await page.goto(`${DASHBOARD}/mine/contacts`);
+  await page.goto(storefrontUrl('/me/contacts', 'ne'));
   await page.getByRole('link', { name: 'थापा परिवार, बानेश्वर' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('थापा परिवार, बानेश्वर');
   await expect(page.getByRole('link', { name: 'पूजा' })).toBeVisible();
@@ -112,13 +117,12 @@ test('a family keeps a function’s guests as contacts for the next one, on a la
 
   const page = await (await browser.newContext({ viewport: DESKTOP })).newPage();
 
-  await page.goto(`${DASHBOARD}/mine/functions/new`);
-  await signInByMobile(page, newMobile(1));
-  await page.waitForURL(`${DASHBOARD}/mine/functions/new`);
-  await startPuja(page, /What are you planning/, 'Puja', 'Start planning');
+  await signInToMe(page, { mobile: newMobile(1) }, { next: '/me/contacts', language: 'ne' });
+  await page.waitForURL(storefrontUrl('/me/contacts', 'ne'));
+  await startPuja(page, 'en', /What are you planning/, 'Puja', 'Start planning');
   await openFunctionTab(page, 'Guests');
 
-  const guests = page.getByRole('region', { name: 'Guests' });
+  const guests = page.getByRole('main');
 
   await guests.getByRole('button', { name: 'Add a household' }).click();
   await guests.getByLabel('Household', { exact: true }).fill('Gurung family, Pokhara');
@@ -130,7 +134,7 @@ test('a family keeps a function’s guests as contacts for the next one, on a la
   await expect(page.getByText('1 household kept as a contact').first()).toBeVisible();
   await page.screenshot({ path: `${SHOTS}/a4-keep-as-contacts-en-desktop.png` });
 
-  await page.goto(`${DASHBOARD}/mine/contacts`);
+  await page.goto(storefrontUrl('/me/contacts'));
   await expect(page.getByRole('link', { name: 'Gurung family, Pokhara' })).toBeVisible();
   await page.screenshot({ path: `${SHOTS}/a4-contacts-list-en-desktop.png` });
   await page.getByRole('link', { name: 'Gurung family, Pokhara' }).click();

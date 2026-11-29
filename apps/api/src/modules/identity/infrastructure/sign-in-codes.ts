@@ -1,8 +1,10 @@
 import {
   DEFAULT_LANGUAGE,
+  PROXIED_BY_HEADER,
   SMS_COUNTRY_CODES,
   languageOf,
   standInEmailOf,
+  storefrontPath,
   type Language,
   type SmsCountry,
 } from '@mela/contracts';
@@ -29,9 +31,6 @@ const ALLOWED_ATTEMPTS = 5;
 
 const SEND_PHONE_CODE_PATH = '/phone-number/send-otp';
 const VERIFY_PHONE_CODE_PATH = '/phone-number/verify';
-
-/** The two routes where a code, rather than a password, starts a session (decision 1034). */
-export const CODE_SIGN_IN_PATHS: readonly string[] = ['/sign-in/email-otp', VERIFY_PHONE_CODE_PATH];
 
 /**
  * The phone-number plugin's routes that would let a texted code set, reset or skip a password.
@@ -115,15 +114,37 @@ function requestLanguage(headers: Headers | undefined): Language {
 type SignInContact = { email: string } | { phone: string };
 
 /**
- * Queues a sign-in code for the worker, encrypted as an email-confirming code is, so the outbox
- * never holds one readable. The worker sends it within the address's or the number's limits.
+ * The web page an emailed code's button signs in on (ADR 0015): the dashboard's or the
+ * storefront's, whichever asked, in the page's language. Null for an app, which has no page a
+ * mail client can open; its code is typed. The address and the code follow it after a `#`, which
+ * never reaches a server.
  */
+export function signInPageOf(env: EnvService, headers: Headers | undefined): string | null {
+  if (headers?.get(PROXIED_BY_HEADER) === 'web') {
+    return `${env.get('WEB_URL')}${storefrontPath(requestLanguage(headers), '/sign-in')}`;
+  }
+
+  return headers?.get('origin') === env.get('DASHBOARD_URL')
+    ? `${env.get('DASHBOARD_URL')}/sign-in`
+    : null;
+}
+
+/**
+ * Queues a sign-in code for the worker, encrypted, so the outbox never holds one readable. The
+ * worker sends it within the address's or the number's limits.
+ */
+type QueueSignInCodeArgs = {
+  contact: SignInContact;
+  code: string;
+  headers: Headers | undefined;
+  /** The page an emailed code's button signs in on, or null for an app's or a texted code. */
+  signInPage: string | null;
+};
+
 export async function queueSignInCode(
   prisma: PrismaService,
   secret: string,
-  contact: SignInContact,
-  code: string,
-  headers: Headers | undefined,
+  { contact, code, headers, signInPage }: QueueSignInCodeArgs,
 ): Promise<void> {
   const encryptedCode = await symmetricEncrypt({ key: secret, data: code });
 
@@ -132,38 +153,15 @@ export async function queueSignInCode(
       ...contact,
       encryptedCode,
       language: requestLanguage(headers),
+      signInPage,
     }),
   );
 }
 
 /**
- * Whether a code may sign this account in: one on no team, with no Mela role and no two-step.
- * Everyone else signs in with their password and second factor, which a code from an inbox or a
- * phone must never stand in for (decisions 247 and 761). Asked once the code is proved, so the
- * refusal tells nobody without the code whose account it is.
- */
-export async function mayUseCode(prisma: PrismaService, userId: string): Promise<boolean> {
-  const [user, memberships] = await Promise.all([
-    prisma.user.findUnique({
-      where: { id: userId },
-      select: { twoFactorEnabled: true, platformRole: true },
-    }),
-    prisma.member.count({ where: { userId } }),
-  ]);
-
-  return user !== null && !user.twoFactorEnabled && user.platformRole === null && memberships === 0;
-}
-
-export const signInWithPassword = () =>
-  new APIError('FORBIDDEN', {
-    code: 'SIGN_IN_WITH_PASSWORD',
-    message: 'This account signs in with its password.',
-  });
-
-/**
- * Signing in, or up, by a code texted to a mobile (decision 1034), through Better Auth's own
- * phone-number plugin. An account it makes has no password and a placeholder address; the mobile
- * reaches what it proved at checkout, as a proved contact does (decision 1033).
+ * Signing in, or up, by a code texted to a mobile (decision 1034, ADR 0015), through Better Auth's
+ * own phone-number plugin. An account it makes has a placeholder address; the mobile reaches what
+ * it proved at checkout, as a proved contact does (decision 1033).
  */
 export function textedCodes(prisma: PrismaService, env: EnvService) {
   return phoneNumber({
@@ -173,7 +171,12 @@ export function textedCodes(prisma: PrismaService, env: EnvService) {
     // `phoneBodyOf` has already written the number as Mela texts it.
     phoneNumberValidator: (phone) => phone.startsWith('+'),
     sendOTP: ({ phoneNumber: phone, code }, context) =>
-      queueSignInCode(prisma, env.get('BETTER_AUTH_SECRET'), { phone }, code, context?.headers),
+      queueSignInCode(prisma, env.get('BETTER_AUTH_SECRET'), {
+        contact: { phone },
+        code,
+        headers: context?.headers,
+        signInPage: null,
+      }),
     signUpOnVerification: { getTempEmail: placeholderEmail, getTempName: () => '' },
   });
 }

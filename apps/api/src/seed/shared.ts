@@ -2,8 +2,6 @@ import { DEFAULT_CURRENCY } from '@mela/contracts';
 import type { PrismaClient } from '@mela/db';
 import { feeScheduleFor } from '@mela/pricing';
 
-export const PASSWORD = 'Admin@123';
-
 export const TIMEZONE = 'Europe/London';
 
 export const USERS = [

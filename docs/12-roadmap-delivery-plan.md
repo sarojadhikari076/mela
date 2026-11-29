@@ -733,9 +733,11 @@ commit that finishes it.
 
 **K0 exit test:** the four numbers above, and the lawyer's answer on listing vendors without a PAN.
 
-**Phase A, one account and Mine** (ADR 0014, decision 1122; approved by the owner, 25 Nov).
-Built next, before the rest of K1, since every family screen after it lives in the dashboard's
-personal workspace. Each slice is whole across the API, the dashboard and Mela.
+**Phase A, one account, and takers apart from providers** (ADR 0014, decision 1122, approved by
+the owner on 25 Nov; ADR 0015, decisions 1128-1132, the owner's call after testing A5 on 25 Nov).
+Built before the rest of K1, since every family screen after it lives in the takers' side: Mela
+and the storefront's `/me`. A1 to A5 built Mine in the dashboard; A7 moved it out. Each slice is
+whole across the API, the web and the apps.
 
 - [x] A1, one way to sign in everywhere (decision 1123): the dashboard's sign-in and sign-up offer
   a code by text and by email beside email and password, Google and Apple; an account with no
@@ -758,13 +760,24 @@ personal workspace. Each slice is whole across the API, the dashboard and Mela.
 - [x] A5, Mela on the account (decision 1127): its Functions from the account's session, signing
   in where a family code was; the gift table writing as the account; the contacts picker and
   "Keep as contacts" on every guest list
-- [ ] A6, the rest of the pack in Mine: the sagun book and gift table, the page from abroad; the
-  storefront keeps only the household's link, the page from abroad and the hall screen
+- [x] A7, takers and providers, passwordless, invitations that travel (ADR 0015, decisions
+  1128-1132): Mine leaves the dashboard for the storefront's `/me` (Home, Functions,
+  Invitations, Contacts, Tickets, Account), and the dashboard welcomes an account with no
+  organisation to set up its business; nobody has a password, every app signs in or up by an
+  emailed or texted code (the email's button signs in at a press) or Google or Apple; two-step is
+  per session for owners, admins, finance and Mela staff; contacts keep an address, and Mela
+  brings them in from the phone's address book; Send invitations delivers each household's link
+  by a push and the guest's Invitations, else email, else a palace's text; a function's public
+  invitation at `/invite/<code>`, shared to any chat; `/app` for the app's stores
+- [ ] A6, the rest of the pack in `/me` and Mela: the sagun book and gift table, the page from
+  abroad; the storefront keeps only the household's link, the page from abroad and the hall screen
 
-**A exit test:** a person with only a Nepali mobile signs up on the dashboard by a texted code,
-lands in Mine, plans a bratabandha there in Nepali on a phone, invites 50 households, and invites
-the same 50 to a second function by picking them; the same account opens both in Mela; no family
-screen is left on the storefront but the public ones.
+**A exit test:** a person with only a Nepali mobile signs up in Mela or on the storefront by a
+texted code, plans a bratabandha in `/me` in Nepali on a phone, brings 50 households in from the
+phone's contacts, sends their invitations (each reaching a guest with Mela in the app and the rest
+by email), shares the public invitation to a chat, and invites the same 50 to a second function by
+picking them; the same account opens both in Mela; the dashboard shows that person no family
+screen.
 
 **K1, the family's own function.** Eight test-first slices, in this order (decision 1105, ADR 0013
 as amended). Every commit keeps the seeded palace demo working; slices 3 and 8 are the migration's

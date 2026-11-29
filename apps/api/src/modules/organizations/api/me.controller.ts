@@ -79,7 +79,7 @@ export class MeController {
   @ApiProblems('unauthorized')
   async me(@Session() { user, session }: SessionWithOrganization): Promise<CurrentUser> {
     const [described, memberships, language, grant] = await Promise.all([
-      this.twoFactor.describe(user),
+      this.twoFactor.describe(user, session),
       this.organizations.listMemberships(user.id),
       this.users.language(user.id),
       this.views.current(user.id),

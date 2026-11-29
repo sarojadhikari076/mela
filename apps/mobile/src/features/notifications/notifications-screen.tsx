@@ -16,6 +16,7 @@ const PUSH_ICONS = {
   BLESSING_WAITING: 'gift',
   PROBLEM_REPLY: 'message',
   PLAN_DUE: 'list',
+  INVITATION: 'mail',
 } as const satisfies Record<BuyerPushKind, IconName>;
 
 /** A family's pushes go to its host alone, so an account with no function isn't offered them. */

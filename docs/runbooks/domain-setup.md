@@ -264,15 +264,17 @@ at boot: it fails later, as a 403 on a form submission or a link in a buyer's in
 trusts the new hostnames the old `*.vercel.app` ones start answering **403 `INVALID_ORIGIN`** —
 which the dashboard renders as *"We couldn't reach the server. Check your connection"*, a message
 that reads like the API is down when it is perfectly healthy. Tell whoever is testing which URL to
-use, before you change it. The one-line test, which needs no real password:
+use, before you change it. The one-line test, which needs no real account (nobody has a password,
+ADR 0015; the cookie is a dummy, there so Better Auth checks the origin as for a signed-in browser):
 
 ```bash
-curl -s -o /dev/null -w '%{http_code}\n' -X POST https://<api host>/v1/auth/sign-in/email \
+curl -s -o /dev/null -w '%{http_code}\n' -X POST https://<api host>/v1/auth/sign-in/email-otp \
   -H 'Content-Type: application/json' -H 'Origin: https://app.melatickets.com' \
-  -d '{"email":"probe@example.invalid","password":"wrong"}'
+  -H 'Cookie: better-auth.session_token=probe' -d '{"email":"probe@example.com","otp":"000000"}'
 ```
 
-**401 means the origin is trusted** and auth rejected the fake password. **403 means it is not.**
+**400 `INVALID_OTP` means the origin is trusted** and auth rejected the made-up code. **403
+`INVALID_ORIGIN` means it is not.**
 
 Changing any variable on Railway triggers a deployment by itself, so `serviceInstanceRedeploy` will
 refuse with *"Cannot redeploy yet"* — that is the redeploy you wanted already running, not an

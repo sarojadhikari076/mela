@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 
-import { FamilyAccessModule } from '../hosts/index.js';
+import { AccountInvitationsModule, FamilyAccessModule } from '../hosts/index.js';
+import { IdentityModule } from '../identity/index.js';
 import { IssuesModule } from '../issues/index.js';
 import { OccasionReachModule } from '../occasions/index.js';
 import { OrdersModule } from '../orders/index.js';
@@ -15,12 +16,19 @@ import { AccountData } from './application/account-data.js';
 import { AccountReach } from './application/account-reach.js';
 import { AccountMobilesModule } from './infrastructure/account-mobiles.js';
 import { BuyerContactsRepository } from './infrastructure/buyer-contacts.repository.js';
+import { GuestAccountsModule } from './infrastructure/guest-accounts.js';
 
-/** Buyer accounts (ADR 0012): what an account proved, and the orders and pages that reaches. */
+/**
+ * Buyer accounts (ADR 0012): what an account proved, and the orders, pages and invitations
+ * (ADR 0015) that reaches; and, for `hosts`, which accounts a household's invitation reaches.
+ */
 @Module({
   imports: [
+    AccountInvitationsModule,
     AccountMobilesModule,
     FamilyAccessModule,
+    GuestAccountsModule,
+    IdentityModule,
     OccasionReachModule,
     IssuesModule,
     OrdersModule,

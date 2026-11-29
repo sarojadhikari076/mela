@@ -18,7 +18,7 @@ import {
  */
 test.use({ storageState: { cookies: [], origins: [] } });
 
-const MANAGER = { email: 'manager@mela.com', password: 'Admin@123' };
+const MANAGER = { email: 'manager@mela.com' };
 /** The Gurung family's seeded number, which Mailpit receives texts for. */
 const GURUNG_INBOX = '9779861000004@sms.localhost';
 

@@ -192,6 +192,20 @@ in doc 20's "Tests and tooling".
   React's and React Aria's names in the stack, and run Chromium with
   `--js-flags=--stack-trace-limit=200` to keep frames past the first ten.
 
+- **A sign-in code is read from an emptied inbox, under the address's lock.** A new code replaces
+  the last one sent to the same address, and specs run in parallel workers, so the door suite's
+  "newest code since a second ago" read the previous sign-in's code while the new one was still in
+  flight, and its first tests passed only on their retry. Both suites now take the address's lock
+  (`withLock`, `oneAtATime`, the same lock files) and empty its mail before asking for a code.
+
+### Writing client components
+
+- **A route left behind keeps its state.** Next.js 16 keeps a route's client components alive
+  when it is left, and shows them again with the same state on the way back, re-running their
+  effects. An effect that acts on held state (redirecting on "signed out", sending a filled form)
+  acts again on stale facts. Act inside the read or the submit that produced the fact, and shut a
+  form whose work is done, as `MeShell` and `CodeForm` do (decision 1137).
+
 ### Local development
 
 - **Local machines and the browser suite run with `TWO_FACTOR_REQUIRED=off`; production can't.**

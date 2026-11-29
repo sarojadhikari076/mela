@@ -17,7 +17,7 @@ function isSmsCountry(value: string): value is SmsCountry {
   return (SMS_COUNTRY_CODES as readonly string[]).includes(value);
 }
 
-type CountryCodeProps = {
+export type CountryCodeProps = {
   countries: readonly SmsCountry[];
   value: SmsCountry;
   onChange: (country: SmsCountry) => void;
@@ -29,7 +29,7 @@ type CountryCodeProps = {
  * select sits over the dial code it shows, invisible, so a phone opens its native picker and the
  * page carries no list box for it: checkout's own JavaScript has a 25 KB budget (doc 11).
  */
-function CountryCode({ countries, value, onChange, label }: CountryCodeProps) {
+export function CountryCode({ countries, value, onChange, label }: CountryCodeProps) {
   const language = useLocale();
   const names = useMemo(
     () => new Intl.DisplayNames([LANGUAGE_LOCALES[language]], { type: 'region' }),

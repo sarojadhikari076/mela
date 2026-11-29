@@ -4,14 +4,13 @@ import { describe, expect, it, vi } from 'vitest';
 import { server } from '../../../test/msw';
 import { render } from '../../../test/render';
 
-import { CodeStep, ContactStep, PasswordStep } from './sign-in-steps';
+import { CodeStep, ContactStep } from './sign-in-steps';
 
 const SEND = '*/v1/auth/email-otp/send-verification-otp';
 const SIGN_IN = '*/v1/auth/sign-in/email-otp';
-const PASSWORD = '*/v1/auth/sign-in/email';
 const CONTACT = { email: 'ada@example.com' };
 
-/** Decision 1046: the storefront signs buyers in and up the ways Mela does (decision 1034). */
+/** Decision 1046, ADR 0015: the storefront signs people in and up by a code, never a password. */
 describe('signing in on the storefront', () => {
   it('asks for a code to the address, saying nothing of whether it has an account', async () => {
     const sent: unknown[] = [];
@@ -47,7 +46,7 @@ describe('signing in on the storefront', () => {
     );
 
     const screen = await render(
-      <CodeStep contact={CONTACT} onBack={vi.fn()} onSignedIn={onSignedIn} />,
+      <CodeStep contact={CONTACT} onBack={vi.fn()} onSignedIn={onSignedIn} onTwoStep={vi.fn()} />,
     );
 
     await expect
@@ -67,7 +66,7 @@ describe('signing in on the storefront', () => {
     );
 
     const screen = await render(
-      <CodeStep contact={CONTACT} onBack={vi.fn()} onSignedIn={vi.fn()} />,
+      <CodeStep contact={CONTACT} onBack={vi.fn()} onSignedIn={vi.fn()} onTwoStep={vi.fn()} />,
     );
 
     await screen.getByLabelText('Code').fill('654321');
@@ -77,35 +76,17 @@ describe('signing in on the storefront', () => {
       .toBeVisible();
   });
 
-  it("tells a team's account to use its password, as a code never stands in for one", async () => {
-    server.use(
-      http.post(SIGN_IN, () =>
-        HttpResponse.json({ code: 'SIGN_IN_WITH_PASSWORD' }, { status: 403 }),
-      ),
-    );
-
-    const screen = await render(
-      <CodeStep contact={CONTACT} onBack={vi.fn()} onSignedIn={vi.fn()} />,
-    );
-
-    await screen.getByLabelText('Code').fill('111111');
-
-    await expect
-      .element(screen.getByText('This account signs in with its password, as on Mela’s dashboard.'))
-      .toBeVisible();
-  });
-
-  it('asks for two-step after a right password, where the account has it on', async () => {
+  it('asks for two-step next where Better Auth asks it of the account', async () => {
     const onTwoStep = vi.fn();
     const onSignedIn = vi.fn();
 
-    server.use(http.post(PASSWORD, () => HttpResponse.json({ twoFactorRedirect: true })));
+    server.use(http.post(SIGN_IN, () => HttpResponse.json({ twoFactorRedirect: true })));
 
-    const screen = await render(<PasswordStep onSignedIn={onSignedIn} onTwoStep={onTwoStep} />);
+    const screen = await render(
+      <CodeStep contact={CONTACT} onBack={vi.fn()} onSignedIn={onSignedIn} onTwoStep={onTwoStep} />,
+    );
 
-    await screen.getByLabelText('Email address').fill('ada@example.com');
-    await screen.getByLabelText('Password').fill('correct-horse');
-    await screen.getByRole('button', { name: 'Sign in' }).click();
+    await screen.getByLabelText('Code').fill('222222');
 
     await expect.poll(() => onTwoStep.mock.calls.length).toBe(1);
     expect(onSignedIn).not.toHaveBeenCalled();

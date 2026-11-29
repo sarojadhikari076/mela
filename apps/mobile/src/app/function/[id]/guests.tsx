@@ -25,7 +25,7 @@ function Guests({ bookingId }: FunctionPageProps) {
   const pull = usePull(() => Promise.all([booking.refetch(), guests.refetch()]));
   const actions = useGuestActions({
     calls,
-    canText: guests.data?.canText ?? true,
+    functionName: booking.data?.familyName ?? '',
     shareText: (link) => t('shareText', { family: booking.data?.familyName ?? '', link }),
   });
 
@@ -37,6 +37,7 @@ function Guests({ bookingId }: FunctionPageProps) {
           header={<FamilyHeader booking={booking.data} eyebrow={t('title')} />}
           isFailing={guests.isError}
           isRefreshing={pull.isRefreshing}
+          isSending={actions.isSending}
           onAdd={() => {
             router.push(calls.sheet());
           }}
@@ -47,6 +48,8 @@ function Guests({ bookingId }: FunctionPageProps) {
           onRetry={() => {
             void guests.refetch();
           }}
+          onSend={actions.sendAll}
+          onShare={actions.shareInvitation}
         />
       ) : (
         <FamilyRefused hint={t('notAllowedHint')} title={t('notAllowed')} />

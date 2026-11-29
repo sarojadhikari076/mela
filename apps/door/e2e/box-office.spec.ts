@@ -1,20 +1,16 @@
-import { expect, signIn, test } from './support';
+import { expect, signIn, signInAs, test } from './support';
 
 /**
  * The box office in the door app (decisions 456 to 457). `seller@mela.com` is a café with twenty
  * General entry set aside at Dhun Nights, three already sold (`seed/box-office.ts`); door staff
  * sell from open stock, and switch between that and scanning.
  */
-const SELLER = { email: 'seller@mela.com', password: 'Admin@123' };
+const SELLER = { email: 'seller@mela.com' };
 
 test('a seller sells what was set aside for them, and shows the tickets to photograph', async ({
   page,
 }) => {
-  await page.goto('/');
-  await page.getByLabel('Email').fill(SELLER.email);
-  await page.getByLabel('Password').fill(SELLER.password);
-  await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByRole('heading', { name: 'Your events' })).toBeVisible();
+  await signInAs(page, SELLER.email);
   // A Seller can't scan, so there is nothing to switch to.
   await expect(page.getByRole('tab', { name: 'Scan tickets' })).toHaveCount(0);
 

@@ -1,4 +1,11 @@
 import { lookupCodeSchema } from '@mela/contracts';
+import {
+  ContactFields,
+  useContactCode,
+  type CodeContact,
+  type CodeMode,
+  type CodeOutcome,
+} from '@mela/native/contact-code';
 import { AuthFrame } from '@mela/native/ui/auth-frame';
 import { FormField, Notice } from '@mela/native/ui/form-field';
 import type { IconName } from '@mela/native/ui/icon';
@@ -9,13 +16,7 @@ import { View } from 'react-native';
 import type { Edge } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
-import {
-  ContactFields,
-  useContactCode,
-  type CodeContact,
-  type CodeMode,
-  type CodeOutcome,
-} from './use-contact-code';
+import { useCodeWords } from './code-words';
 
 export type ContactCodeFormProps = {
   icon: IconName;
@@ -54,7 +55,8 @@ export function ContactCodeForm({
   phoneHint,
 }: ContactCodeFormProps) {
   const t = useTranslations('code');
-  const flow = useContactCode(only);
+  const words = useCodeWords();
+  const flow = useContactCode({ words, only });
   const [isSent, setIsSent] = useState(false);
 
   async function send() {
@@ -103,6 +105,7 @@ export function ContactCodeForm({
             onSend={() => void send()}
             only={only}
             phoneHint={phoneHint ?? t('phoneHint')}
+            words={words}
           />
         )}
       </View>
@@ -133,4 +136,4 @@ export function ContactCodeForm({
   );
 }
 
-export type { CodeContact, CodeOutcome } from './use-contact-code';
+export type { CodeContact, CodeOutcome } from '@mela/native/contact-code';

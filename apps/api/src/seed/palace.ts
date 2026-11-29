@@ -46,8 +46,8 @@ const SHARED_ROLES = [
 ] as const;
 
 /** Safe to repeat: the organisation is made once, and memberships are added if missing. */
-export async function seedPalace(prisma: PrismaClient, password: string): Promise<string> {
-  const ownerId = await seedUser(prisma, PALACE.owner, password);
+export async function seedPalace(prisma: PrismaClient): Promise<string> {
+  const ownerId = await seedUser(prisma, PALACE.owner);
 
   await prisma.user.update({ where: { id: ownerId }, data: { language: 'ne' } });
 

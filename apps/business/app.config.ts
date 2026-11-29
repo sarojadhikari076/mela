@@ -32,8 +32,8 @@ export default ({ config }: ConfigContext): ExpoConfig =>
         ios: {
           bundleIdentifier: 'com.melatickets.business',
           supportsTablet: true,
-          // The dashboard's venue pages, password resets and invitations open here, and its saved
-          // passwords fill the sign-in (decision 1002; the paths are in `@mela/contracts`). Only a build
+          // The dashboard's venue pages and invitations open here, and its saved
+          // sign-ins fill the sign-in (decision 1002; the paths are in `@mela/contracts`). Only a build
           // signed by Mela's Apple team can claim them, and Xcode won't build the entitlement without
           // one, so a development build on a Mac with no team leaves them out and uses the scheme.
           ...(process.env.APPLE_TEAM_ID && {
@@ -51,7 +51,6 @@ export default ({ config }: ConfigContext): ExpoConfig =>
               autoVerify: true,
               data: [
                 { scheme: 'https', host: DASHBOARD_HOST, pathPrefix: '/venue' },
-                { scheme: 'https', host: DASHBOARD_HOST, path: '/reset-password' },
                 { scheme: 'https', host: DASHBOARD_HOST, path: '/invite' },
               ],
               category: ['BROWSABLE', 'DEFAULT'],

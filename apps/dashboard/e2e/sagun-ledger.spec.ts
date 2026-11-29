@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 
 import { openAsHost } from './family-support';
-import { openFunctionTab } from './mine-support';
+import { openFunctionTab } from './me-support';
 import { expect, followLink, proveFamilyNumber as prove, test, type Page } from './support';
 
 /**
@@ -38,7 +38,7 @@ test('a family keeps its sagun at the table, with no signal too, and reads the l
   const hostPhone = await browser.newContext({ viewport: PHONE });
   const host = await hostPhone.newPage();
 
-  // Their function in Mine, signed in by their number; the sagun book opens on the storefront
+  // Their function in `/me`, signed in by their number; the sagun book opens on the storefront
   // until Phase A's A6, by its own code (decision 1125).
   await openAsHost(host, HOST, 'Shrestha family');
   await openFunctionTab(host, 'बुकिङ');

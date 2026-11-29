@@ -5,12 +5,13 @@
  * checks. Mela's own support inbox reads English, so the refund-by-hand notice isn't here.
  */
 export const teamEn = {
-  /** A buyer's code to sign in to Mela, or to make their account (decision 1034). */
+  /** Anyone's code to sign in to Mela, or to make their account (decision 1034, ADR 0015). */
   signIn: {
     subject: '{code} is your code to sign in to Mela',
     eyebrow: 'Sign in',
     heading: 'Your code to sign in',
-    body: 'Enter it where you asked for it. Your tickets and bookings are waiting, and if you’re new, this makes your account.',
+    body: 'Enter it where you asked for it, or press the button on the same device. If you’re new, this makes your account.',
+    action: 'Sign in to Mela',
     caption: 'Works once, for {minutes, number} minutes',
     preview: 'Your code is {code}. It works once, for {minutes, number} minutes.',
     footer: "If you didn't ask for this, you can ignore it. Nobody can sign in without this code.",
@@ -22,40 +23,13 @@ export const teamEn = {
     wasntYou: 'Wasn’t you?',
     review: 'Review your security',
     when: 'When',
-    reset: {
-      subject: 'Reset your Mela password',
-      action: 'Choose a new password',
-      calloutTitle: "If you didn't ask for this",
-      calloutBody:
-        'You can ignore it. Your password stays the same, and nobody can change it without this link.',
-      heading: 'Reset your password',
-      body: 'Hi {name}, choose a new password with the button below. The link works once, for {minutes, number} minutes, and signs you out everywhere else.',
-      preview: 'Choose a new password. The link works for {minutes, number} minutes.',
-    },
-    verify: {
-      subject: '{code} is your Mela code',
-      heading: 'Confirm your email',
-      body: 'Hi {name}, enter this code on the page you came from to confirm this address.',
-      caption: 'Works for {minutes, number} minutes',
-      preview: 'Your code is {code}. It works for {minutes, number} minutes.',
-      footer:
-        "If you didn't create a Mela account, you can ignore this. Nothing happens without the code.",
-    },
-    changed: {
-      subject: 'Your Mela password was changed',
-      action: 'Reset my password',
-      calloutBody: 'Reset your password now, then turn on two-step verification under Security.',
-      heading: 'Your password was changed',
-      body: 'Hi {name}, the password for your Mela account was just changed, and every device was signed out.',
-      preview: 'Your password was just changed, and every device was signed out.',
-    },
     twoFactor: {
       label: 'Two-step verification',
       on: {
         subject: 'Two-step verification was turned on',
         value: 'On',
         heading: 'Two-step verification is on',
-        body: 'Hi {name}, signing in now asks for a code from your authenticator app as well as your password.',
+        body: 'Hi {name}, after you sign in with a code, Mela now asks for a code from your authenticator app before the work that needs it.',
         preview: 'Two-step verification was turned on for your account.',
         calloutTitle: 'Keep your backup codes safe',
         calloutBody: 'They’re the only way in if you lose your phone. Each one works once.',
@@ -64,9 +38,10 @@ export const teamEn = {
         subject: 'Two-step verification was turned off',
         value: 'Off',
         heading: 'Two-step verification is off',
-        body: 'Hi {name}, signing in no longer asks for a code from your authenticator app. Only your password protects your account now.',
+        body: 'Hi {name}, Mela no longer asks for a code from your authenticator app. Anyone who can read your email or your texts can now sign in as you.',
         preview: 'Two-step verification was turned off for your account.',
-        calloutBody: 'Reset your password straight away, then turn two-step verification back on.',
+        calloutBody:
+          'Sign out of every device under Security straight away, then turn two-step verification back on.',
       },
     },
     signIn: {

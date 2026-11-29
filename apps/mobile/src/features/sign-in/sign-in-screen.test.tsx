@@ -1,20 +1,17 @@
 import { describe, expect, it, jest } from '@jest/globals';
+import type { CodeContact, CodeOutcome } from '@mela/native/contact-code';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 
 import { renderScreen } from '../../../test/render';
-import type { CodeContact } from '../../shared/use-contact-code';
 
-import type { Outcome } from './sign-in-calls';
 import { SignInScreen } from './sign-in-screen';
 
-const went = (): Promise<Outcome> => Promise.resolve({ problem: null });
+const went = (): Promise<CodeOutcome> => Promise.resolve({ problem: null });
 
 function calls(overrides: Partial<Parameters<typeof SignInScreen>[0]['calls']> = {}) {
   return {
     sendCode: jest.fn((_contact: CodeContact) => went()),
     signInWithCode: jest.fn((_contact: CodeContact, _code: string) => went()),
-    signInWithPassword: jest.fn((_email: string, _password: string) => went()),
-    verifyTwoStep: jest.fn((_code: string) => went()),
     ...overrides,
   };
 }
@@ -29,7 +26,7 @@ async function showWith(given = calls()) {
   return { given, onSignedIn };
 }
 
-describe('signing in to Mela (decision 1034)', () => {
+describe('signing in to Mela (decision 1034, ADR 0015)', () => {
   it('emails a code, then signs in with it', async () => {
     const { given, onSignedIn } = await showWith();
 
@@ -62,7 +59,7 @@ describe('signing in to Mela (decision 1034)', () => {
   it('says why a code was refused, and stays on it', async () => {
     const refused = calls({
       signInWithCode: jest.fn(() =>
-        Promise.resolve({ problem: 'This account signs in with its password.' }),
+        Promise.resolve({ problem: 'That code isn’t right. Check it, or ask for a new one.' }),
       ),
     });
     const { onSignedIn } = await showWith(refused);
@@ -72,7 +69,9 @@ describe('signing in to Mela (decision 1034)', () => {
     await fireEvent.changeText(await screen.findByLabelText('Code'), '123456');
     await fireEvent.press(screen.getByText('Sign in'));
 
-    expect(await screen.findByText('This account signs in with its password.')).toBeTruthy();
+    expect(
+      await screen.findByText('That code isn’t right. Check it, or ask for a new one.'),
+    ).toBeTruthy();
     expect(onSignedIn).not.toHaveBeenCalled();
   });
 
@@ -85,25 +84,10 @@ describe('signing in to Mela (decision 1034)', () => {
     expect(given.sendCode).not.toHaveBeenCalled();
   });
 
-  it('signs in with a password, then two-step’s code where the account has it on', async () => {
-    const twoStep = calls({
-      signInWithPassword: jest.fn(() => Promise.resolve({ problem: null, needsTwoStep: true })),
-    });
-    const { given, onSignedIn } = await showWith(twoStep);
+  it('offers no password, as nobody has one (ADR 0015)', async () => {
+    await showWith();
 
-    await fireEvent.press(screen.getByText('Use a password instead'));
-    await fireEvent.changeText(screen.getByLabelText('Email address'), 'admin@mela.com');
-    await fireEvent.changeText(screen.getByLabelText('Password'), 'Admin@123');
-    await fireEvent.press(screen.getByText('Sign in'));
-
-    expect(await screen.findByText('Two-step verification')).toBeTruthy();
-
-    await fireEvent.changeText(screen.getByLabelText('Code'), '654321');
-    await fireEvent.press(screen.getByText('Sign in'));
-
-    await waitFor(() => {
-      expect(given.verifyTwoStep).toHaveBeenCalledWith('654321');
-    });
-    expect(onSignedIn).toHaveBeenCalled();
+    expect(screen.queryByText('Use a password instead')).toBeNull();
+    expect(screen.queryByLabelText('Password')).toBeNull();
   });
 });

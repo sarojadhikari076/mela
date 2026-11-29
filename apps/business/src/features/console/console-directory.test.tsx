@@ -38,7 +38,7 @@ const PERSON = {
     disabledAt: null,
     disabledReason: null,
     twoFactorEnabled: true,
-    signInMethods: ['password'],
+    signInMethods: ['google'],
     organizations: 0,
     lastSignInAt: null,
   },

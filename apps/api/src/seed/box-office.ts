@@ -34,7 +34,7 @@ type SeedSale = {
  *
  * Runs on its own, after `seedKathmandu`, and writes nothing once the event has a box office order.
  */
-export async function seedBoxOffice(prisma: PrismaClient, password: string) {
+export async function seedBoxOffice(prisma: PrismaClient) {
   const [organization, event, admin] = await Promise.all([
     prisma.organization.findUnique({ where: { slug: ORGANISER_SLUG } }),
     prisma.event.findUnique({ where: { slug: KATHMANDU_SLUG } }),
@@ -51,7 +51,7 @@ export async function seedBoxOffice(prisma: PrismaClient, password: string) {
   }
 
   const organizationId = organization.id;
-  const sellerId = await seedUser(prisma, SELLER, password);
+  const sellerId = await seedUser(prisma, SELLER);
 
   await prisma.member.upsert({
     where: { organizationId_userId: { organizationId, userId: sellerId } },

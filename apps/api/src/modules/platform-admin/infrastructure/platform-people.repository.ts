@@ -23,9 +23,8 @@ import { moneyIn } from './platform-sales.js';
 const USER_SEARCH = ['name', 'email'] as const;
 const ORDER_SEARCH = ['code', 'email', 'firstName', 'lastName', 'paymentReference'] as const;
 
-/** Better Auth's names for how someone signs in, as the console shows them. */
+/** Better Auth's names for the providers an account joined, as the console shows them. */
 const METHOD_OF: Record<string, (typeof SIGN_IN_METHODS)[number]> = {
-  credential: 'password',
   google: 'google',
   apple: 'apple',
 };

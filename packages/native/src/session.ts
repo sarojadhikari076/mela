@@ -3,7 +3,7 @@ import { currentUserSchema, type CurrentUser, type NativeApp } from '@mela/contr
 import { useQuery, type DehydratedState, type QueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 
-import { createNativeApi } from './api';
+import { createNativeApi, type TwoStepNeed } from './api';
 import { createNativeAuth, type NativeAuth } from './auth';
 import { clientIdentity } from './identity';
 import { deleteEveryAccountDatabase } from './vault';
@@ -12,7 +12,12 @@ import { deleteEveryAccountDatabase } from './vault';
  * An app's clients (decisions 975 and 985): how it names itself on every request, Better Auth with
  * its session in the secure store, and the API carrying that session.
  */
-export function appClients(app: NativeApp, baseUrl: string, onRefused?: () => void) {
+export function appClients(
+  app: NativeApp,
+  baseUrl: string,
+  onRefused?: () => void,
+  onTwoStep?: (need: TwoStepNeed) => void,
+) {
   const identity = clientIdentity(app);
   const auth = createNativeAuth({ baseURL: baseUrl, client: identity });
   const api = createNativeApi({
@@ -20,6 +25,7 @@ export function appClients(app: NativeApp, baseUrl: string, onRefused?: () => vo
     client: identity,
     cookie: () => auth.getCookie(),
     onRefused,
+    onTwoStep,
   });
 
   return { identity, auth, api };

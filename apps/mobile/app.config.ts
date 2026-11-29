@@ -104,6 +104,15 @@ export default ({ config }: ConfigContext): ExpoConfig =>
               remindersPermission: false,
             },
           ],
+          // The address book, read when a family picks whom to invite; only the people picked are
+          // sent to Mela (ADR 0015). Apple and Google want the reason named.
+          [
+            'expo-contacts',
+            {
+              contactsPermission:
+                'Mela shows your contacts so you can pick whom to invite to your function. Only the people you pick are saved to your account.',
+            },
+          ],
           // PaymentSheet with Apple Pay under Mela's merchant id, and Google Pay (decision 976). Stripe's
           // iOS SDK comes through CocoaPods: through Swift Package Manager it needs every pod built as a
           // dynamic framework, which the rest of the app's native modules aren't (doc 16).

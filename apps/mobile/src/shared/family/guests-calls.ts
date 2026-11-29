@@ -4,12 +4,10 @@ import {
   familyGuestsControllerChange,
   familyGuestsControllerGuests,
   familyGuestsControllerRemove,
-  familyGuestsControllerText,
   occasionGuestsControllerAdd,
   occasionGuestsControllerChange,
   occasionGuestsControllerGuests,
   occasionGuestsControllerRemove,
-  occasionGuestsControllerText,
   type Attempt,
 } from '@mela/api-client';
 import { familyGuestsSchema, type HouseholdInput } from '@mela/contracts';
@@ -35,7 +33,6 @@ export type GuestsCalls = {
   add: (body: HouseholdInput) => Call;
   change: (householdId: string, body: HouseholdInput) => Call;
   remove: (householdId: string) => Call;
-  text: (householdId: string) => Call;
   /** The sheet that invites a household, or changes one. */
   sheet: (householdId?: string) => Href;
   /** The sheet that invites from the account's contacts (decision 1127). */
@@ -56,7 +53,6 @@ export function familyPageGuests(bookingId: string): GuestsCalls {
     change: (id, body) =>
       attempt(() => familyGuestsControllerChange({ client: api, path: at(id), body })),
     remove: (id) => attempt(() => familyGuestsControllerRemove({ client: api, path: at(id) })),
-    text: (id) => attempt(() => familyGuestsControllerText({ client: api, path: at(id) })),
     sheet: (householdId) => ({
       pathname: '/function/[id]/household',
       params: { id: bookingId, ...(householdId && { householdId }) },
@@ -78,7 +74,6 @@ export function functionGuests(occasionId: string): GuestsCalls {
     change: (id, body) =>
       attempt(() => occasionGuestsControllerChange({ client: api, path: at(id), body })),
     remove: (id) => attempt(() => occasionGuestsControllerRemove({ client: api, path: at(id) })),
-    text: (id) => attempt(() => occasionGuestsControllerText({ client: api, path: at(id) })),
     sheet: (householdId) => ({
       pathname: '/occasion/[id]/household',
       params: { id: occasionId, ...(householdId && { householdId }) },
