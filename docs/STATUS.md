@@ -26,16 +26,21 @@ every slice commit, and kept under 80 lines so it can be read at the start of an
   Stripe. Khalti, eSewa and rupee payouts read "Coming soon" until the Nepal company, merchant
   agreements and a lawyer's view exist (decision 427).
 - **Paused:** payment plans and reserved seating (1094). The AI helpers are Phase K's last step.
-- **Production runs the demo seed** (`DEMO_MODE`) until the first palace visits in December, and
-  is emptied before the first real customer.
+- **Production runs the demo seed** (`DEMO_MODE`) until the first palace visits in December.
 
 ## Next step
 
-1. The first CI run on the public repository passes; the `production` environment gets its two
-   tokens (`runbooks/release.md`); ADR 0015 is released with `gh workflow run release.yml -f
-   target=all`, since production still runs the 24 Nov build with passwords.
-2. Release builds of both apps for the palace visits (doc 23, `runbooks/`).
-3. K1.4 and K1.7 to their exit tests (doc 12), then K2, vendors and their offers.
+CI is green on the public repository from `535d7af0` (29 Nov). Before the next release, the owner:
+
+1. Grants Railway's and Vercel's GitHub apps access to the new `mela` repository, if they are
+   limited to chosen repositories; the old one is the private `mela-archive` (1139).
+2. Adds `RAILWAY_TOKEN` and `VERCEL_TOKEN` to the `production` environment
+   (`gh secret set <name> --env production`, `runbooks/release.md`).
+3. Routes mail for the `@melatickets.com` staff addresses (doc 16): after ADR 0015 they sign in
+   by an emailed code. Then `gh workflow run release.yml -f target=all` releases it.
+
+Then: release builds of both apps for the palace visits (doc 23); K1.4 and K1.7 to their exit
+tests (doc 12); and the event page back under its JavaScript budget (doc 20).
 
 ## The deployment
 
@@ -64,12 +69,11 @@ every slice commit, and kept under 80 lines so it can be read at the start of an
 
 ## Recent work (newest first; `git log` has the rest)
 
-- **Public repository** (29 Nov, 1138-1140): the history cleaned of private material and
+- **Public repository** (29 Nov, 1138-1144): the history cleaned of private material and
   published as a fresh repository, CI back on every push, a Release workflow behind CI's pass,
-  and a README for an engineer reading the code for the first time.
+  and a README for a first-time reader. CI's first nine runs found Zod on every storefront page,
+  pages over budget, and specs that only passed on a fast Mac; each fixed and recorded.
 - **ADR 0015** (25-29 Nov, 1128-1137): takers apart from providers, no passwords, invitations
   that travel. The suites found the policy guard blind to two-step (1134), Send invitations
   overcounting (1133), names on the storefront never saving (1136), and a route's kept state
   re-sending a spent code (1137); each fixed with a test.
-- **Phase A** (25 Nov, 1123-1127): one account for everyone, reaching a family's functions
-  through the mobiles it has proved, and contacts to invite from.
