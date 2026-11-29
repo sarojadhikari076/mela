@@ -36,11 +36,33 @@ async function untilHydrated(page: Page): Promise<void> {
     // content counts.
     await page.waitForFunction(
       () =>
+        document.readyState === 'complete' &&
         document.documentElement.dataset.hydrated === 'true' &&
         [...document.querySelectorAll('div[hidden][id^="S:"]')].every((segment) =>
           [...segment.children].every(({ tagName }) => tagName === 'TEMPLATE'),
         ),
     );
+    // Loaded means the route's own chunks have arrived; idle means React has finished hydrating
+    // them. On CI's slower runners a press in between was lost (decision 1144). Capped, since a
+    // page that animates is never idle.
+    await page
+      .evaluate(
+        () =>
+          new Promise<void>((resolve) => {
+            requestIdleCallback(
+              () => {
+                resolve();
+              },
+              { timeout: 2_000 },
+            );
+          }),
+      )
+      .catch((error: unknown) => {
+        // A redirect while waiting means the page has moved on; whatever acts next waits again.
+        if (!String(error).includes('Execution context was destroyed')) {
+          throw error;
+        }
+      });
   }
 }
 

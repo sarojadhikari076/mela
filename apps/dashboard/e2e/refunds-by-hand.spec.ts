@@ -16,10 +16,19 @@ test('staff mark a refund sent from the wallet, with its reference, and it leave
   const row = queue.getByRole('row').filter({ hasText: 'eSewa' }).first();
 
   await expect(row.getByText(/^By /)).toBeVisible();
-  await row.getByRole('button', { name: /refund actions/ }).click();
-  await page.getByRole('menuitem', { name: 'Sent' }).click();
+  const sent = page.getByRole('menuitem', { name: 'Sent', exact: true });
 
-  const dialog = page.getByRole('alertdialog');
+  // A row's menu is the route's own client component, so the first press can be lost.
+  await expect(async () => {
+    await row.getByRole('button', { name: /refund actions/ }).click();
+    await expect(sent).toBeVisible({ timeout: 1_000 });
+  }).toPass();
+  await sent.click();
+
+  // Found by its field, since toasts are alert dialogs too, and filled once it has come to rest.
+  const dialog = page.getByRole('alertdialog').filter({ has: page.getByRole('textbox') });
+
+  await expect(dialog).toBeInViewport({ ratio: 1 });
 
   await dialog.getByRole('textbox').fill('ESW-RF-2027-0042');
   await dialog.getByRole('button', { name: 'It’s sent' }).click();
