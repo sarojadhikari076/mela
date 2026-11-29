@@ -28,7 +28,13 @@
  * request count and font bytes, not script kilobytes. Doc 11 and doc 20 hold the full measurement.
  *
  * Setting the gate at the target would be red on every commit, which teaches people to ignore it,
- * so it warns at 2.0s and fails only on a regression.
+ * so it warns at 2.0s.
+ *
+ * **In CI the timings warn and the bytes fail** (decision 1143). Lighthouse simulates a phone by
+ * slowing the runner's own CPU, so the same build measured 4.5s on one GitHub runner and 4.9s on
+ * the next. A gate that fails on the runner rather than on a change is one people learn to
+ * re-run. These pages' LCP moves with their JavaScript (doc 11), which `measure-page-js.mjs`
+ * counts exactly and gates, so the timings here are reported, kept as an artifact, and read.
  */
 /** Lighthouse's mobile defaults, written out so an upgrade changing them is visible here. */
 const MOBILE = {
@@ -80,7 +86,7 @@ module.exports = {
             // fails only on a regression. Closing the gap means fewer requests and fewer font
             // bytes ahead of the cover image; doc 11 records what has been tried.
             'largest-contentful-paint': ['warn', { maxNumericValue: 2000 }],
-            'first-contentful-paint': ['error', { maxNumericValue: 3000 }],
+            'first-contentful-paint': ['warn', { maxNumericValue: 3000 }],
           },
         },
         {
@@ -95,16 +101,14 @@ module.exports = {
             // the time to download every script asked for before it, and equals its TTI. It rose
             // from under 4.0s to 4.4s in CI with next-intl's client runtime, which a storefront in
             // two languages needs (decision 440); precompiling messages is the lever (doc 11).
-            // 4.83s on 29 November's runner, where the same code had passed 4.6s the run before:
-            // a gate that close to the measure fails on the runner, not on a change (decision 1142).
-            'largest-contentful-paint': ['error', { maxNumericValue: 5000 }],
+            'largest-contentful-paint': ['warn', { maxNumericValue: 4600 }],
           },
         },
         {
           matchingUrlPattern: 'http://localhost:3000/$',
           assertions: {
             ...shared,
-            'largest-contentful-paint': ['error', { maxNumericValue: 4500 }],
+            'largest-contentful-paint': ['warn', { maxNumericValue: 4500 }],
           },
         },
       ],

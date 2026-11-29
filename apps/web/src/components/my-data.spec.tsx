@@ -92,7 +92,8 @@ describe('Your data', () => {
 
     await expect.element(sheet.getByText(/a code of its own/)).toBeVisible();
     await expect.element(sheet.getByRole('button', { name: 'Delete my data' })).toBeDisabled();
-    expect(purposes).toEqual(['access', 'erasure']);
+    // The erasure code is asked for as the sheet opens, and may land a moment after it shows.
+    await expect.poll(() => purposes).toEqual(['access', 'erasure']);
 
     await sheet.getByLabelText('Your code').fill('XYZ789');
 
