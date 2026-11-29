@@ -38,7 +38,7 @@ every slice commit, and kept under 80 lines so it can be read at the start of an
 
 ## The deployment
 
-- **Released** 24 Nov: `api` and `worker` at `048d4bd0`, the apps at `b53202af`. ADR 0015 and
+- **Released** 24 Nov: `api` and `worker` at `deb51bdb`, the apps at `f5c97376`. ADR 0015 and
   everything after it are not yet released.
 - Railway runs `api`, `worker` and `redis`; Neon runs PostgreSQL 18.6; Vercel runs the three web
   apps, each proxying `/v1` to the API; R2 holds uploads; Cloudflare holds DNS for

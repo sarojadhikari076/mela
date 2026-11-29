@@ -2713,7 +2713,7 @@ Decision 004's trade-offs are managed deliberately:
 
 ### 815. The ticket board's drag overlay is drawn in a portal on the body
 
-**Instead of:** Leaving it inside the board, where decision 745's `@container/page` column is an ancestor (a size container has layout containment, so it becomes the containing block of the overlay's `position: fixed`, and a dragged card is drawn and measured away from the pointer, as commit 677d9a1b found for the board's own container); or dropping the page's container queries **Why:** dnd-kit's overlay is meant to escape its ancestors, React keeps the board's drag context across a portal, and the page keeps its container queries. It is drawn only once the page has hydrated, since the server has no body to portal into
+**Instead of:** Leaving it inside the board, where decision 745's `@container/page` column is an ancestor (a size container has layout containment, so it becomes the containing block of the overlay's `position: fixed`, and a dragged card is drawn and measured away from the pointer, as commit 91d69bed found for the board's own container); or dropping the page's container queries **Why:** dnd-kit's overlay is meant to escape its ancestors, React keeps the board's drag context across a portal, and the page keeps its container queries. It is drawn only once the page has hydrated, since the server has no body to portal into
 
 ### 816. `pnpm check` runs `pnpm audit`, and every advisory it skips is named in `auditConfig` with a removal trigger
 
@@ -3732,7 +3732,7 @@ An event's own pages under it, its checkout and help, are excluded first. A paym
 
 ### 1075. `pnpm release --no-build-cache` builds the apps without Vercel's cached modules
 
-**Chosen.** Vercel restores the previous build's `node_modules`, and pnpm refuses a modules directory made with another hoist pattern (`ERR_PNPM_HOIST_PATTERN_DIFF`). The workspace's `hoistPattern` changed with the mobile apps, so all three apps failed to build on the release of `165afebb` while the API and worker went out. The flag asks Vercel's API for `forceNew=1`, which skips the cache for that build; the next build caches the new modules. **Rejected:** a project variable `VERCEL_FORCE_NO_BUILD_CACHE` (it would slow every build to fix one); redeploying by hand in Vercel's dashboard (the release would no longer say what it shipped). **Why:** the 24 Nov release.
+**Chosen.** Vercel restores the previous build's `node_modules`, and pnpm refuses a modules directory made with another hoist pattern (`ERR_PNPM_HOIST_PATTERN_DIFF`). The workspace's `hoistPattern` changed with the mobile apps, so all three apps failed to build on the release of `3114f88d` while the API and worker went out. The flag asks Vercel's API for `forceNew=1`, which skips the cache for that build; the next build caches the new modules. **Rejected:** a project variable `VERCEL_FORCE_NO_BUILD_CACHE` (it would slow every build to fix one); redeploying by hand in Vercel's dashboard (the release would no longer say what it shipped). **Why:** the 24 Nov release.
 
 ### 1076. `api.melatickets.com` serves the API, and Mela's release build tells R8 to skip Stripe's push provisioning
 
@@ -3787,7 +3787,7 @@ An event's own pages under it, its checkout and help, are excluded first. A paym
 - **Empty and unread lists** sit in the middle of the space their page leaves, as page scrolls now grow to the screen's height, and fade in.
 - **Motion and feel.** A list's first screenful fades in row after row as it replaces its skeleton; a headline figure settles in when its range changes; every toast taps the phone, a success's tap or a refusal's buzz (`useToast` from `@mela/native/toast`, which wraps HeroUI's).
 - **Tickets.** "+" on each category's heading, before its menu, adds a ticket to it; the "Add ticket" row is gone unless the category has none.
-- **Bookings' errors on the owner's iPhone** were the app (built at `221002a7`) reading a booking's `currency` (1079) from the live API, still at `165afebb`: the list's schema refused every page. Releasing the API fixes it; nothing in the app was wrong.
+- **Bookings' errors on the owner's iPhone** were the app (built at `d23a7cb7`) reading a booking's `currency` (1079) from the live API, still at `3114f88d`: the list's schema refused every page. Releasing the API fixes it; nothing in the app was wrong.
 
 **Rejected:** shrinking a label to fit (the owner: change the words); `@expo/ui` or a third-party library for context menus (Expo Router already ships iOS's, and Android has the sheet); HeroUI Native's `Menu` popover (no long-press trigger, and a positioned popover per row); a full-screen back swipe (iOS 26 already gives one, and a row's leading swipe would fight it); making `counts` optional so a new app reads an old API (the backend ships first, doc 16). **Why:** the owner's real-device review asked for a production app's type, motion and list handling; the back swipe they missed already works on every pushed page in the simulator, from the edge and from 30 points in.
 
