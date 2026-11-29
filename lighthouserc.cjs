@@ -95,7 +95,9 @@ module.exports = {
             // the time to download every script asked for before it, and equals its TTI. It rose
             // from under 4.0s to 4.4s in CI with next-intl's client runtime, which a storefront in
             // two languages needs (decision 440); precompiling messages is the lever (doc 11).
-            'largest-contentful-paint': ['error', { maxNumericValue: 4600 }],
+            // 4.83s on 29 November's runner, where the same code had passed 4.6s the run before:
+            // a gate that close to the measure fails on the runner, not on a change (decision 1142).
+            'largest-contentful-paint': ['error', { maxNumericValue: 5000 }],
           },
         },
         {

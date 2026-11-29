@@ -124,7 +124,12 @@ test('an organiser follows the checklist, publishes, and can go back', async ({ 
   await expect(checklist(page)).toBeHidden();
 
   await chooseFromEventMenu(page, 'Move back to draft');
-  await page.getByRole('button', { name: 'Move to draft' }).click();
+
+  // A sheet pressed before it comes to rest is swiped shut (doc 11, "Traps").
+  const confirm = page.getByRole('alertdialog', { name: 'Move back to draft?' });
+
+  await expect(confirm).toBeInViewport({ ratio: 1 });
+  await confirm.getByRole('button', { name: 'Move to draft' }).click();
   await expect(checklist(page)).toBeVisible();
 });
 

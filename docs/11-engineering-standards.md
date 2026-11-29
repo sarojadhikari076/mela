@@ -342,7 +342,7 @@ page fetches two fonts, not three, and a `/ne` page fetches all three as it need
 **find-tickets' LCP is its script, not its content.** Unthrottled, it paints its paragraph at first
 paint (94ms); Lighthouse's simulation then waits for every script requested before that paint, so
 its LCP equals its TTI and moves only with the page's JavaScript. Next-intl's client runtime, the
-price of a storefront in two languages, took it from under 4.0s to 4.4s in CI; the gate is 4.6s,
+price of a storefront in two languages, took it from under 4.0s to 4.4s in CI; the gate is 5.0s (4.6s until decision 1142),
 so a further rise still fails. The same pass stopped the header's and footer's links prefetching
 as a page loads (17 requests, now on hover, focus or touch), kept server-only messages out of
 every page's HTML (find-tickets' fell from 21 to 15.5 KB gzipped), and moved the ticket-lookup
