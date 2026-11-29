@@ -1,6 +1,14 @@
 import type { Page } from '@playwright/test';
 
-import { expect, test, createEvent, fillDateTime, openEvent, STORAGE_STATE } from './support';
+import {
+  chooseFromMenu,
+  createEvent,
+  expect,
+  fillDateTime,
+  openEvent,
+  STORAGE_STATE,
+  test,
+} from './support';
 
 test.use({ storageState: STORAGE_STATE });
 
@@ -54,9 +62,9 @@ async function publish(page: Page, name: string) {
   await expect(page.getByText('Published', { exact: true }).first()).toBeVisible();
 }
 
-async function chooseFromMenu(page: Page, item: string) {
-  await page.getByRole('button', { name: 'More event actions' }).click();
-  await page.getByRole('menuitem', { name: item }).click();
+/** The event's own menu, pressed again until it opens, as a press before it hydrates is lost. */
+async function chooseFromEventMenu(page: Page, item: string) {
+  await chooseFromMenu(page, 'More event actions', item);
 }
 
 async function readyEvent(page: Page, name: string) {
@@ -79,7 +87,7 @@ test('an event is scheduled, moved and cancelled', async ({ page }) => {
   const name = `E2E Schedule ${String(Date.now())}`;
 
   await readyEvent(page, name);
-  await chooseFromMenu(page, 'Schedule publish');
+  await chooseFromEventMenu(page, 'Schedule publish');
 
   const dialog = page.getByRole('dialog', { name: 'Schedule publish' });
 
@@ -115,7 +123,7 @@ test('an organiser follows the checklist, publishes, and can go back', async ({ 
   await publish(page, name);
   await expect(checklist(page)).toBeHidden();
 
-  await chooseFromMenu(page, 'Move back to draft');
+  await chooseFromEventMenu(page, 'Move back to draft');
   await page.getByRole('button', { name: 'Move to draft' }).click();
   await expect(checklist(page)).toBeVisible();
 });
@@ -126,7 +134,7 @@ test('cancelling needs the event’s name, and is final', async ({ page }) => {
   await readyEvent(page, name);
   await publish(page, name);
 
-  await chooseFromMenu(page, 'Cancel event');
+  await chooseFromEventMenu(page, 'Cancel event');
 
   const confirm = page.getByRole('button', { name: 'Cancel event', exact: true });
 
@@ -144,7 +152,7 @@ test('an archived draft leaves the list until asked for', async ({ page }) => {
   const name = `E2E Archive ${String(Date.now())}`;
 
   await createEvent(page, name);
-  await chooseFromMenu(page, 'Archive event');
+  await chooseFromEventMenu(page, 'Archive event');
   await page.getByRole('button', { name: 'Archive event', exact: true }).click();
   await expect(page.getByText('This event is archived')).toBeVisible();
 
@@ -167,7 +175,7 @@ test('an event duplicates into a clean draft for next year', async ({ page }) =>
   )?.[1];
 
   expect(soldBefore).toMatch(/^[1-9]/);
-  await chooseFromMenu(page, 'Duplicate event');
+  await chooseFromEventMenu(page, 'Duplicate event');
 
   const dialog = page.getByRole('dialog', { name: 'Duplicate event' });
   const name = `E2E Duplicate ${String(Date.now())}`;
@@ -197,7 +205,7 @@ test('an event duplicates into a clean draft for next year', async ({ page }) =>
 
 test('a cancelled or archived event can still be duplicated', async ({ page }) => {
   await createEvent(page, `E2E Old Edition ${String(Date.now())}`);
-  await chooseFromMenu(page, 'Archive event');
+  await chooseFromEventMenu(page, 'Archive event');
   await page.getByRole('button', { name: 'Archive event', exact: true }).click();
   await expect(page.getByText('This event is archived')).toBeVisible();
 

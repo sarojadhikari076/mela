@@ -47,7 +47,7 @@ where it matters, for tickets on a phone and for scanning at the door.
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Stack**     | TypeScript · NestJS 11 · Next.js 16 · Expo with HeroUI Native · PostgreSQL 18 + Prisma 7 · Redis + BullMQ · Stripe Connect, Khalti, eSewa · Better Auth |
 | **Shape**     | 3 Next.js apps, 2 Expo apps and 1 API (HTTP and worker) in a pnpm + Turborepo monorepo · 37 API modules · 108 tables · 401 API operations               |
-| **Tested by** | 409 unit and component spec files · 151 integration suites against real Postgres, PgBouncer and Redis · 75 browser specs                                |
+| **Tested by** | 410 unit and component spec files · 151 integration suites against real Postgres, PgBouncer and Redis · 75 browser specs                                |
 | **Decisions** | [16 ADRs](docs/adr) for the load-bearing ones, and [every decision](docs/14-decision-log.md) with the option rejected and why                           |
 | **Licence**   | [AGPL-3.0](LICENSE)                                                                                                                                     |
 

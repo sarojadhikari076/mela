@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 
-import { ADMIN, expect, signIn, test } from './support';
+import { ADMIN, chooseFromMenu, expect, followLink, signIn, test } from './support';
 
 /**
  * Paying an organiser rupees: staff check who they are (decision 464), then approve, send and
@@ -23,7 +23,7 @@ test('staff read a waiting check, open its account number on purpose, and approv
 
   const queue = page.getByRole('grid', { name: 'Organiser checks' });
 
-  await queue.getByRole('link', { name: 'Dhun Live' }).click();
+  await followLink(page, queue.getByRole('link', { name: 'Dhun Live' }));
   await expect(page.getByRole('heading', { level: 1, name: 'Pemba Lama' })).toBeVisible();
   await expect(page.getByText('••••7890')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Open' })).toHaveCount(3);
@@ -46,10 +46,9 @@ test('staff approve a payout, make the bank file, and mark it paid with its refe
   await page.goto('/platform/payouts');
 
   const queue = page.getByRole('grid', { name: 'Payouts' });
-  const dhun = queue.getByRole('row').filter({ hasText: 'Dhun Live' });
 
-  await dhun.getByRole('button', { name: /payout actions/ }).click();
-  await page.getByRole('menuitem', { name: 'Approve' }).click();
+  // A row's menu is the route's own client component, so a press before it hydrates is lost.
+  await chooseFromMenu(page, 'Dhun Live payout actions', 'Approve');
   await page.getByRole('alertdialog').getByRole('button', { name: 'Approve' }).click();
   await expect(page.getByText('Approved. It goes in the next bank file')).toBeVisible();
 
@@ -66,8 +65,7 @@ test('staff approve a payout, make the bank file, and mark it paid with its refe
   await expect(page.getByText(/marked sent/)).toBeVisible();
 
   await page.goto('/platform/payouts?status=SENT');
-  await dhun.getByRole('button', { name: /payout actions/ }).click();
-  await page.getByRole('menuitem', { name: 'Paid', exact: true }).click();
+  await chooseFromMenu(page, 'Dhun Live payout actions', 'Paid');
 
   const dialog = page.getByRole('alertdialog');
 

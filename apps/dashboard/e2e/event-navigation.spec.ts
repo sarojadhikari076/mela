@@ -237,7 +237,11 @@ test.describe('on a phone', () => {
 
     const sheet = page.getByRole('dialog', { name: 'Moonlight Jazz Night' });
 
-    await page.getByRole('banner').getByRole('button', { name: 'Moonlight Jazz Night' }).click();
+    // The top bar is the route's own client component, so a press before it hydrates is lost.
+    await expect(async () => {
+      await page.getByRole('banner').getByRole('button', { name: 'Moonlight Jazz Night' }).click();
+      await expect(sheet).toBeVisible({ timeout: 1_000 });
+    }).toPass();
     await expect(sheet).toBeInViewport({ ratio: 1 });
     await expect(sheet).toContainText('Starts in');
     await sheet.getByRole('link', { name: 'Open overview' }).click();

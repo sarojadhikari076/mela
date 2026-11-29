@@ -204,7 +204,8 @@ export async function chooseFilter(page: Page, label: string, option: string) {
  * tab's: a row menu is the route's own client component, so the first press can be lost.
  */
 export async function chooseFromMenu(page: Page, menu: string, item: string) {
-  const option = page.getByRole('menuitem', { name: item });
+  // Exact, so "Paid" is not also "Not paid".
+  const option = page.getByRole('menuitem', { name: item, exact: true });
 
   await expect(async () => {
     await page.getByRole('button', { name: menu }).click();
