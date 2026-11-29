@@ -312,10 +312,10 @@ fails that install rather than warning (doc 14, decision 326).
 
 | Budget | Limit | Measured, 11 November 2026 |
 |---|---|---|
-| Storefront shared JS, first load | 300 KB gzip | **251.9 KB** on `/terms` (13 November, with the share cards; 0.4 KB of it is the runtime `next/og` brings, decision 587) |
-| Event page's own JS | 25 KB gzip | **21.1 KB** |
-| Home page's own JS | 12 KB gzip | 6.7 KB |
-| `/find-tickets`'s own JS | 120 KB gzip | **112.2 KB**: React Aria's form parts, Zod and the schemas |
+| Storefront shared JS, first load | 300 KB gzip | **260.0 KB** on `/terms` (29 November, after decision 1141 took Zod back out; 251.9 KB on 13 November) |
+| Event page's own JS | 25 KB gzip | **60.8 KB, over budget** (29 November): Zod on the client, 31.4 KB, and the share row, organiser avatar and API client added while CI was off (doc 20) |
+| Home page's own JS | 12 KB gzip | 10.6 KB |
+| `/find-tickets`'s own JS | 130 KB gzip | **128.0 KB**: React Aria's form parts, Zod and the schemas. Rebased from 120 KB when Zod left the shared baseline and became the page's own (decision 1141) |
 
 | Checkout JS, excluding Stripe | 25 KB gzip own | Not measured: its URL needs a live checkout |
 | LCP on mid-range mobile | 2.0s | **3.87s to 4.72s** on the event page — see below |

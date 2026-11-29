@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { hasSignedInHint, returnPath } from './buyer-auth';
+import { returnPath } from './buyer-auth';
 
 describe('returnPath', () => {
   it("goes back to one of the storefront's own pages", () => {
@@ -26,17 +26,5 @@ describe('returnPath', () => {
   it('opens `/me` when nothing asked', () => {
     expect(returnPath(null)).toBe('/me');
     expect(returnPath('')).toBe('/me');
-  });
-});
-
-describe('hasSignedInHint', () => {
-  it('reads the hint the API sets beside the session (decision 1046)', () => {
-    expect(hasSignedInHint('NEXT_LOCALE=ne; mela-shop.signed-in=1')).toBe(true);
-  });
-
-  it('is signed out without it, or once it is cleared', () => {
-    expect(hasSignedInHint('NEXT_LOCALE=ne')).toBe(false);
-    expect(hasSignedInHint('mela-shop.signed-in=')).toBe(false);
-    expect(hasSignedInHint('')).toBe(false);
   });
 });

@@ -13,7 +13,7 @@
     "ios": "expo run:ios",
     "android": "\"$ANDROID_HOME/platform-tools/adb\" reverse tcp:4000 tcp:4000; expo run:android",
     "build": "expo export --platform ios --platform android --source-maps --output-dir dist && node ../../packages/config/expo/one-react.mjs",
-    "lint": "eslint .",
+    "lint": "expo customize tsconfig.json && eslint .",
     "typecheck": "expo customize tsconfig.json && tsc",
     "test": "jest",
     "boundaries": "depcruise src --config .dependency-cruiser.cjs"

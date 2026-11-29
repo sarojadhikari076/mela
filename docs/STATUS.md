@@ -13,7 +13,8 @@ every slice commit, and kept under 80 lines so it can be read at the start of an
 ## Where it stands
 
 - **The repository is public** (29 Nov, ADR 0016): CI on every push and pull request, and
-  releases through the Release workflow, which deploys only a commit CI has passed.
+  releases through the Release workflow, which deploys only a commit CI has passed. CI's first
+  run found Zod leaked into every storefront page and the event page over its byte budget (1141).
 - **Built:** ticketing (Phases 1-4 and N: events, checkout, Stripe Connect, Khalti and eSewa,
   refunds, payouts, the offline door, the box office), party palaces (Phase P and the family pack),
   both phone apps (Phase M, M1-M7: Mela Business and Mela), one passwordless account for everyone

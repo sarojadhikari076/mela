@@ -1,16 +1,9 @@
 import { accountControllerUpdate, attempt } from '@mela/api-client';
-import {
-  AUTH_BASE_PATH,
-  STOREFRONT_SIGNED_IN_COOKIE,
-  type AuthFailure,
-  type LookupContactInput,
-} from '@mela/contracts';
+import { AUTH_BASE_PATH, type AuthFailure, type LookupContactInput } from '@mela/contracts';
 import { z } from 'zod';
 
 import { browserApi } from './browser-api';
-
-/** Said on the window when a call may have signed this browser in or out, for the header. */
-export const SIGNED_IN_CHANGED = 'mela:signed-in-changed';
+import { SIGNED_IN_CHANGED } from './signed-in-hint';
 
 /** What Better Auth answers: its data, or why not (decision 1034's codes among them). */
 export type AuthAnswer = { data: unknown; error: AuthFailure | null };
@@ -116,14 +109,6 @@ export async function saveBuyerName(name: string): Promise<boolean> {
   );
 
   return result.ok;
-}
-
-/**
- * Whether this browser holds the storefront's session, from the hint the API sets beside it
- * (decision 1046). Only a guess for the header: the session itself decides what opens.
- */
-export function hasSignedInHint(cookies: string): boolean {
-  return cookies.split(';').some((pair) => pair.trim() === `${STOREFRONT_SIGNED_IN_COOKIE}=1`);
 }
 
 /**

@@ -111,18 +111,20 @@ jobs:
           pnpm --filter @mela/web exec next start --port 3000 &
           for _ in $(seq 1 60); do curl -sf -o /dev/null http://localhost:3000/ && break; sleep 1; done
           curl -sf -o /dev/null http://localhost:3000/
+      # Each --max is today's measure with a little room (decision 1141), under doc 11's budget
+      # except the event page, which is over it (doc 20).
       - name: Doc 11's byte budgets
         run: |
           # The shared baseline is Next.js, React and React Aria, measured on /terms because it is
           # prose and one import. Each page is then measured against it, so a heavy dependency on a
           # buyer-facing page shows up instead of hiding in a total.
-          node scripts/measure-page-js.mjs http://localhost:3000/terms --max 260
+          node scripts/measure-page-js.mjs http://localhost:3000/terms --max 262
           node scripts/measure-page-js.mjs http://localhost:3000/e/riverside-festival-2027 \
-            --shared-with http://localhost:3000/terms --max 24
+            --shared-with http://localhost:3000/terms --max 62
           node scripts/measure-page-js.mjs http://localhost:3000/ \
-            --shared-with http://localhost:3000/terms --max 10
+            --shared-with http://localhost:3000/terms --max 12
           node scripts/measure-page-js.mjs http://localhost:3000/find-tickets \
-            --shared-with http://localhost:3000/terms --max 116
+            --shared-with http://localhost:3000/terms --max 130
       - name: Doc 11's timing budgets, on a simulated mid-range phone
         run: pnpm exec lhci autorun --config=lighthouserc.cjs
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6

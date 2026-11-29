@@ -176,6 +176,8 @@ high ones still open, by the report's ID; decisions 1055 on fixed what it marks 
 - **The storefront's build check catches an absent URL, not a stale one** (decision 389), and doesn't look at the optional `LEGAL_*` values (decision 390); the rendered page is the proof after a release.
 - **Railway variable traps:** a name pasted with a leading space reads as absent and looks identical in the list; a Stripe signing secret is shown only when its endpoint is created; and `railway variable delete` has no `--skip-deploys`, so it redeploys that service.
 
+- **The event page ships 60.8 KB of its own JavaScript against a 25 KB budget** (measured 29 Nov, decision 1141). 31.4 KB is Zod, which the page loads on the client; the rest is the share row, the organiser's avatar and the API client, added while CI and its budgets were off (13 to 29 Nov). CI's gate holds it at 62 KB so it can't grow further; taking Zod off the page's client code is the fix.
+
 ## Unproven
 
 - **Payments beyond a plain card on real Stripe**: 3-D Secure, declined cards and the wallet buttons, which need HTTPS and a device with a wallet. The declined 3-D Secure return (decision 371) can only be tried by appending `?redirect_status=failed` by hand, and the payment step's heading focus has never run in a browser test.

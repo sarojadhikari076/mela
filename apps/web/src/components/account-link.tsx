@@ -4,7 +4,7 @@ import { Person, PersonFill } from '@gravity-ui/icons';
 import { useTranslations } from 'next-intl';
 import { useSyncExternalStore } from 'react';
 
-import { hasSignedInHint, SIGNED_IN_CHANGED } from '../lib/buyer-auth';
+import { hasSignedInHint, SIGNED_IN_CHANGED } from '../lib/signed-in-hint';
 
 import { AppLink } from './app-link';
 

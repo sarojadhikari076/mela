@@ -20,7 +20,7 @@ import { useState } from 'react';
 
 import { Link } from '../i18n/navigation';
 import { browserApi } from '../lib/browser-api';
-import { hasSignedInHint } from '../lib/buyer-auth';
+import { hasSignedInHint } from '../lib/signed-in-hint';
 import { useProblemText } from '../lib/use-problem-text';
 
 import { CodeForm, ContactForm } from './contact-code';
