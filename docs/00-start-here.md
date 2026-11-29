@@ -65,9 +65,9 @@ git-ignored and exists only on the owner's machine.
 | Payments | Stripe Connect direct charges with an application fee; Khalti and eSewa behind the same provider seam (ADR 0007) |
 | Check-in | An installable web scanner that works offline (ADR 0006) |
 | Hosting | Railway (API, worker, Redis), Neon (PostgreSQL), Vercel (the three apps), Cloudflare (DNS, R2) |
-| Delivery | Built with an AI pair, reviewed and tested by the owner. Phases with exit tests, no dates |
+| Delivery | Phases with exit tests, no dates. One engineer; every slice is reviewed and tested before it is released |
 | Source control | One `main` branch. CI runs on every push and pull request; a release needs its pass and is dispatched by hand (ADR 0016) |
-| Repository | Private; the owner's private material is git-ignored in `private/` (decision 737) |
+| Repository | Public, published fresh with a rewritten history (decision 1139); the owner's private material stays in the git-ignored `private/` (decision 737) |
 | Mobile | Two Expo apps on HeroUI Native, Mela for buyers and families and Mela Business for staff, sharing the web's contracts; Mela Business first (ADR 0011, doc 23, planned) |
 | Buyers | Accounts on the web and in the app, reaching orders through the contacts they prove; guest checkout stays (ADR 0012, planned) |
 | Accounts | One account per person, signing in or up the same passwordless way in every app (a code by email or text, Google, Apple), two-step per session for the roles that need it; people who take (buyers, families, guests) use Mela and the storefront's `/me`, providers use Mela Business and the dashboard (ADR 0015), replacing ADR 0014's Mine; contacts and invitations travel by app, email or text |

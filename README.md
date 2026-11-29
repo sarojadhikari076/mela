@@ -1,17 +1,45 @@
 # Mela
 
-**Two products on one platform, built for Nepal and Nepalis abroad, with a third planned as the main one.**
+Software for the way Nepal celebrates: tickets for public events, and bookings for the party
+palaces where families hold their weddings, bratabandhas and pujas. One multi-tenant platform with
+three web apps and two native apps, designed, built and run by one engineer.
 
-- **Functions** (planned, [doc 24](docs/24-marketplace.md)). A free planner a Nepali family runs its wedding, bratabandha or puja on, and a marketplace where local vendors get the family's requests, send offers and earn reviews from real bookings. Vendors subscribe; Mela never holds the family's money.
+[![CI](https://github.com/sarojadhikari076/mela/actions/workflows/ci.yml/badge.svg)](https://github.com/sarojadhikari076/mela/actions/workflows/ci.yml)
+[![Licence: AGPL-3.0](https://img.shields.io/badge/licence-AGPL--3.0-blue)](LICENSE)
 
-- **Ticketing** for concerts, festivals and community events. An organiser sets up an event and sells in minutes; a buyer sees one all-in price and gets a ticket by email or SMS that scans at the door with no signal.
-- **Bookings for party palaces and banquet halls.** Halls and prices, the saait calendar, holds, quotes the family accepts, payments and receipts by cashier, and the forward book, for a business that runs on paper diaries today.
+[**Live demo**](https://melatickets.com) · [The hard parts](#the-hard-parts) ·
+[Architecture](#architecture) · [Decisions](#decisions) · [Run it locally](#running-it-locally)
 
-On the web: a storefront, an organiser dashboard with the platform console, and an installable door scanner. On phones: **Mela Business** for palace staff, organisers, the door and the box office, and **Mela** for buyers, families and their guests, both Expo apps on HeroUI Native that keep working with no signal.
+<p>
+  <img src="docs/images/dashboard.png" width="100%"
+    alt="The organiser's dashboard: revenue, orders and tickets sold over the last 30 days, what needs attention, and sales by day">
+</p>
+<p>
+  <img src="docs/images/storefront.png" width="49%"
+    alt="The storefront's home page, with search and a featured event in Bhaktapur">
+  <img src="docs/images/palace-calendar.png" width="49%"
+    alt="A party palace's calendar for Mangsir 2083, each hall's morning, day and evening, with the auspicious saait days marked">
+</p>
 
-A single-developer, production-intent SaaS: multi-tenant, real money, two countries' tax rules, two languages. It is a modular monolith whose hard parts — not overselling a ticket, not charging twice, not leaking one organiser's data to another — are enforced by the database rather than by good intentions.
+<sub>The organiser's dashboard; the storefront; a party palace's calendar, in the Nepali calendar
+with its saait days. All from the seeded demo data that <code>pnpm dev</code> starts with.</sub>
 
-> **Status.** Deployed on [`melatickets.com`](https://melatickets.com), running demo data until the first palace visits. Launching with palace bookings in Nepal and Stripe ticketing for UK and diaspora events; Khalti, eSewa and rupee payouts are built and wait on the Nepal company and merchant agreements. **No real payment has been taken yet.** [What's built](#whats-built) says what exists, and [`docs/20-known-problems.md`](docs/20-known-problems.md) says what doesn't.
+## What it does
+
+| Product             | Who it's for                                                                     | Where it stands                                                                                             |
+| ------------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| **Ticketing**       | Organisers of concerts, festivals and community events in Nepal and the diaspora | Built. Stripe Connect for UK and diaspora events; Khalti and eSewa built and waiting on a Nepal company     |
+| **Palace bookings** | Nepal's party palaces and banquet halls, which run on paper diaries today        | Built. Halls, the saait calendar, holds, quotes, cashier receipts and the forward book                      |
+| **Functions**       | Families planning a wedding or a bratabandha, and the local vendors they hire    | The family's planner is built. The vendor marketplace is next ([Phase K](docs/12-roadmap-delivery-plan.md)) |
+
+Two Expo apps share the same API: **Mela Business** for palace staff, organisers, the door and the
+box office, and **Mela** for buyers, families and their guests. Both keep working without signal
+where it matters, for tickets on a phone and for scanning at the door.
+
+> **Where it stands.** Deployed at [melatickets.com](https://melatickets.com) with demo data,
+> ahead of the first palace pilots. No real payment has been taken yet: payments are proved in
+> test mode, on the deployment, and by integration tests against provider fakes.
+> [`docs/20-known-problems.md`](docs/20-known-problems.md) lists what isn't finished.
 
 <!-- facts:start (pnpm docs:facts writes this block) -->
 
@@ -25,15 +53,15 @@ A single-developer, production-intent SaaS: multi-tenant, real money, two countr
 
 <!-- facts:end -->
 
----
+## The hard parts
 
-## The five interesting problems
+Each is a rule the product can't break, with the code that enforces it and the test that proves it.
 
-If you're reviewing this, start here. Each one is a real constraint with a measurable answer, not a framework tour.
+### The last ticket can only be sold once
 
-### 1. The last ticket can only be sold once
-
-Capacity is never checked-then-written. Every reservation is a single conditional `UPDATE` that keeps the invariant inside the statement, and a database `CHECK` is the final guard — so even a bug in the application cannot oversell.
+Capacity is never checked and then written. Each reservation is one conditional `UPDATE` that
+keeps the invariant inside the statement, and a `CHECK` constraint is the final guard, so even a
+bug in the application can't oversell.
 
 ```sql
 -- packages/db/prisma/migrations/20261031171032_ticket_types_and_pools/migration.sql
@@ -41,56 +69,78 @@ ALTER TABLE "inventory_pool"
   ADD CONSTRAINT "pool_not_oversold" CHECK ("held" + "sold" <= "capacity");
 ```
 
-Pools are always locked in id order, so concurrent baskets touching the same pools can't deadlock, and the expiry sweep uses `FOR UPDATE SKIP LOCKED` against a partial index. `pnpm load:oversell` runs 100 concurrent buyers at one ticket with k6 and asserts the database holds exactly one sale.
+Pools are locked in id order, so two baskets touching the same pools can't deadlock, and the
+expiry sweep uses `FOR UPDATE SKIP LOCKED` against a partial index. `pnpm load:oversell` sends 100
+concurrent buyers at one ticket with k6 and checks the database holds exactly one sale.
 
-→ [`holds.repository.ts`](apps/api/src/modules/inventory/infrastructure/holds.repository.ts) · [`checkout.test.ts`](apps/api/test/checkout.test.ts)
+[`holds.repository.ts`](apps/api/src/modules/inventory/infrastructure/holds.repository.ts) ·
+[`checkout.test.ts`](apps/api/test/checkout.test.ts) · [ADR 0002](docs/adr/0002-inventory-in-the-database.md)
 
-### 2. One organiser can never see another's data
+### One organiser never sees another's data
 
 Tenancy is enforced in three independent places, so no single mistake exposes a tenant:
 
-- **In the schema.** Child rows carry a composite foreign key to `(id, organization_id)`, so a row physically cannot reference a parent in another organisation.
-- **In the client.** A Prisma `$extends` adds the organisation — and, for event-scoped staff, the events they're assigned to — to every query, and **fails closed**: an unknown model or an unrecognised operation throws rather than running unscoped.
-- **In the tests.** [`authorization.test.ts`](apps/api/test/authorization.test.ts) walks the live route list and asserts every controller method declares a policy, then derives tenant-isolation cases from the OpenAPI paths — so a new endpoint is covered the day it's added.
+- **The schema.** Child rows carry a composite foreign key to `(id, organization_id)`, so a row
+  can't reference a parent in another organisation.
+- **The client.** A Prisma `$extends` adds the organisation, and for event-scoped staff the events
+  they're assigned to, to every query. It fails closed: an unknown model or operation throws
+  instead of running unscoped.
+- **The tests.** [`authorization.test.ts`](apps/api/test/authorization.test.ts) walks the live
+  route table, asserts every controller method declares a policy, and derives tenant-isolation
+  cases from the OpenAPI paths, so a new endpoint is covered the day it's added.
 
-→ [`tenant-prisma.service.ts`](apps/api/src/core/tenancy/tenant-prisma.service.ts) · [`event-scope.ts`](apps/api/src/core/tenancy/event-scope.ts)
+[`tenant-prisma.service.ts`](apps/api/src/core/tenancy/tenant-prisma.service.ts) ·
+[ADR 0003](docs/adr/0003-tenancy.md)
 
-### 3. Money is integers, and the server owns every price
+### Money is integers, and the server owns every price
 
-Amounts are integers in minor units with a currency, never floats. The client sends ticket ids and quantities — never a price — and the server recomputes the total at payment time and compares it against Stripe's own figure before accepting anything. Fees, discounts and VAT are pure functions with property tests.
+Amounts are integers in minor units with a currency. The client sends ticket ids and quantities,
+never a price; the server recomputes the total at payment time and compares it with Stripe's own
+figure before accepting anything. Fees, discounts and VAT are pure functions with property tests.
 
-Replay safety is an index, not a lookup: webhook events are inserted against a unique `(provider, event_id)` and the handler only acts on a row it actually created, so a duplicate delivery does nothing even under a race. Every Stripe mutation carries an idempotency key, and re-pricing a basket bumps the attempt so the new charge gets a new key. A reconciliation job catches whatever a missed webhook left behind, within about fifteen minutes.
+Replay safety is a unique index, not a lookup: a webhook event is inserted against
+`(provider, event_id)`, and the handler acts only on a row it actually created, so a duplicate
+delivery does nothing even under a race. Every Stripe call carries an idempotency key, and a
+reconciliation job catches whatever a missed webhook left behind.
 
-→ [`packages/pricing`](packages/pricing) · [`checkout-completion.service.ts`](apps/api/src/modules/checkout/application/checkout-completion.service.ts)
+[`packages/pricing`](packages/pricing) ·
+[`checkout-completion.service.ts`](apps/api/src/modules/checkout/application/checkout-completion.service.ts) ·
+[ADR 0005](docs/adr/0005-money.md)
 
-### 4. A ticket can't be forged, and the door works without signal
+### A ticket can't be forged, and the door works without signal
 
-Each event's signing key is derived with HKDF from one secret and **never stored**, so a copy of the database doesn't let you mint tickets. Verification derives the key from the ticket's own event and requires the signature to resolve to that ticket id, so a swapped id fails. Replay is decided by a unique index, not a lookup — and the scanner keeps admitting people offline, then syncs and flags anything let in at two doors.
+Each event's signing key is derived with HKDF from one secret and never stored, so a copy of the
+database can't mint tickets. Verification derives the key from the ticket's own event and requires
+the signature to match that ticket's id, so swapping an id fails. The scanner keeps admitting
+people offline, then syncs and flags anyone let in at two doors, decided by a unique index.
 
-→ [`ticket-credential.ts`](apps/api/src/modules/ticketing/domain/ticket-credential.ts) · [`apps/door`](apps/door)
+[`ticket-credential.ts`](apps/api/src/modules/ticketing/domain/ticket-credential.ts) ·
+[`apps/door`](apps/door) · [ADR 0006](docs/adr/0006-ticket-credentials.md)
 
-### 5. A palace can't book one hall twice, even when its halls combine
+### A palace can't book one hall twice, even when its halls combine
 
-A palace's Grand Hall is often its two smaller halls opened into one, so booking the Grand Hall must block both, and either must block it. Each booking's blocks are written as ranges per physical hall part, and a GiST exclusion constraint refuses any two active blocks that overlap, so two managers holding the same saait date from two phones can't both win. The money follows the same rules as ticketing: integer paisa, receipts numbered per fiscal year, and payments recorded and seen by a named cashier before a receipt exists.
+A palace's Grand Hall is often its two smaller halls opened into one, so booking the Grand Hall has
+to block both, and either has to block it. A booking is written as time ranges per physical hall
+part, and a GiST exclusion constraint refuses two active blocks that overlap, so two managers
+holding the same auspicious date from two phones can't both win. Receipts are numbered without gaps
+per fiscal year, as Nepal's tax rules expect.
 
-→ [`bookings`](apps/api/src/modules/bookings) · [`docs/22-party-palaces.md`](docs/22-party-palaces.md)
-
----
+[`bookings`](apps/api/src/modules/bookings) · [`docs/22-party-palaces.md`](docs/22-party-palaces.md)
 
 ## Architecture
 
 ```mermaid
 flowchart TB
-  buyer([Buyer]):::person
-  organiser([Organiser]):::person
-  staff([Door staff]):::person
+  takers([Buyers, families and guests]):::person
+  providers([Organisers and palace staff]):::person
+  door_staff([Door and box office]):::person
 
-  buyer --> web["web<br/>storefront"]
-  buyer --> mela["Mela<br/>Expo app"]
-  organiser --> dash["dashboard<br/>+ /platform console"]
-  organiser --> business["Mela Business<br/>Expo app"]
-  staff --> door["door<br/>installable scanner"]
-  staff --> business
+  takers --> web["web<br/>storefront and /me"]
+  takers --> mela["Mela<br/>Expo app"]
+  providers --> dash["dashboard<br/>and the platform console"]
+  providers --> business["Mela Business<br/>Expo app"]
+  door_staff --> door["door<br/>installable scanner"]
+  door_staff --> business
 
   web --> api
   mela --> api
@@ -99,138 +149,155 @@ flowchart TB
   door --> api
 
   subgraph one["One codebase, two processes"]
-    api["api — HTTP<br/>NestJS modules"]
-    worker["api — worker<br/>jobs and schedules"]
+    api["api: HTTP<br/>NestJS modules"]
+    worker["api: worker<br/>jobs and schedules"]
   end
 
   api -- "writes events in<br/>the same transaction" --> pg[(PostgreSQL)]
   api --> redis[(Redis)]
   redis -- "outbox relay" --> worker
   worker --> pg
-  worker --> stripe[Stripe, Khalti, eSewa]
-  worker --> email[Email and SMS]
-  api <--> stripe
+  worker --> providers_out[Stripe, Khalti, eSewa]
+  worker --> notify[Email, SMS and push]
+  api <--> providers_out
   api --> r2[(Object storage)]
 
   classDef person fill:#1f2937,stroke:#9ca3af,color:#f9fafb
 ```
 
-The API is a **modular monolith**: modules with enforced boundaries, run as an HTTP process and a worker process from one image, so what was tested is what runs. Writes publish to a **transactional outbox** in the same transaction as the change, and the worker relays them — a sale and the email about it can't disagree.
+The API is a **modular monolith**: NestJS modules with enforced boundaries, run from one image as
+an HTTP process and a worker, so what was tested is what runs. A write publishes its side effects to
+a **transactional outbox** in the same transaction, and the worker relays them, so a sale and the
+email about it can't disagree.
 
-Module boundaries aren't a convention here; [`module-tables.spec.ts`](apps/api/src/module-tables.spec.ts) asserts that a module touches only its own tables, with every exception listed and given a reason, and fails if an exception outlives the code that needed it.
+Module boundaries are tested, not just agreed:
+[`module-tables.spec.ts`](apps/api/src/module-tables.spec.ts) asserts that each module touches only
+its own tables, lists every exception with its reason, and fails when an exception outlives the
+code that needed it. Package dependencies are checked the same way with dependency-cruiser.
 
-→ [`docs/adr`](docs/adr) · [`docs/05-system-architecture.md`](docs/05-system-architecture.md) · [`docs/07-critical-flows.md`](docs/07-critical-flows.md)
+[`docs/05-system-architecture.md`](docs/05-system-architecture.md) ·
+[`docs/07-critical-flows.md`](docs/07-critical-flows.md)
 
----
+## Decisions
 
-## What's built
+The load-bearing decisions are [ADRs](docs/adr), each with its context and consequences. Smaller
+ones go in the [decision log](docs/14-decision-log.md) with the option rejected and why; code
+comments cite its numbers, so the reason for a line is one lookup away.
 
-| Built and working                                                                                                    | Designed, not built                                                                      |
-| -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| Accounts, organisations, roles, two-step verification, event-scoped staff                                            | **Payment plans**: deposit and instalments ([Phase 5](docs/12-roadmap-delivery-plan.md)) |
-| A first-run checklist for new organisers, and an account page                                                        | **Reserved seating** (Phase 6)                                                           |
-| Events, ticket types, categories, add-ons, releases, option groups                                                   | **AI event drafting and sales questions** (Phase 7)                                      |
-| Promo codes, fee modes, UK VAT and Nepal PAN/VAT invoices, entertainment-tax report                                  | Fonepay, NepalPay QR and ConnectIPS                                                      |
-| Checkout with holds, in seven currencies                                                                             | Attendee messaging, a waiting room                                                       |
-| Stripe Connect, Khalti and eSewa payments, webhooks, reconciliation, refunds                                         | Email change, passkeys                                                                   |
-| A ledger, organiser checks and bank payouts in rupees                                                                |                                                                                          |
-| Signed QR tickets, PDFs, email and SMS delivery, Find My Tickets                                                     |                                                                                          |
-| Offline door scanner, gates, guest lists, a box office that sells at the door                                        |                                                                                          |
-| Discovery: cities, venues, artists, search, a curated home page                                                      |                                                                                          |
-| Dashboard reporting, CSV exports, live updates                                                                       |                                                                                          |
-| Platform console: moderation, settings, fees, limits, complaints, view-as-organiser, audit logs                      |                                                                                          |
-| Party palaces: halls, saait calendar, holds, waitlist, quotes, payments, receipts, function sheets, the forward book | Palace payments online                                                                   |
-| The family pack: households, delegates, guests' passes, gifts and the ledger, a page for relatives abroad            |                                                                                          |
-| Mela Business and Mela on iOS and Android: the palace's day, the door, the box office, buyers' tickets offline       |                                                                                          |
-| English and Nepali throughout, with Bikram Sambat dates                                                              |                                                                                          |
-| A buyer's own data export and erasure                                                                                |                                                                                          |
+| Chose                                     | Over                              | Because                                                                                                                                                   |
+| ----------------------------------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A modular monolith                        | Microservices                     | One engineer, and checkout needs one transaction. Boundaries are enforced, so a module can still be extracted ([0001](docs/adr/0001-modular-monolith.md)) |
+| Capacity guarded by Postgres              | Redis counters, application locks | A constraint holds even when the application is wrong ([0002](docs/adr/0002-inventory-in-the-database.md))                                                |
+| A transactional outbox                    | Publishing after commit           | No email for a sale that rolled back, and none lost for one that didn't ([0004](docs/adr/0004-transactional-outbox.md))                                   |
+| REST and OpenAPI, with a generated client | tRPC, GraphQL                     | One contract for three web apps, two native apps and a future public API                                                                                  |
+| A shared schema, scoped in three places   | A schema per tenant               | Simple operations, with isolation enforced by the schema, the client and the tests ([0003](docs/adr/0003-tenancy.md))                                     |
+| An installable web scanner first          | A native scanner at launch        | It shipped sooner, and its offline rules (`packages/door-core`) now run in Mela Business too ([0006](docs/adr/0006-ticket-credentials.md))                |
+| Sign-in by a code, Google or Apple        | Passwords                         | Families sign in with the mobile number a palace already has; there is no password to reset or leak ([0015](docs/adr/0015-takers-and-providers.md))       |
 
-The marketing site says "Coming soon" for anything in the right-hand column. [`docs/20-known-problems.md`](docs/20-known-problems.md) is the full register of what's unfinished or deliberately left out.
+**Decisions I reversed**, which are as much a part of the record:
 
-**The one thing a reader should know:** the product has been proved in test mode, on the deployment and by the integration suite against provider fakes. No real payment has been taken, and the oversell load test has been run locally and not yet against the deployment.
+- **A personal workspace for families inside the organiser dashboard** ([ADR 0014](docs/adr/0014-one-account-and-the-personal-console.md)).
+  I built it, used it as a family would, and found it put two kinds of people in one place. ADR
+  0015 split the platform into people who take (buyers, families, guests) and people who provide,
+  and dropped passwords on the way.
+- **CI off until revenue** ([ADR 0009](docs/adr/0009-manual-releases.md)). A private repository
+  ran out of free Actions minutes, so a local `pnpm gate` stood in for CI and stamped what could be
+  released. With the repository public, CI runs on every push again and a release needs its pass
+  ([ADR 0016](docs/adr/0016-public-repository-and-ci.md)).
+- **Payment plans and reserved seating** were designed and then paused (decision 1094). Both
+  served only the UK, and the launch is Nepal first: they wait until a paying customer asks.
 
----
+## How it's tested
 
-## Running it
+CI runs on every push and pull request: the same steps as `pnpm gate`, split into parallel jobs,
+with one summary check, `CI passed`, that a release requires.
+
+| Layer                      | What it holds                                                                                                                                                                       |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm check`               | Formatting, migration SQL, lint, types, module boundaries, unit tests, dead code (knip), copy-paste (jscpd), and a lint ratchet whose per-file warning counts can fall but not rise |
+| `pnpm coverage`            | Integration suites against real Postgres, PgBouncer in transaction mode and Redis, with coverage floors for money, inventory, auth and tenancy                                      |
+| `pnpm test:one-connection` | The same suites on a one-connection pool, so a query that escapes its transaction fails instead of waiting                                                                          |
+| `pnpm test:e2e`            | Playwright against production builds, on a database it creates and drops each run                                                                                                   |
+| Performance budgets        | JavaScript bytes per page and Lighthouse timings on a simulated mid-range phone                                                                                                     |
+| `pnpm load:oversell`       | k6: 100 buyers, 1 ticket, exactly 1 sale                                                                                                                                            |
+| Security                   | Gitleaks over the whole history, `pnpm audit`, CodeQL                                                                                                                               |
+
+Versions live in one catalog in `pnpm-workspace.yaml`, and strict peer dependencies make a
+conflict fail the install instead of printing a warning.
+
+## Running it locally
 
 ```bash
 pnpm install
 pnpm dev
 ```
 
-`pnpm dev` writes `.env` from `.env.example` if needed, starts the local services in Docker, applies migrations, seeds data and runs every app in watch mode. Nothing reaches the internet: email goes to a local Mailpit inbox and object storage is a local SeaweedFS.
+`pnpm dev` writes `.env` from `.env.example`, starts Postgres, PgBouncer, Redis, Mailpit and S3-like
+storage in Docker, applies migrations, seeds data and runs every app in watch mode. Nothing reaches
+the internet: email lands in a local inbox.
 
-|                 |                                 |
-| --------------- | ------------------------------- |
-| Storefront      | http://localhost:3000           |
-| Dashboard       | http://localhost:3001           |
-| Door scanner    | http://localhost:3002           |
-| API · reference | http://localhost:4000 · `/docs` |
-| Email inbox     | http://localhost:8025           |
+|                       |                                |
+| --------------------- | ------------------------------ |
+| Storefront            | http://localhost:3000          |
+| Dashboard             | http://localhost:3001          |
+| Door scanner          | http://localhost:3002          |
+| API and its reference | http://localhost:4000, `/docs` |
+| Email inbox           | http://localhost:8025          |
 
-The phone apps run in the iOS Simulator or an Android emulator from a development build: `pnpm --filter @mela/business ios` and `pnpm --filter @mela/mobile ios` the first time, then `pnpm --filter <app> start` (Metro on 8081 and 8082). [`docs/23-mobile-apps.md`](docs/23-mobile-apps.md) has the rest.
+Sign in as `admin@mela.com` with the code that lands in the inbox; nobody has a password. The seed
+keeps an event in every state (full, partly sold, empty), so each screen can be seen with and
+without data. The phone apps run in the iOS Simulator or an Android emulator
+([`docs/23-mobile-apps.md`](docs/23-mobile-apps.md)).
 
-Sign in as `admin@mela.com` with the code emailed to it, which lands in Mailpit at http://localhost:8025 (nobody has a password, ADR 0015). The seed keeps one event in each state — full, partially sold and empty — so every screen can be seen with and without data. `pnpm demo:record` records a captioned walkthrough.
-
-**Prerequisites:** Node 24, pnpm 11 (`corepack enable`), Docker, and [Gitleaks](https://gitleaks.io) for the commit hook.
-
----
-
-## Quality gates
-
-`pnpm gate` runs the first four in one go and stamps the commit, CI runs the same steps on every push and pull request, and a release needs one of the two to have passed ([ADR 0016](docs/adr/0016-public-repository-and-ci.md)). Most also run in the commit hook on the files you touched. `pnpm load:oversell` needs a running stack and is run by hand.
-
-| Command                         | What it holds                                                                                                                                             |
-| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm check`                    | Formatting, migration SQL version, lint, types, module boundaries, unit tests, and a lint ratchet whose per-file warning counts may fall and may not rise |
-| `pnpm test:integration`         | Real Postgres, PgBouncer in transaction mode, and Redis. Several suites get a database of their own                                                       |
-| `pnpm test:e2e`                 | Playwright against production builds, on a throwaway database it creates and drops per run                                                                |
-| `pnpm coverage`                 | Coverage floors for money, inventory, auth and tenancy specifically                                                                                       |
-| `pnpm knip` · `pnpm duplicates` | Fails on an unused file, export or dependency; fails if copy-and-paste grows                                                                              |
-| `pnpm measure:js` · `lhci`      | Byte budgets per page and Lighthouse timings on a simulated mid-range phone                                                                               |
-| `pnpm load:oversell`            | k6: 100 buyers, 1 ticket, exactly 1 sale                                                                                                                  |
-| `pnpm boundaries`               | Dependency direction between packages                                                                                                                     |
-
-Versions live in one catalog in `pnpm-workspace.yaml`, and `strictPeerDependencies` makes a conflict fail the install rather than print a warning.
-
----
+**Needs** Node 24, pnpm 11 (`corepack enable`), Docker, and [Gitleaks](https://gitleaks.io) for the
+commit hook.
 
 ## Repository layout
 
 ```
 apps/
   api/          NestJS modules, run as an HTTP process and a worker
-  web/          Storefront: discovery, event pages, checkout, buyer tickets
-  dashboard/    Organiser dashboard and the platform admin console
+  web/          Storefront: discovery, event pages, checkout, a buyer's and a family's account
+  dashboard/    Organiser and venue dashboard, and the platform console
   door/         Installable scanner that works without signal
-  business/     Mela Business: Expo app for palace staff, organisers, the door and box office
-  mobile/       Mela: Expo app for buyers, families and their guests
+  business/     Mela Business (Expo): palace staff, organisers, the door and the box office
+  mobile/       Mela (Expo): buyers, families and their guests
 packages/
-  api-client/   Typed client generated from the OpenAPI document
   contracts/    Zod schemas, problem codes and rules shared by the API and every client
-  native/       What both Expo apps share: theme, type scale, session, offline vault, UI kit
+  api-client/   Typed client generated from the OpenAPI document
+  db/           Prisma schema and migrations
+  pricing/      Pure pricing calculations and the Money type
+  native/       What both Expo apps share: theme, session, offline vault, UI kit
   buyer-core/   A buyer's and a family's rules, shared by the storefront and Mela
   door-core/    The offline door's rules, shared by the scanner and Mela Business
-  db/           Prisma schema, migrations, generated client
-  pricing/      Pure pricing calculations and the Money type
   emails/       React Email templates
-  ui/           Theme, tokens, shared components
-  i18n/         Money, date and timezone formatting
+  ui/           Web theme, tokens and shared components
+  i18n/         Money, date and time-zone formatting, Bikram Sambat included
   config/       Shared TypeScript and ESLint configuration
-infra/          Docker Compose and the API image
-docs/           The single source of truth: architecture, ADRs, decisions, runbooks
+infra/          Docker Compose for local services, and the API image
+docs/           Architecture, ADRs, the decision log, runbooks
 ```
 
 ## Documentation
 
-`docs/` is written so that a person or an AI session can start from it with no other context, and it's updated in the same commit as the code it describes.
+[Start here](docs/00-start-here.md) · [ADRs](docs/adr) · [Architecture](docs/05-system-architecture.md) ·
+[Critical flows](docs/07-critical-flows.md) · [Security and privacy](docs/09-security-privacy-compliance.md) ·
+[Engineering standards](docs/11-engineering-standards.md) · [Roadmap](docs/12-roadmap-delivery-plan.md) ·
+[Decision log](docs/14-decision-log.md) · [Risks](docs/16-risks-open-questions.md) ·
+[Known problems](docs/20-known-problems.md) · [Runbooks](docs/runbooks)
 
-[**Start here**](docs/00-start-here.md) · [ADRs](docs/adr) · [Architecture](docs/05-system-architecture.md) · [Critical flows](docs/07-critical-flows.md) · [Security and privacy](docs/09-security-privacy-compliance.md) · [Engineering standards](docs/11-engineering-standards.md) · [Decision log](docs/14-decision-log.md) · [Risks and open questions](docs/16-risks-open-questions.md) · [Runbooks](docs/runbooks)
+## How I work
 
-## How this was built
-
-With an AI pair: it writes most of the code; I set the direction, review the code, test every feature by hand and own the decisions, and the decision log records where I overruled it. One `main` branch, no pull requests: each vertical slice is committed with its tests and its documentation, and lint, type, boundary, duplication and secret checks run before every commit.
+I build Mela with AI coding agents (Claude Code) as pair programmers, and I own what ships: the
+product, the architecture and every decision in the log. The agents work from `docs/` and
+[`CLAUDE.md`](CLAUDE.md); I review each change, write or approve the tests for anything touching
+money, inventory, auth or tenancy, and test every feature by hand before it is released. The
+guardrails above (module boundaries, coverage floors, the lint ratchet, CI) exist so that neither
+I nor an agent can quietly lower the bar.
 
 ## Licence
 
-[AGPL-3.0](LICENSE). Read it, learn from it, run it yourself. If you run a modified copy as a network service, section 13 obliges you to publish your source.
+[AGPL-3.0](LICENSE). Read it, learn from it, run it. If you run a modified copy as a network
+service, section 13 asks you to publish your source.
+
+Built by [Saroj Adhikari](https://github.com/sarojadhikari076).
