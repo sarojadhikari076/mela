@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 import {
   chooseFromMenu,
@@ -62,6 +62,18 @@ async function publish(page: Page, name: string) {
   await expect(page.getByText('Published', { exact: true }).first()).toBeVisible();
 }
 
+/**
+ * The sheet an action opened, found by a control inside it, once it has come to rest: one pressed
+ * or typed into while it slides in is swiped shut (doc 11, "Traps").
+ */
+async function sheetWith(page: Page, inside: Locator): Promise<Locator> {
+  const sheet = page.getByRole('dialog').or(page.getByRole('alertdialog')).filter({ has: inside });
+
+  await expect(sheet).toBeInViewport({ ratio: 1 });
+
+  return sheet;
+}
+
 /** The event's own menu, pressed again until it opens, as a press before it hydrates is lost. */
 async function chooseFromEventMenu(page: Page, item: string) {
   await chooseFromMenu(page, 'More event actions', item);
@@ -91,6 +103,7 @@ test('an event is scheduled, moved and cancelled', async ({ page }) => {
 
   const dialog = page.getByRole('dialog', { name: 'Schedule publish' });
 
+  await expect(dialog).toBeInViewport({ ratio: 1 });
   await fillDateTime(page, 'Publish at', '010120200900');
   await dialog.getByRole('button', { name: 'Schedule publish' }).click();
   await expect(dialog.getByText('Choose a time in the future')).toBeVisible();
@@ -141,12 +154,14 @@ test('cancelling needs the event’s name, and is final', async ({ page }) => {
 
   await chooseFromEventMenu(page, 'Cancel event');
 
-  const confirm = page.getByRole('button', { name: 'Cancel event', exact: true });
+  const typed = page.getByLabel(`Type ${name} to confirm`);
+  const sheet = await sheetWith(page, typed);
+  const confirm = sheet.getByRole('button', { name: 'Cancel event', exact: true });
 
   await expect(confirm).toBeDisabled();
-  await page.getByLabel(`Type ${name} to confirm`).fill('the wrong name');
+  await typed.fill('the wrong name');
   await expect(confirm).toBeDisabled();
-  await page.getByLabel(`Type ${name} to confirm`).fill(name);
+  await typed.fill(name);
   await confirm.click();
 
   await expect(page.getByText('This event is cancelled')).toBeVisible();
@@ -158,7 +173,11 @@ test('an archived draft leaves the list until asked for', async ({ page }) => {
 
   await createEvent(page, name);
   await chooseFromEventMenu(page, 'Archive event');
-  await page.getByRole('button', { name: 'Archive event', exact: true }).click();
+  await (
+    await sheetWith(page, page.getByRole('button', { name: 'Archive event', exact: true }))
+  )
+    .getByRole('button', { name: 'Archive event', exact: true })
+    .click();
   await expect(page.getByText('This event is archived')).toBeVisible();
 
   await page.goto('/events');
@@ -185,6 +204,7 @@ test('an event duplicates into a clean draft for next year', async ({ page }) =>
   const dialog = page.getByRole('dialog', { name: 'Duplicate event' });
   const name = `E2E Duplicate ${String(Date.now())}`;
 
+  await expect(dialog).toBeInViewport({ ratio: 1 });
   await expect(dialog.getByLabel('Event name')).toHaveValue('Riverside Festival 2028');
   await dialog.getByLabel('Event name').fill(name);
   await dialog.getByRole('button', { name: 'Duplicate event' }).click();
@@ -211,7 +231,11 @@ test('an event duplicates into a clean draft for next year', async ({ page }) =>
 test('a cancelled or archived event can still be duplicated', async ({ page }) => {
   await createEvent(page, `E2E Old Edition ${String(Date.now())}`);
   await chooseFromEventMenu(page, 'Archive event');
-  await page.getByRole('button', { name: 'Archive event', exact: true }).click();
+  await (
+    await sheetWith(page, page.getByRole('button', { name: 'Archive event', exact: true }))
+  )
+    .getByRole('button', { name: 'Archive event', exact: true })
+    .click();
   await expect(page.getByText('This event is archived')).toBeVisible();
 
   await page.getByRole('button', { name: 'More event actions' }).click();

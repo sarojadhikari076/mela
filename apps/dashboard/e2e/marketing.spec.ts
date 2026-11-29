@@ -128,8 +128,11 @@ test.describe('the pricing page', () => {
     page,
   }) => {
     await page.goto(`${STOREFRONT}/pricing`);
-    await page.getByRole('tab', { name: 'Nepal' }).click();
-    await expect(page).toHaveURL(/#np$/);
+    // The first press on a fresh page can land before the tabs hydrate, and be lost.
+    await expect(async () => {
+      await page.getByRole('tab', { name: 'Nepal' }).click();
+      await expect(page).toHaveURL(/#np$/, { timeout: 1_000 });
+    }).toPass();
 
     const result = page.locator('output');
 
