@@ -7,11 +7,14 @@ import { join } from 'node:path';
 
 import { isDevHere, isStamped, stampPath, whyNoGate } from './gate.mjs';
 import {
+  ciVerdict,
+  deployTokensFrom,
   planRelease,
   readArguments,
   RELEASE_ORDER,
   releaseStages,
   smokeChecksFor,
+  whyNotProven,
   whyNotReleasable,
 } from './release.mjs';
 
@@ -112,4 +115,48 @@ test('after a release, each released site is asked for a page, and the API throu
     'https://app.melatickets.com/v1/auth/get-session',
     'https://melatickets.com/',
   ]);
+});
+
+test("CI's verdict on a commit comes from its 'CI passed' check, whatever else ran", () => {
+  const passed = { name: 'CI passed', status: 'completed', conclusion: 'success' };
+  const failed = { name: 'CI passed', status: 'completed', conclusion: 'failure' };
+  const running = { name: 'CI passed', status: 'in_progress', conclusion: null };
+  const other = { name: 'Browser tests (shard 1/3)', status: 'completed', conclusion: 'success' };
+
+  assert.equal(ciVerdict([other, passed]), 'passed');
+  assert.equal(ciVerdict([failed, passed]), 'passed', 'a re-run that passed counts');
+  assert.equal(ciVerdict([failed]), 'failed');
+  assert.equal(ciVerdict([failed, running]), 'running');
+  assert.equal(ciVerdict([other]), 'missing');
+  assert.equal(ciVerdict([]), 'missing');
+});
+
+test('a commit is proven by the local gate or by CI, and refused with the reason otherwise', () => {
+  assert.equal(whyNotProven({ sha: 'abc12345ff', stamped: true, ci: 'missing' }), undefined);
+  assert.equal(whyNotProven({ sha: 'abc12345ff', stamped: false, ci: 'passed' }), undefined);
+  assert.match(
+    whyNotProven({ sha: 'abc12345ff', stamped: false, ci: 'running' }),
+    /still running on abc12345/,
+  );
+  assert.match(
+    whyNotProven({ sha: 'abc12345ff', stamped: false, ci: 'failed' }),
+    /CI failed on abc12345/,
+  );
+  assert.match(
+    whyNotProven({ sha: 'abc12345ff', stamped: false, ci: 'missing' }),
+    /Neither pnpm gate nor CI/,
+  );
+});
+
+test('deploy tokens come from the environment in CI, and from .env.deploy otherwise', () => {
+  assert.deepEqual(deployTokensFrom({ RAILWAY_TOKEN: 'r', VERCEL_TOKEN: 'v', OTHER: 'x' }), {
+    RAILWAY_TOKEN: 'r',
+    VERCEL_TOKEN: 'v',
+  });
+  assert.equal(
+    deployTokensFrom({ RAILWAY_TOKEN: 'r' }),
+    undefined,
+    'one token alone is not enough',
+  );
+  assert.equal(deployTokensFrom({}), undefined);
 });

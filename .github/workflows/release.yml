@@ -1,0 +1,45 @@
+name: Release
+
+# Deploys main's head to production: the API first (its pre-deploy step runs the migrations), then
+# the worker and the three apps, then a request to each site. `scripts/release.mjs` refuses a
+# commit CI hasn't passed. The production environment holds the two deploy tokens and can require
+# an approval; `pnpm release` from a Mac is the break-glass path (ADR 0016, runbooks/release.md).
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: What to release
+        type: choice
+        default: all
+        options: [all, backend, frontends, api, worker, web, dashboard, door]
+
+permissions:
+  contents: read
+  checks: read
+
+# One release at a time, and a queued one never cancels a release under way.
+concurrency:
+  group: release-production
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Release ${{ inputs.target }}
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment:
+      name: production
+      url: https://melatickets.com
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .node-version
+      # The script needs Node's standard library and nothing installed.
+      - run: node scripts/release.mjs "$TARGET"
+        env:
+          TARGET: ${{ inputs.target }}
+          GH_TOKEN: ${{ github.token }}
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}

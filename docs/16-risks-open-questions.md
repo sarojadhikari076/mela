@@ -92,7 +92,7 @@ decision in doc 14 if it changes the design.
 | `js-yaml` 4.2.0 inside `@hey-api/openapi-ts` has three high CPU advisories (GHSA-52cp-r559-cp3m, GHSA-5p4m-2wfm-xmqj, GHSA-2883-xcg3-v3hh), and `glob` 13 with `minimatch` 10, through Lighthouse CI, Sentry's Node SDK and testcontainers, two moderate ones (GHSA-3g3m-2fjr-6pw4, GHSA-g3hv-75wg-m249) | Low | Low | No fixed version exists upstream yet. The generator only reads the OpenAPI file this repository writes, and the glob users match fixed patterns, never one from a request. Listed in `auditConfig`, so `pnpm check` fails on any other advisory. Remove each when its parent moves to a fixed version |
 | `@hey-api/openapi-ts` is still 0.x, so upgrades can break generated code | Medium | Low | Pinned exactly, and the generated output sits behind `packages/api-client`, so a change stays in one package |
 | Per-customer promo limits count email addresses, so one person with two addresses gets two uses | High | Low | Accepted. Doc 03 asks for a customer limit, not identity checks, and total uses cap the loss |
-| The seed holds a weak shared test password, and the repository goes public | Low | Low | The seed refuses to run except in development against a local database. A gitleaks scan of the whole history found no secrets, and CI scans the full history on every push |
+| The repository is public (decision 1139), so a secret or a person's data committed by mistake is published | Low | High | Nobody has a password (ADR 0015), and the seed refuses to run except against a local database. Gitleaks runs in the commit hook and over the whole history in CI on every push; `private/` is git-ignored (decision 737) |
 | Anyone can check whether an email has an account | Low | Low | Sign-up now answers the same either way (decision 761). Someone who already has an account and signs up again sees the code screen but gets no code; the screen links to sign-in |
 | Removed and replaced images count towards an event's 200 for up to 30 days | Low | Low | The sweep removes unfinished uploads after a day and unused images after 30 (decision 283). Set a one-day expiry rule on the R2 uploads bucket at the release gate as a second guard |
 | Duplicating an event moves ticket dates by an exact number of milliseconds, so a date across a clock change lands an hour out | Low | Low | Accepted. It is an hour, on a date organisers review after copying. Fix by moving wall-clock time in the event's timezone if anyone notices |
@@ -176,7 +176,6 @@ decision in doc 14 if it changes the design.
 | What must the email footer say about the company? UK business email needs the company's name, number and registered office once the company exists | Solicitor | Release gate |
 | Which reply-to address should buyer emails carry? Organisations have no support email, so replies go to Mela's sending address | Saroj | Release gate |
 | How long is the platform log kept, and may support notes hold personal data? Both outlive the organisation they describe | Solicitor | Release gate |
-| Which docs stay out of the public repo, such as pricing and partner details? | Saroj | Before the repo goes public |
 | Should suspending an organisation or taking down an event email its owner, and say who to contact? Today they only see it in the dashboard. The code is written and waits on a support address | Owner | Before real organisers |
 | Attendee emails let a buyer send a fixed email with their chosen name to any address, up to their ticket count. Rate limits on checkouts and a 100-character name are the only limits, so watch for abuse on free events | Owner | Before release |
 | What door staff may see of a health-related answer, such as a wheelchair space, at the gate. They see none today | Solicitor | Before M3 |
@@ -211,6 +210,9 @@ decision in doc 14 if it changes the design.
   ConnectIPS, and starts with currency-correct totals. Whether Mela may hold the money is the open
   question above.
 - **The licence** is AGPL-3.0, in `LICENSE` at the repository root (decision 021).
+- **What stays out of the public repository**: everything in the git-ignored `private/` (decision
+  737), and the design partner's name. The history was rewritten before it went public, and
+  published as a fresh repository, so neither is in any commit (decision 1139).
 - **A rate limit could be slipped entirely** by varying the session cookie, because the tracker
   read it without verifying it. It now verifies the cookie's own HMAC (decision 364), and
   `rate-limit-tracker.test.ts` holds both halves: an invented cookie buys nothing, and two real

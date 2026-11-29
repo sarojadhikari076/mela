@@ -1,0 +1,13 @@
+# Only the workflows' actions. npm versions move by hand, as a set tested together in the catalog
+# (doc 05, rule 9), so an upgrade is one reviewed change rather than a stream of single bumps.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directories: ['/', '/.github/actions/*']
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ['*']
+    commit-message:
+      prefix: ci

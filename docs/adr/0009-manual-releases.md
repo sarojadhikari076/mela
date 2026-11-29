@@ -1,6 +1,6 @@
 # 0009. Releases are manual and gated until Mela earns money
 
-**Status:** Accepted · Log: 614, 800
+**Status:** Superseded by [0016](0016-public-repository-and-ci.md) · Log: 614, 800
 
 ## Context
 

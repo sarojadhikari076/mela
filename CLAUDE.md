@@ -1,8 +1,9 @@
 # Mela
 
 Self-serve ticketing for festivals and independent events, and booking software for Nepal's party
-palaces, on one platform. Built with an AI pair; the owner (Saroj) reviews the code, tests every
-feature and makes the decisions. Act on this file without asking the owner to explain the project.
+palaces, on one platform. This file is for coding agents working in the repository. The owner,
+Saroj, sets the direction, reviews every change, tests every feature and makes the decisions. Act
+on this file and the docs without asking for the project to be explained.
 
 Project overview, decisions and rules: @docs/00-start-here.md
 
@@ -42,13 +43,17 @@ Live project state: @docs/STATUS.md
 - Work only on `main`: no pull requests. Parallel work uses worktrees on local branches, rebased
   onto `main` and fast-forwarded in once they pass the gate (decision 462).
 - Build one vertical slice, make it pass, commit it locally, then start the next.
-- **A push to `main` runs no CI and deploys nothing** until Mela earns money (ADR 0009). Push as
-  normal. Production changes only through `pnpm release`, for a finished flow that has passed
-  `pnpm gate` and been tested by the owner (`docs/runbooks/release.md`). Never turn CI or
-  automatic deploys back on without the owner saying so.
+- **The repository is public** (ADR 0016). **A push to `main` runs CI and deploys nothing.**
+  Production changes only through the Release workflow (or `pnpm release` from the owner's Mac),
+  for a finished flow that CI has passed and the owner has tested (`docs/runbooks/release.md`).
+  Never turn on deploys from a push.
 - While working, run only what the change touches: its package's tests, typecheck and lint, one
   integration file, one browser spec. Run `pnpm gate` once a whole slice is done, before asking the
-  owner to test it. It is the only safety net while CI is off, and `pnpm release` needs its stamp.
+  owner to test it: CI runs the same steps after the push, and a red `main` is fixed first.
+- **Nothing private goes in a commit**: not `private/`, not a real person's or customer's data,
+  not a secret. Gitleaks runs in the commit hook and over the whole history in CI.
+- **Commits carry no AI attribution**: no `Co-Authored-By` trailer for an agent and no
+  "Generated with" line, in commits, pull requests or docs. Conventional Commits, as doc 11 says.
 - Follow the tested versions in doc 05: no overrides, forced installs or pre-release versions.
   Check a library's current API with Context7 before using it.
 - Write tests first for anything touching money, inventory, auth or tenancy.
@@ -87,7 +92,7 @@ Run these from the repository root. Node 24 and pnpm 11, as `package.json` pins.
 |---|---|
 | `pnpm install` | Installs everything. A peer conflict fails the install on purpose |
 | `pnpm dev` | Starts services, applies migrations, seeds, and runs every app in watch mode |
-| `pnpm gate` | `check`, `coverage`, `build` and `test:e2e` in one go, then stamps the commit for `pnpm release`. Skips a step that passed on the same inputs, so after a failure just run it again (`--fresh` runs all), and names browser tests that passed only on their retry. Refuses a dirty tree or a `pnpm dev` running from the same checkout; a worktree gates beside the owner's |
+| `pnpm gate` | `check`, `coverage`, `test:one-connection`, `build` and `test:e2e` in one go, as CI does, then stamps the commit for `pnpm release`. Skips a step that passed on the same inputs, so after a failure just run it again (`--fresh` runs all), and names browser tests that passed only on their retry. Refuses a dirty tree or a `pnpm dev` running from the same checkout; a worktree gates beside the owner's |
 | `pnpm check` | Formatting, migration SQL, lint, types, module boundaries, unit tests, the warning ratchet, dead code and duplication. **Stop `pnpm dev` first:** it rebuilds `apps/api` under it |
 | `pnpm test` | Unit tests, and the storefront's component tests in Chromium. First run: `pnpm --filter @mela/web exec playwright install chromium` |
 | `pnpm coverage` | The unit and integration suites (real Postgres, PgBouncer and Redis, in Docker), failing if money, inventory, auth or tenancy lose coverage. Use it rather than `pnpm test:integration` |
@@ -101,7 +106,7 @@ Run these from the repository root. Node 24 and pnpm 11, as `package.json` pins.
 | `pnpm openapi` | Regenerates `packages/api-client/openapi.json` after an endpoint changes; then `pnpm --filter @mela/api-client generate` |
 | `pnpm platform:grant <email> <ADMIN\|SUPPORT>` | Gives an existing account a platform role, and logs it |
 | `pnpm payouts:reseal` | Moves sealed bank account numbers and families' sagun ledgers onto the newest `PAYOUT_SEAL_KEYS` key, before a key or `BETTER_AUTH_SECRET` is rotated (`runbooks/leaked-secret.md`) |
-| `pnpm release <all\|backend\|frontends\|api\|worker\|web\|dashboard\|door>` | Deploys the pushed `main` commit: the API first, then the worker and the apps, then asks each site for a page. Refuses a dirty tree, an unpushed HEAD, or a commit `pnpm gate` hasn't stamped (`--skip-gate` overrides) |
+| `pnpm release <all\|backend\|frontends\|api\|worker\|web\|dashboard\|door>` | Deploys the pushed `main` commit: the API first, then the worker and the apps, then asks each site for a page. Refuses a dirty tree, an unpushed HEAD, or a commit neither CI nor `pnpm gate` has passed (`--skip-gate` overrides). The Release workflow runs the same script: `gh workflow run release.yml -f target=all` |
 | `pnpm ops <cli> <arguments>` | Runs `railway`, `vercel`, `wrangler`, `neonctl`, `stripe`, `resend` or `sentry` against the deployment with only that CLI's keys from `.env.deploy` (doc 10, doc 17) |
 | `pnpm stripe:listen` | Forwards Stripe test webhooks to the local API. Needs `pnpm dev` |
 | `pnpm load:oversell` | k6 runs 100 buyers at one ticket and checks the database. Needs `pnpm dev` |

@@ -1,25 +1,26 @@
 #!/usr/bin/env node
 /**
- * Deploys the commit on GitHub's `main` to production, by hand (decision 614):
+ * Deploys the commit on GitHub's `main` to production (ADR 0016):
  *
  *   pnpm release all            the API, then the worker and the three apps together
  *   pnpm release backend        API and worker
  *   pnpm release frontends      storefront, dashboard and door app
  *   pnpm release api door       any of api, worker, web, dashboard, door
- *   pnpm release all --skip-gate     the same, on a commit `pnpm gate` has not passed
+ *   pnpm release all --skip-gate     the same, on a commit neither the gate nor CI has passed
  *   pnpm release frontends --no-build-cache   the apps built without Vercel's cached modules
  *
- * A push deploys nothing and runs no CI until Mela earns money, so this is the only way code
- * reaches production. It deploys the pushed commit from GitHub, never the files on this machine,
- * so uncommitted work and `.env.deploy` cannot ship, and it refuses unless HEAD is that commit and
+ * A push deploys nothing. The Release workflow runs this in GitHub Actions, with the tokens as
+ * environment secrets; run from a Mac it is the break-glass path, with the tokens from
+ * `.env.deploy`. Either way it deploys the pushed commit from GitHub, never the files on disk, so
+ * uncommitted work and `.env.deploy` cannot ship, and it refuses unless HEAD is that commit and
  * the tree is clean. The API goes first and has to succeed before anything else starts, because
  * its pre-deploy step runs the migrations, and a frontend newer than the API took the dashboard
  * down on 12 November 2026 (doc 20). Everything else then goes at once: the worker and the apps
- * each need the API's schema, and none needs another. Tokens come from `scripts/ops.sh`, which
- * hands over only the two this needs. It refuses a commit `pnpm gate` has not stamped (decision
- * 800), and once everything is out it asks each released site for a page, so a deploy that boots
- * but serves errors is caught here rather than by a buyer. Tested by `release.test.mjs`; doc 10
- * and `runbooks/release.md` say when to run it.
+ * each need the API's schema, and none needs another. On a Mac the tokens come from
+ * `scripts/ops.sh`, which hands over only the two this needs. It refuses a commit that neither
+ * `pnpm gate` stamped (decision 800) nor CI passed, and once everything is out it asks each
+ * released site for a page, so a deploy that boots but serves errors is caught here rather than
+ * by a buyer. Tested by `release.test.mjs`; doc 10 and `runbooks/release.md` say when to run it.
  */
 import { execFileSync } from 'node:child_process';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -49,6 +50,9 @@ const GROUPS = {
   backend: ['api', 'worker'],
   frontends: ['web', 'dashboard', 'door'],
 };
+
+/** CI's one status that sums up every job (`.github/workflows/ci.yml`). */
+const CI_CHECK = 'CI passed';
 
 const POLL_MS = 10_000;
 const TIMEOUT_MS = 30 * 60_000;
@@ -142,9 +146,84 @@ export function whyNotReleasable({ branch, dirty, head, remoteHead }) {
   return undefined;
 }
 
+/**
+ * CI's verdict on a commit from GitHub's check runs for it: `passed` once any run of the summary
+ * check succeeded (so a re-run that passed counts), `running` while one is unfinished, `failed`
+ * when every run failed, and `missing` when CI never ran on it.
+ */
+export function ciVerdict(checkRuns) {
+  const runs = checkRuns.filter((run) => run.name === CI_CHECK);
+
+  if (runs.some((run) => run.status === 'completed' && run.conclusion === 'success')) {
+    return 'passed';
+  }
+
+  if (runs.some((run) => run.status !== 'completed')) {
+    return 'running';
+  }
+
+  return runs.length > 0 ? 'failed' : 'missing';
+}
+
+/** Why a commit has not been proven releasable, or undefined when the gate or CI has passed it. */
+export function whyNotProven({ sha, stamped, ci }) {
+  if (stamped || ci === 'passed') {
+    return undefined;
+  }
+
+  const short = sha.slice(0, 8);
+
+  if (ci === 'running') {
+    return `CI is still running on ${short}. Wait for it to pass`;
+  }
+
+  if (ci === 'failed') {
+    return `CI failed on ${short}. Fix it, or run pnpm gate here`;
+  }
+
+  return `Neither pnpm gate nor CI has passed on ${short}. Push it and let CI run, or run pnpm gate`;
+}
+
+/** The two deploy tokens when the environment has both, as in the Release workflow. */
+export function deployTokensFrom(env) {
+  const { RAILWAY_TOKEN, VERCEL_TOKEN } = env;
+
+  return RAILWAY_TOKEN && VERCEL_TOKEN ? { RAILWAY_TOKEN, VERCEL_TOKEN } : undefined;
+}
+
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
 
+/** GitHub's check runs for the summary check on `sha`, through `gh`, or none when it can't ask. */
+function readCheckRuns(sha) {
+  const { org, repo } = VERCEL.repository;
+
+  try {
+    const output = execFileSync(
+      'gh',
+      [
+        'api',
+        `repos/${org}/${repo}/commits/${sha}/check-runs?check_name=${encodeURIComponent(CI_CHECK)}&per_page=100`,
+      ],
+      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
+    );
+
+    return JSON.parse(output).check_runs ?? [];
+  } catch (error) {
+    console.warn(
+      `Couldn't read CI's checks from GitHub: ${String(error.message ?? error).split('\n')[0]}`,
+    );
+
+    return [];
+  }
+}
+
 function readTokens() {
+  const fromEnvironment = deployTokensFrom(process.env);
+
+  if (fromEnvironment) {
+    return fromEnvironment;
+  }
+
   const output = execFileSync(
     'bash',
     ['-c', 'source scripts/ops.sh; ops_tokens .env.deploy RAILWAY_TOKEN VERCEL_TOKEN'],
@@ -305,14 +384,19 @@ async function main() {
     throw new Error(reason);
   }
 
-  if (!isStamped(git('rev-parse', '--path-format=absolute', '--git-common-dir'), head)) {
+  const stamped = isStamped(git('rev-parse', '--path-format=absolute', '--git-common-dir'), head);
+  const unproven = whyNotProven({
+    sha: head,
+    stamped,
+    ci: stamped ? undefined : ciVerdict(readCheckRuns(head)),
+  });
+
+  if (unproven) {
     if (!skipGate) {
-      throw new Error(
-        `pnpm gate has not passed on ${head.slice(0, 8)}. Run it, or add ${SKIP_GATE} to release anyway`,
-      );
+      throw new Error(`${unproven}, or add ${SKIP_GATE} to release anyway`);
     }
 
-    console.warn(`Releasing ${head.slice(0, 8)} without the gate, as asked.`);
+    console.warn(`${unproven}. Releasing anyway, as asked.`);
   }
 
   const { RAILWAY_TOKEN, VERCEL_TOKEN } = readTokens();

@@ -19,8 +19,8 @@ A single-developer, production-intent SaaS: multi-tenant, real money, two countr
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Stack**     | TypeScript · NestJS 11 · Next.js 16 · Expo with HeroUI Native · PostgreSQL 18 + Prisma 7 · Redis + BullMQ · Stripe Connect, Khalti, eSewa · Better Auth |
 | **Shape**     | 3 Next.js apps, 2 Expo apps and 1 API (HTTP and worker) in a pnpm + Turborepo monorepo · 37 API modules · 108 tables · 401 API operations               |
-| **Tested by** | 403 unit and component spec files · 149 integration suites against real Postgres, PgBouncer and Redis · 74 browser specs                                |
-| **Decisions** | [15 ADRs](docs/adr) for the load-bearing ones, and [every decision](docs/14-decision-log.md) with the option rejected and why                           |
+| **Tested by** | 409 unit and component spec files · 151 integration suites against real Postgres, PgBouncer and Redis · 75 browser specs                                |
+| **Decisions** | [16 ADRs](docs/adr) for the load-bearing ones, and [every decision](docs/14-decision-log.md) with the option rejected and why                           |
 | **Licence**   | [AGPL-3.0](LICENSE)                                                                                                                                     |
 
 <!-- facts:end -->
@@ -178,7 +178,7 @@ Sign in as `admin@mela.com` with the code emailed to it, which lands in Mailpit 
 
 ## Quality gates
 
-`pnpm gate` runs the first four in one go and stamps the commit, and `pnpm release` refuses a commit without the stamp; CI stays off until the product earns money ([ADR 0009](docs/adr/0009-manual-releases.md)). Most also run in the commit hook on the files you touched. `pnpm load:oversell` needs a running stack and is run by hand.
+`pnpm gate` runs the first four in one go and stamps the commit, CI runs the same steps on every push and pull request, and a release needs one of the two to have passed ([ADR 0016](docs/adr/0016-public-repository-and-ci.md)). Most also run in the commit hook on the files you touched. `pnpm load:oversell` needs a running stack and is run by hand.
 
 | Command                         | What it holds                                                                                                                                             |
 | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |

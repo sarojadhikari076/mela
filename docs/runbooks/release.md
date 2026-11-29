@@ -1,25 +1,18 @@
 # Releasing to production
 
-**You are here if:** a finished, owner-tested change is pushed to `main` and should go live. Until
-Mela earns money and has real customers, a push deploys nothing and runs no CI (decision 614), so
-this is the only way code reaches `melatickets.com`.
+**You are here if:** a finished, tested change is pushed to `main` and should go live. A push runs
+CI and deploys nothing (ADR 0016), so a release is always a decision.
 
 ## Before you release
 
-1. **`pnpm gate` passes on this commit** (decision 800). It runs `pnpm check`, `pnpm coverage`,
-   `pnpm build` and `pnpm test:e2e`, refuses a dirty tree or a `pnpm dev` running from the same
-   checkout (one from another checkout is left running, decision 915), and stamps the commit;
-   `pnpm release` refuses a commit without the stamp unless given `--skip-gate`. The stamp lives
-   in the shared git directory, so a gate run in a worktree of the commit counts.
-   **It doesn't repeat itself** (decision 1102): a step that passed on the same inputs is skipped,
-   so after a failure run `pnpm gate` again once it is fixed, and a docs-only commit gates in
-   seconds. `pnpm gate --fresh` runs every step. A browser test that passed only on its retry is
-   flaky, not failed: the gate names it at the end and in `mela-gate/flaky.log`, for fixing.
-   For a change you want checked on a clean machine as well, `gh workflow run ci.yml --ref main`
-   runs CI by hand, at about 55 of the month's 2,000 private-repository minutes. To keep
-   `pnpm dev` up, run the gate in a worktree of the commit instead, with `.env` and `.env.e2e`
-   copied in, `pnpm install --frozen-lockfile`, and `next typegen` for each app first (doc 11,
-   "Traps").
+1. **CI has passed this commit**, or `pnpm gate` has (ADR 0016, decision 800). `CI passed` is the
+   summary check on the commit in GitHub; `pnpm release` and the Release workflow ask GitHub for
+   it, and accept a local gate stamp in its place. `pnpm gate` runs `pnpm check`, `pnpm coverage`,
+   `pnpm test:one-connection`, `pnpm build` and `pnpm test:e2e`, refuses a dirty tree or a
+   `pnpm dev` running from the same checkout, and stamps the commit in the shared git directory, so
+   a gate run in a worktree counts. It skips a step that passed on the same inputs (decision 1102),
+   and names a browser test that passed only on its retry as flaky. `--skip-gate` releases an
+   unproven commit, for an emergency only.
 2. **It is pushed, and the tree is clean.** `pnpm release` deploys the commit GitHub has, built by
    Railway and Vercel from GitHub, not the files on this machine. It refuses a dirty tree, another
    branch, or a HEAD that GitHub lacks.
@@ -34,6 +27,15 @@ this is the only way code reaches `melatickets.com`.
    looking for that one name.
 
 ## Release
+
+From GitHub: **Actions → Release → Run workflow**, pick the target, and approve it if the
+`production` environment asks. From a terminal:
+
+```bash
+gh workflow run release.yml -f target=all
+```
+
+The break-glass path, from a Mac with `.env.deploy`, does the same:
 
 ```bash
 pnpm release all
@@ -82,15 +84,17 @@ again with `--no-build-cache` (decision 1075); the build after it uses the cache
 - **An app:** `pnpm ops vercel ls --cwd apps/web`, then
   `pnpm ops vercel rollback <previous deployment url> --cwd apps/web`.
 
-## Turning automatic deploys back on
+## The production environment
 
-When there is money for CI and customers to protect, decision 614 is reversed in three places:
+The Release workflow runs in GitHub's `production` environment, which holds `RAILWAY_TOKEN` and
+`VERCEL_TOKEN` (doc 17 says where each comes from) and can require a reviewer before a job starts.
+To set or rotate a token:
 
-1. `.github/workflows/ci.yml`: put `on: push: branches: [main]` back, with the `paths-ignore` for
-   `docs/**` and `**/*.md` it had.
-2. The three `vercel.json`: remove `"git": { "deploymentEnabled": false }`, and restore
-   `"ignoreCommand": "npx turbo-ignore"` (decision 611).
-3. Railway: give `api` and `worker` a deployment trigger again, branch `main` on the GitHub
-   repository `sarojadhikari076/mela`, ideally with Wait for CI on, through the service's settings
-   or the API's `deploymentTriggerCreate`. On 13 November 2026 each had one with Wait for CI off,
-   which is why the frontends could run ahead of the API.
+```bash
+gh secret set RAILWAY_TOKEN --env production
+gh secret set VERCEL_TOKEN --env production
+```
+
+Deploys on push stay off in three places, so a frontend can't go out ahead of its API: each
+`vercel.json` has `"git": { "deploymentEnabled": false }`, Railway's `api` and `worker` have no
+deployment trigger, and `ci.yml` deploys nothing.

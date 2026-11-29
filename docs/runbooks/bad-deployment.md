@@ -17,7 +17,7 @@ the current database. That is what makes rolling back safe, and it is why the ru
    `pnpm ops vercel rollback <previous deployment url> --cwd apps/web` (and `apps/dashboard`,
    `apps/door`). Instant, because the build already exists.
 
-A push deploys nothing until decision 614 is reversed, so the next push cannot undo a rollback. The
+A push deploys nothing (ADR 0016), so the next push cannot undo a rollback. The
 fix goes out with `pnpm release` (`runbooks/release.md`).
 3. Check `/health/ready` and the `version` it reports. It should be the commit you rolled back to.
 4. Buy a test ticket. That exercises the database, Redis, the queue, Stripe and email in one go.

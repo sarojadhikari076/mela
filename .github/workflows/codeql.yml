@@ -3,6 +3,10 @@ name: CodeQL
 on:
   push:
     branches: [main]
+  pull_request:
+  schedule:
+    # Weekly, so a new query catches old code that no push has touched.
+    - cron: '17 4 * * 1'
 
 permissions:
   contents: read
@@ -10,12 +14,13 @@ permissions:
 
 jobs:
   analyze:
-    # Code scanning is free for public repositories only. It starts working when the repo goes public.
-    if: ${{ !github.event.repository.private }}
+    name: Analyze TypeScript
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: github/codeql-action/init@33d7b85da1a04171e211befe2c739303b9a4c066 # v4
         with:
           languages: javascript-typescript
+          queries: security-and-quality
       - uses: github/codeql-action/analyze@33d7b85da1a04171e211befe2c739303b9a4c066 # v4

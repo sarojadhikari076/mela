@@ -66,7 +66,7 @@ git-ignored and exists only on the owner's machine.
 | Check-in | An installable web scanner that works offline (ADR 0006) |
 | Hosting | Railway (API, worker, Redis), Neon (PostgreSQL), Vercel (the three apps), Cloudflare (DNS, R2) |
 | Delivery | Built with an AI pair, reviewed and tested by the owner. Phases with exit tests, no dates |
-| Source control | One `main` branch. A push deploys nothing; `pnpm gate` then `pnpm release` (ADR 0009) |
+| Source control | One `main` branch. CI runs on every push and pull request; a release needs its pass and is dispatched by hand (ADR 0016) |
 | Repository | Private; the owner's private material is git-ignored in `private/` (decision 737) |
 | Mobile | Two Expo apps on HeroUI Native, Mela for buyers and families and Mela Business for staff, sharing the web's contracts; Mela Business first (ADR 0011, doc 23, planned) |
 | Buyers | Accounts on the web and in the app, reaching orders through the contacts they prove; guest checkout stays (ADR 0012, planned) |

@@ -273,7 +273,7 @@ It writes a platform log entry naming the operator. There is no other way in, by
 - [ ] The oversell test passes against the deployed stack: `BUYERS=100 CAPACITY=1 pnpm load:oversell`
       pointed at the deployed API. Exactly one sale, or stop
 - [ ] Image upload on R2 behaves (step 4)
-- [ ] A push to `main` deploys on its own. Off on purpose since 13 November 2026 (decision 614): `pnpm release` deploys instead
+- [ ] A push to `main` deploys on its own. Off on purpose since 13 November 2026 (decision 614, kept by ADR 0016): a release is a separate step
 - [ ] A stranger can buy a ticket on the live URL and gets the email
 
 ## 12. Before the first real sale

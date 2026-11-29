@@ -40,35 +40,34 @@ Two buckets, with `STORAGE_*` settings pointing at them. `STORAGE_UPLOADS_BUCKET
 |---|---|---|
 | Local | Docker Compose: Postgres, PgBouncer, Redis, Mailpit, SeaweedFS, Stripe CLI | Seed data |
 | Local tests | The same containers, a `mela_e2e` database behind its own PgBouncer on port 6545, Redis database 1 and `mela-e2e-*` buckets | Created and dropped per run |
-| Staging | **(Planned, not built.)** Mirrors production, Stripe test mode. Only production accepts a live Stripe key. Today there is one deployed environment, production on Railway and Vercel, deployed from `main` once CI is green | Synthetic data |
+| Staging | **(Planned, not built.)** Mirrors production, Stripe test mode. Only production accepts a live Stripe key. Today there is one deployed environment, production on Railway and Vercel, released from `main` once CI has passed it | Synthetic data |
 | Production | Live | Real data |
 
 Production data never leaves production. A single command, `pnpm dev`, must start everything locally. Local settings live in one `.env` file at the repository root, created from `.env.example`; the browser suite's overrides live in `.env.e2e` beside it, which holds no secrets and is committed. `infra/seaweedfs/s3.json` is mounted read-only and read at boot, so a change to it needs `docker compose -f infra/compose.yaml restart storage`.
 
 ## CI/CD
 
-**Until Mela earns money and has real customers, a push to `main` runs no CI and deploys nothing
-(decision 614).** Pushing is free, so commits go to GitHub as often as is useful. Code reaches
-production only through `pnpm release`, by hand, after the local gate (`runbooks/release.md`).
+**CI runs on every push to `main` and every pull request, and a push deploys nothing (ADR 0016,
+which replaced ADR 0009's CI-off rule when the repository went public).** `ci.yml` runs the same
+steps as `pnpm gate` as parallel jobs (check; integration and coverage; the one-connection suite;
+builds and the API image; the browser suite in three shards; performance budgets; Gitleaks over
+the history), and `CI passed` sums them up. CodeQL runs on pushes, pull requests and weekly.
+Nothing in CI needs a secret: every job runs against local containers and provider fakes.
 
-There is one branch, `main`, and no pull requests or preview environments. Checks run locally on
-every commit, and the four-command gate (`pnpm check`, `pnpm coverage`, `pnpm test:e2e`,
-`pnpm build`) is what CI used to run and is now the only gate a release passes. While the
-repository is private, GitHub gives 2,000 Actions minutes a month and a CI run costs about 55; they
-ran out on 12 November 2026, which is what decision 614 answers. `ci.yml` still exists and runs by
-hand (`gh workflow run ci.yml --ref main`). CodeQL needs a public repository on the free plan, so it
-starts working when the repository goes public.
+There is one branch, `main`. Pull requests are welcome from outside and run the same CI. Code
+reaches production only through the **Release** workflow, dispatched by hand for a finished,
+tested flow, or `pnpm release` from a Mac as the break-glass path; both run `scripts/release.mjs`,
+which refuses a commit that neither CI nor `pnpm gate` has passed (`runbooks/release.md`).
 
 ```mermaid
 flowchart LR
-  s[Build one slice] --> h[Local hook: lint, types, boundaries, affected tests]
-  h --> c[Commit on main, push whenever]
-  c --> q{Feature flow complete?}
+  s[Build one slice] --> h[Commit hook: lint, types, boundaries, affected tests]
+  h --> c[Commit on main and push]
+  c --> ci[CI: the gate's steps in parallel, then CI passed]
+  ci --> q{Feature flow complete and tested?}
   q -->|no| s
-  q -->|yes| g[Local gate: check, coverage, test:e2e, build]
-  g --> v[Owner tests and inspects]
-  v --> r[pnpm release]
-  r --> pd[Railway builds the API from the pushed commit, migrations first]
+  q -->|yes| r[Release workflow, production environment]
+  r --> pd[Railway builds the API from the commit, migrations first]
   pd --> wk[Railway builds the worker]
   pd --> vc[Vercel builds the three frontends from the same commit]
 ```
@@ -79,7 +78,7 @@ environment, smoke tests against it and a hand promotion of the same image are *
 exists, so production is the first place a release runs.
 
 - Every commit is one working vertical slice on `main`.
-- With no PR gate, local hooks and a review before pushing do that job. See doc 11.
+- Local hooks catch most problems before a push, and CI catches the rest before a release. See doc 11.
 - Use feature flags only to hide a pushed feature until it's ready to release.
 - Build each image once. Promoting one image through a staging environment is planned; today each deploy builds its own.
 - Migrations run before the new version rolls out, and must be backward compatible.

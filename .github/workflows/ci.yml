@@ -1,107 +1,65 @@
 name: CI
 
+# The same steps as `pnpm gate` (check, coverage, the one-connection suite, build, the browser
+# suite), split into jobs that run side by side. `CI passed` is the one status that matters: the
+# release workflow deploys only a commit it has passed (ADR 0016).
 on:
-  # Never on push until Mela earns money and has real customers (decision 614). The repository is
-  # private, so each run spends about 55 of GitHub's 2,000 free minutes a month, and they ran out on
-  # 12 November 2026. The local gate (`pnpm check`, `pnpm coverage`, `pnpm test:e2e`, `pnpm build`)
-  # is what a release passes instead. Run this by hand when a change deserves a clean machine:
-  # `gh workflow run ci.yml --ref main`.
+  push:
+    branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  # A pull request only needs its newest commit tested. Every commit on main keeps its run, so each
+  # one ends with a verdict the release workflow can read.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # turbo.json runs 20 tasks at once, which suits a workstation. A runner for a public repository
+  # has 4 cores and 16 GB, and past that it kills tasks without reporting an error (decision 381).
+  TURBO_CONCURRENCY: 4
 
 jobs:
-  checks:
-    name: Lint, types, boundaries, tests, build
+  check:
+    name: Format, lint, types, boundaries, unit tests, dead code
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    env:
-      # `turbo.json` runs 20 tasks at once, which suits the machine this is developed on and is
-      # more than a runner holds: a private repository gets 2 cores and 7 GB, and this job is the
-      # one that builds all three Next.js apps and runs eight Vitest projects that fork workers of
-      # their own. Out of memory, the runner kills tasks with "Force killed Turborepo tasks" and
-      # "Killed", and reports no error. Turborepo's own guidance is turbo.json for the default and
-      # an environment variable for a per-environment override, so the repository keeps its 20 and
-      # the runner gets what it can hold. Decision 381.
-      TURBO_CONCURRENCY: 2
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        with:
-          node-version-file: .node-version
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      # `lint` and `typecheck` run `next typegen`, which loads each app's next.config.ts, and the
-      # storefront's refuses a production build without its settings (decision 389). The same file
-      # a fresh clone develops against, as the budget job below already does.
-      - run: cp .env.example .env
-      - run: pnpm format:check
-      - name: Fail if a migration needs a newer PostgreSQL than we deploy on
-        run: pnpm check:migrations
-      - name: Fail if a package imports in the wrong direction
-        run: pnpm boundaries
-      - name: Chromium for the storefront's component tests, which `test` runs
+      - uses: ./.github/actions/setup
+      - name: Chromium for the storefront's component tests
         run: pnpm --filter @mela/web exec playwright install --with-deps chromium
-      - run: pnpm turbo run lint typecheck boundaries test build
-      # After `lint`, because type-aware rules read the packages' built types and each app's
-      # generated route types. `pnpm check` and the commit hook run it too; this catches a push
-      # made with `--no-verify`.
-      - name: Fail if any file's lint warnings changed from its recorded count
-        run: pnpm lint:ratchet --check
-      - name: Integration tests, with the coverage floors for money, inventory, auth and tenancy
+      - run: pnpm check
+
+  integration:
+    name: Integration suites and coverage floors
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/setup
+      - name: Real Postgres, PgBouncer and Redis, with floors for money, inventory, auth and tenancy
         run: pnpm coverage
+      - name: The same suites on a one-connection pool, so a second connection inside a transaction fails
+        run: pnpm test:one-connection
       - name: Fail if the API changed without regenerating its contract
         run: |
           pnpm openapi
           git diff --exit-code packages/api-client/openapi.json
 
-  image:
-    name: API image
+  build:
+    name: Production builds and the API image
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/setup
+      - run: pnpm build
       - run: docker build -f infra/docker/api.Dockerfile -t mela-api .
-
-  security:
-    name: Secrets and dependencies
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          fetch-depth: 0
-      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        with:
-          node-version-file: .node-version
-      - run: pnpm audit --prod --audit-level high
-
-  quality:
-    name: Dead code and duplicates
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        with:
-          node-version-file: .node-version
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - name: Fail on an unused file, export or dependency
-        run: pnpm knip
-      - name: Fail if copy-and-paste has grown
-        run: pnpm duplicates
 
   browser:
     name: Browser tests (shard ${{ matrix.shard }}/3)
@@ -113,28 +71,14 @@ jobs:
         shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        with:
-          node-version-file: .node-version
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup
       - run: pnpm --filter @mela/dashboard exec playwright install --with-deps chromium
-      # `.env.e2e` holds the run's own database, Redis, buckets and ports, and is layered *over*
-      # `.env` rather than replacing it — so the secrets and `NODE_ENV` still come from `.env`,
-      # which a fresh checkout does not have. Without it the seed refuses with "The seed only runs
-      # in development, not undefined", which is the seed's local-only guard working correctly.
-      # `scripts/e2e.sh` brings the containers up itself, so there is no `services:up` here.
-      - run: cp .env.example .env
-      - name: Run the suite against production builds, on its own database
-        run: pnpm test:e2e
+      # Production builds on their own ports and a database the script creates and drops.
+      - run: pnpm test:e2e
         env:
           E2E_SHARD: ${{ matrix.shard }}/3
-      # `test-results`, not `playwright-report`: both configs use `reporter: 'list'`, so the HTML
-      # report is never written, and uploading it would leave a failing browser test with no trace
-      # to read it from. `trace: 'retain-on-failure'`
-      # puts a `trace.zip` and an `error-context.md` per failed test under `test-results`, and a
-      # green run leaves that empty, hence `if-no-files-found: ignore`.
+      # Both configs use the list reporter, so a failure's trace and error context land under
+      # test-results, and a green run leaves it empty.
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: ${{ !cancelled() }}
         with:
@@ -151,22 +95,12 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        with:
-          node-version-file: .node-version
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      # The same settings a fresh clone develops against. No secret is needed: the storefront is
-      # read-only here, and nothing reaches Stripe.
-      - run: cp .env.example .env
-      - name: Bring up the database, pooler, cache and storage
-        run: pnpm services:up
+      - uses: ./.github/actions/setup
+      - run: pnpm services:up
       - run: pnpm db:deploy
       - run: pnpm db:seed
-      - name: Build the API and the storefront
-        run: pnpm turbo run build --filter=@mela/api --filter=@mela/web
-      - name: Start the API, then measure the storefront against doc 11's budgets
+      - run: pnpm turbo run build --filter=@mela/api --filter=@mela/web
+      - name: Start the API and the storefront
         run: |
           node --env-file=.env apps/api/dist/main-http.js &
           for _ in $(seq 1 60); do
@@ -177,20 +111,19 @@ jobs:
           pnpm --filter @mela/web exec next start --port 3000 &
           for _ in $(seq 1 60); do curl -sf -o /dev/null http://localhost:3000/ && break; sleep 1; done
           curl -sf -o /dev/null http://localhost:3000/
-      - name: Doc 11's byte budgets, measured the same way every time
+      - name: Doc 11's byte budgets
         run: |
-          # The shared baseline: Next.js, React and React Aria, which `/terms` measures because
-          # it is prose and one import. No change to a page moves it (doc 11).
+          # The shared baseline is Next.js, React and React Aria, measured on /terms because it is
+          # prose and one import. Each page is then measured against it, so a heavy dependency on a
+          # buyer-facing page shows up instead of hiding in a total.
           node scripts/measure-page-js.mjs http://localhost:3000/terms --max 260
-          # Each page's own weight, against the same reference. This is where a heavy dependency
-          # added to a buyer-facing page shows up, which a total would hide.
           node scripts/measure-page-js.mjs http://localhost:3000/e/riverside-festival-2027 \
             --shared-with http://localhost:3000/terms --max 24
           node scripts/measure-page-js.mjs http://localhost:3000/ \
             --shared-with http://localhost:3000/terms --max 10
           node scripts/measure-page-js.mjs http://localhost:3000/find-tickets \
             --shared-with http://localhost:3000/terms --max 116
-      - name: Doc 11's timing budgets
+      - name: Doc 11's timing budgets, on a simulated mid-range phone
         run: pnpm exec lhci autorun --config=lighthouserc.cjs
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: ${{ !cancelled() }}
@@ -198,3 +131,31 @@ jobs:
           name: lighthouse
           path: .lighthouseci
           retention-days: 7
+
+  secrets:
+    name: Secrets in the history
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  passed:
+    name: CI passed
+    if: ${{ always() }}
+    needs: [check, integration, build, browser, budget, secrets]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Fail unless every job succeeded
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Results: $RESULTS"
+          for result in $RESULTS; do
+            [[ "$result" == success ]] || exit 1
+          done
