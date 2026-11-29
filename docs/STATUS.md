@@ -25,12 +25,14 @@ every slice commit, and kept under 80 lines so it can be read at the start of an
 - **Launch scope** (18 Nov): palace software in Nepal, and UK and diaspora ticketing through
   Stripe. Khalti, eSewa and rupee payouts read "Coming soon" until the Nepal company, merchant
   agreements and a lawyer's view exist (decision 427).
-- **Paused:** payment plans and reserved seating (1094). The AI helpers are Phase K's last step.
+- **Paused:** payment plans and reserved seating (1094); the AI helpers come last in Phase K.
 - **Production runs the demo seed** (`DEMO_MODE`) until the first palace visits in December.
 
 ## Next step
 
-CI is green on the public repository from `535d7af0` (29 Nov). Before the next release, the owner:
+CI is green on the public repository at `d365d4a3` (29 Nov, two green runs in a row). Doc 20 holds
+the two things CI saw once and left open: a hall-hold race's unexpected losing answer, and a
+confirmation closing after a publish. Before the next release, the owner:
 
 1. Grants Railway's and Vercel's GitHub apps access to the new `mela` repository, if they are
    limited to chosen repositories; the old one is the private `mela-archive` (1139).
@@ -40,7 +42,7 @@ CI is green on the public repository from `535d7af0` (29 Nov). Before the next r
    by an emailed code. Then `gh workflow run release.yml -f target=all` releases it.
 
 Then: release builds of both apps for the palace visits (doc 23); K1.4 and K1.7 to their exit
-tests (doc 12); and the event page back under its JavaScript budget (doc 20).
+tests (doc 12); the event page back under its JavaScript budget (doc 20).
 
 ## The deployment
 
@@ -50,9 +52,8 @@ tests (doc 12); and the event page back under its JavaScript budget (doc 20).
   apps, each proxying `/v1` to the API; R2 holds uploads; Cloudflare holds DNS for
   `melatickets.com` (388). `api.melatickets.com` serves the phones (1076). `pnpm ops` runs each
   provider's CLI with only its own keys (613).
-- The live database holds the demo seed (reseeded 20 Nov from a Neon branch kept as
-  `before-demo-seed-2026-11-20`). Its staff are `@melatickets.com` and sign in by code once ADR
-  0015 is released. No SMS goes out live until the Sparrow account exists (doc 20).
+- The live database holds the demo seed (reseeded 20 Nov; Neon branch `before-demo-seed-2026-11-20`),
+  with `@melatickets.com` staff. No SMS goes out live until the Sparrow account exists (doc 20).
 
 ## Local data and test data
 
@@ -69,10 +70,9 @@ tests (doc 12); and the event page back under its JavaScript budget (doc 20).
 
 ## Recent work (newest first; `git log` has the rest)
 
-- **Public repository** (29 Nov, 1138-1144): the history cleaned of private material and
-  published as a fresh repository, CI back on every push, a Release workflow behind CI's pass,
-  and a README for a first-time reader. CI's first nine runs found Zod on every storefront page,
-  pages over budget, and specs that only passed on a fast Mac; each fixed and recorded.
+- **Public repository** (29 Nov, 1138-1144): history cleaned and published fresh, CI on every
+  push, a Release workflow behind CI's pass, a new README. CI's first runs found Zod on every
+  storefront page, pages over budget and specs that passed only on a fast Mac; each fixed.
 - **ADR 0015** (25-29 Nov, 1128-1137): takers apart from providers, no passwords, invitations
   that travel. The suites found the policy guard blind to two-step (1134), Send invitations
   overcounting (1133), names on the storefront never saving (1136), and a route's kept state
