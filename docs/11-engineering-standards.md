@@ -151,6 +151,12 @@ in doc 20's "Tests and tooling".
   at rest (`toBeInViewport({ ratio: 1 })`) and the control enabled before pressing, as
   `pressInDrawer` in `issues.spec.ts` and `pressInSheet` in `door.spec.ts` do; other dashboard
   specs that press inside a sheet still don't.
+- **The storefront's component tests share one browser thread.** Vitest runs each file in a
+  same-origin frame of one Chromium page, so every file at once queues on one renderer thread, and
+  a test's time grows with the files beside it. `apps/web/vitest.config.ts` caps it at two
+  (decision 1147). A component test that times out only under `pnpm check` is starved, not racing:
+  rerun `@mela/web` alone, then beside `pnpm turbo run lint typecheck test --force
+  --filter='!@mela/web'`, before touching the spec.
 - **A React Aria `Select` makes text checks pass early.** It keeps every option's words in a
   hidden native `<select>`, so `toContainText('<an option>')` is true before anything is chosen;
   wait for something the save itself produces.

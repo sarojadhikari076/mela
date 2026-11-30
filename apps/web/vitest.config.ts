@@ -55,6 +55,15 @@ export default defineConfig({
   test: {
     include: ['src/**/*.spec.{ts,tsx}'],
     setupFiles: ['./test/setup.ts'],
+    /**
+     * Two files at a time, not one per core (decision 1147). Each file runs in a same-origin frame
+     * of one page, so every file shares Chromium's one renderer thread: more files at once add no
+     * speed, only waiting. Measured on the Mac: two, three and seven files all finish in 9-10
+     * seconds idle, but the slowest test goes from 0.4 to 1.4 seconds. Beside `pnpm check`'s
+     * other tasks the gap decides the run: at seven, four tests ran past the 15-second limit at
+     * 17-24 seconds; at two, none took over 4.
+     */
+    maxWorkers: 2,
     browser: {
       enabled: true,
       provider: playwright(),

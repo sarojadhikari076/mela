@@ -34,7 +34,8 @@ every slice commit, and kept under 80 lines so it can be read at the start of an
 is stopped until the allowance resets on 1 Dec, 00:00 UTC, or the plan is upgraded. The release of
 `2e52f212` on 30 Nov failed at its migration for that reason; nothing new went out. Ready: the
 `production` environment's tokens, GitHub app access, staff and `security@` mail routes, and CI
-green on `main` (`76a6bcbb` failed once on two flaky tests, doc 20). Next:
+green on `main` (the storefront's starved component tests are fixed, 1147; one API flake, doc 20).
+Next:
 
 1. Once the database answers (`curl https://api.melatickets.com/health/ready`), run
    `gh workflow run release.yml -f target=all` and approve it. It is the first release to deploy
