@@ -44,11 +44,12 @@ auditConfig:
     - GHSA-52cp-r559-cp3m
     - GHSA-5p4m-2wfm-xmqj
     - GHSA-2883-xcg3-v3hh
-    # glob 10 and 13, and minimatch 9 and 10, in build and test tools only: Jest 30, testcontainers'
-    # archiver, test-exclude, Expo's fingerprint, react-email, Sentry's bundler plugins and the lint
-    # plugins. Each matches patterns this repository wrote, never one a request supplies, and none
-    # is in the API image. Their newest releases still need the old majors for Jest, archiver and
-    # Expo, so remove these once those move to glob 14.0.2+ and minimatch 11.0.1+.
+    # glob 10, and minimatch 9 and 10, in build and test tools only. testcontainers' archiver and
+    # Jest's coverage plugin (test-exclude 7) hold glob 10, which has no fixed release (13.0.7 and
+    # 14.0.2 are); glob 13 itself, Expo's fingerprint and the lint plugins hold minimatch 10. Each
+    # matches patterns this repository wrote, never one a request supplies, and none is in the API
+    # image. Remove these once archiver-utils and test-exclude leave glob 10, and glob 13 and Expo
+    # move to minimatch 11.0.1+.
     - GHSA-3g3m-2fjr-6pw4
     - GHSA-g3hv-75wg-m249
     # effect <=3.22.0, ReDoS in Schema.TemplateLiteral, pinned at 3.20.0 by @prisma/config 7.10.1
