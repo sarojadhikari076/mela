@@ -30,6 +30,8 @@ public repository, and they have 4 cores and 16 GB, double a private repository'
 - **A push still deploys nothing.** Vercel's Git deployments and Railway's triggers stay off, so a
   frontend can never go out ahead of its API (doc 20, 12 November 2026). Deploying stays a
   decision, made for a finished, tested flow.
+- **The API image is built once.** CI publishes the image it tested for each commit on `main`, and
+  a release deploys that image by its digest; only the frontends build at release (decision 1145).
 
 ## Consequences
 

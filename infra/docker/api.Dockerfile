@@ -3,7 +3,9 @@
 #   Worker          node dist/main-worker.js
 #   Migrations      prisma migrate deploy, from /repo/packages/db
 #
-# Build from the repository root:
+# CI builds it once for each commit on main and publishes it as ghcr.io/sarojadhikari076/mela-api,
+# tagged with the commit; a release deploys that image by its digest (decision 1145). Locally,
+# from the repository root:
 #   docker build -f infra/docker/api.Dockerfile -t mela-api .
 
 FROM node:24.22.2-alpine AS base
@@ -56,6 +58,14 @@ FROM base AS runtime
 ENV NODE_ENV=production
 WORKDIR /repo
 COPY --from=slim --chown=node:node /slim/ ./
+
+# The commit, which `/health/ready` and Sentry report. CI passes it; a local build says `dev`.
+ARG RELEASE=dev
+ENV RELEASE=$RELEASE
+LABEL org.opencontainers.image.source="https://github.com/sarojadhikari076/mela" \
+  org.opencontainers.image.revision=$RELEASE \
+  org.opencontainers.image.description="Mela's API: the HTTP process, the worker and the migrations" \
+  org.opencontainers.image.licenses="AGPL-3.0-only"
 WORKDIR /repo/apps/api
 USER node
 EXPOSE 4000

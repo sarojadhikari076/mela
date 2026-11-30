@@ -55,11 +55,32 @@ jobs:
     name: Production builds and the API image
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    permissions:
+      contents: read
+      # To publish the API image. A pull request's token can't, whatever this asks for.
+      packages: write
+    env:
+      IMAGE: ghcr.io/${{ github.repository_owner }}/mela-api:${{ github.sha }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: ./.github/actions/setup
       - run: pnpm build
-      - run: docker build -f infra/docker/api.Dockerfile -t mela-api .
+      - name: The API image, which knows the commit it was built from
+        run: docker build -f infra/docker/api.Dockerfile --build-arg RELEASE="$GITHUB_SHA" -t "$IMAGE" .
+      # Built once, here: a release deploys this image by its digest, and only for a commit CI
+      # passed, so what runs on Railway is what these jobs tested (decision 1145). The first image
+      # for a commit is kept, so a re-run can't change what a release may already have deployed.
+      - name: Publish the image for a release to deploy
+        if: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          if docker manifest inspect "$IMAGE" > /dev/null 2>&1; then
+            echo "$IMAGE is already published; keeping it"
+          else
+            docker push "$IMAGE"
+          fi
 
   browser:
     name: Browser tests (shard ${{ matrix.shard }}/3)

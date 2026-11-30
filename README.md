@@ -210,7 +210,8 @@ comments cite its numbers, so the reason for a line is one lookup away.
 ## How it's tested
 
 CI runs on every push and pull request: the same steps as `pnpm gate`, split into parallel jobs,
-with one summary check, `CI passed`, that a release requires.
+with one summary check, `CI passed`, that a release requires. CI also builds the API image once
+per commit, and a release deploys that image by its digest, so production runs what was tested.
 
 | Layer                      | What it holds                                                                                                                                                                       |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

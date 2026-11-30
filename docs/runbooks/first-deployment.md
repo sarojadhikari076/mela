@@ -102,7 +102,8 @@ and check the API image can run `sharp` (it has never been rebuilt with it).
 
 ## 5. The API and the worker
 
-Two Railway services from the same image, built from `infra/docker/api.Dockerfile`:
+Two Railway services from the same image, `ghcr.io/sarojadhikari076/mela-api`, which CI builds
+from `infra/docker/api.Dockerfile` for every commit on `main` (decision 1145):
 
 | Service | Start command |
 |---|---|
@@ -141,18 +142,17 @@ Settings that matter and are easy to miss:
 - `RATE_LIMITS` and `TWO_FACTOR_REQUIRED` — leave both unset. They default to on. Never set either
   to `off` anywhere that is not a laptop.
 - `RESEND_API_KEY` — production refuses to boot without it.
-- `RELEASE` — the commit SHA, and **`${{RAILWAY_GIT_COMMIT_SHA}}` resolved to nothing** on a
-  deployment triggered through the API: no `RAILWAY_GIT_*` variable existed on the service at
-  all, and `/health/ready` duly reported `"version": ""`. Set it to the SHA explicitly, or check
-  the reference again after the first deployment that a push triggers.
+- `RELEASE` — **leave it unset.** The image carries the commit it was built from, and a service
+  variable would hide it. (Before decision 1145, `${{RAILWAY_GIT_COMMIT_SHA}}` resolved to nothing
+  on a deployment triggered through the API, and a fixed SHA went stale.)
 - Health check path `/health/ready` on the api service. It answers 503 when the database or Redis is
   down, and reports the worker's heartbeat without taking the API out of rotation, because the API
   can still sell tickets while the worker restarts.
 
-On both services, under Settings → Source, connect `main` to production with auto-deploy on, and
-turn on "Wait for CI" so a push that fails CI does not deploy. Wait for CI needs Railway's updated
-GitHub permissions accepted. **Check this link again whenever an API change seems not to land**:
-it dropped once with no error and no skipped deployment, and nothing deployed for two days (doc 20).
+On both services the source is the Docker image, with no repository and no trigger: a push
+deploys nothing (ADR 0016). `pnpm release` sets each service's image to the released commit's
+digest and deploys it, so the first release fills the source in. The image is public, so it needs
+no registry credentials, which Railway offers only on its Pro plan.
 
 The full list of settings is in doc 10, and `apps/api/src/core/config/env.ts` is the authority: a
 missing one fails the boot with every problem named, rather than failing later on first use.

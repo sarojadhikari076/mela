@@ -9,11 +9,13 @@ import { isDevHere, isStamped, stampPath, whyNoGate } from './gate.mjs';
 import {
   ciVerdict,
   deployTokensFrom,
+  imageReference,
   planRelease,
   readArguments,
   RELEASE_ORDER,
   releaseStages,
   smokeChecksFor,
+  whyNoImage,
   whyNotProven,
   whyNotReleasable,
 } from './release.mjs';
@@ -145,6 +147,31 @@ test('a commit is proven by the local gate or by CI, and refused with the reason
   assert.match(
     whyNotProven({ sha: 'abc12345ff', stamped: false, ci: 'missing' }),
     /Neither pnpm gate nor CI/,
+  );
+});
+
+const DIGEST = `sha256:${'0123456789abcdef'.repeat(4)}`;
+
+test('the API and worker deploy the image CI built for the commit, by its digest', () => {
+  assert.equal(whyNoImage({ sha: 'abc12345ff', status: 200, digest: DIGEST }), undefined);
+  assert.equal(imageReference(DIGEST), `ghcr.io/sarojadhikari076/mela-api@${DIGEST}`);
+});
+
+test('a commit without its published image is refused before anything deploys', () => {
+  assert.match(
+    whyNoImage({ sha: 'abc12345ff', status: 404, digest: null }),
+    /CI hasn't published the API image for abc12345/,
+  );
+  assert.match(
+    whyNoImage({ sha: 'abc12345ff', status: 401, digest: null }),
+    /must be public/,
+    'GHCR answers a private or missing image the same way to a reader who has not signed in',
+  );
+  assert.match(whyNoImage({ sha: 'abc12345ff', status: 503, digest: null }), /answered 503/);
+  assert.match(
+    whyNoImage({ sha: 'abc12345ff', status: 200, digest: 'latest' }),
+    /no digest/,
+    'a tag is never deployed in place of a digest',
   );
 });
 

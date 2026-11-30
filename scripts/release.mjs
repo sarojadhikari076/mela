@@ -11,13 +11,16 @@
  *
  * A push deploys nothing. The Release workflow runs this in GitHub Actions, with the tokens as
  * environment secrets; run from a Mac it is the break-glass path, with the tokens from
- * `.env.deploy`. Either way it deploys the pushed commit from GitHub, never the files on disk, so
- * uncommitted work and `.env.deploy` cannot ship, and it refuses unless HEAD is that commit and
- * the tree is clean. The API goes first and has to succeed before anything else starts, because
- * its pre-deploy step runs the migrations, and a frontend newer than the API took the dashboard
- * down on 12 November 2026 (doc 20). Everything else then goes at once: the worker and the apps
- * each need the API's schema, and none needs another. On a Mac the tokens come from
- * `scripts/ops.sh`, which hands over only the two this needs. It refuses a commit that neither
+ * `.env.deploy`. Either way it deploys the pushed commit, never the files on disk, so uncommitted
+ * work and `.env.deploy` cannot ship, and it refuses unless HEAD is that commit and the tree is
+ * clean. The API and the worker run the image CI built and tested for that commit, pulled from
+ * GHCR by its digest, so nothing is built at release (decision 1145); Vercel builds the apps from
+ * the commit, because Next.js bakes each environment's public settings in at build time. The API
+ * goes first and has to succeed before anything else starts, because its pre-deploy step runs the
+ * migrations, and a frontend newer than the API took the dashboard down on 12 November 2026
+ * (doc 20). Everything else then goes at once: the worker and the apps each need the API's
+ * schema, and none needs another. On a Mac the tokens come from `scripts/ops.sh`, which hands
+ * over only the two this needs. It refuses a commit that neither
  * `pnpm gate` stamped (decision 800) nor CI passed, and once everything is out it asks each
  * released site for a page, so a deploy that boots but serves errors is caught here rather than
  * by a buyer. Tested by `release.test.mjs`; doc 10 and `runbooks/release.md` say when to run it.
@@ -34,6 +37,24 @@ const RAILWAY = {
   endpoint: 'https://backboard.railway.com/graphql/v2',
   services: ['api', 'worker'],
 };
+
+/**
+ * The API image, one for the HTTP process, the worker and the migrations, which CI's build job
+ * publishes for every commit on main, tagged with the commit (`.github/workflows/ci.yml`). It is
+ * public, so Railway pulls it, and this script reads it, without credentials.
+ */
+const IMAGE = {
+  registry: 'ghcr.io',
+  repository: 'sarojadhikari076/mela-api',
+  /** A single image's manifest, or the index buildx may push, in Docker's types or OCI's. */
+  accept: [
+    'application/vnd.oci.image.index.v1+json',
+    'application/vnd.oci.image.manifest.v1+json',
+    'application/vnd.docker.distribution.manifest.list.v2+json',
+    'application/vnd.docker.distribution.manifest.v2+json',
+  ],
+};
+const DIGEST = /^sha256:[0-9a-f]{64}$/;
 
 const VERCEL = {
   endpoint: 'https://api.vercel.com',
@@ -184,6 +205,35 @@ export function whyNotProven({ sha, stamped, ci }) {
   return `Neither pnpm gate nor CI has passed on ${short}. Push it and let CI run, or run pnpm gate`;
 }
 
+/**
+ * The image Railway deploys: by digest, not by tag, so what runs is byte for byte what CI tested,
+ * and Railway never pulls again something the tag was later pointed at.
+ */
+export function imageReference(digest) {
+  return `${IMAGE.registry}/${IMAGE.repository}@${digest}`;
+}
+
+/** Why GHCR's answer for a commit's tag gives no image to deploy, or undefined when it does. */
+export function whyNoImage({ sha, status, digest }) {
+  const short = sha.slice(0, 8);
+
+  if (status === 404) {
+    return `CI hasn't published the API image for ${short}. Wait for CI's build job, or run CI on main again`;
+  }
+
+  if (status === 401 || status === 403) {
+    return `GHCR showed no ${IMAGE.repository}:${short} to a reader without credentials. The image must be public, since Railway pulls it without any (runbooks/release.md)`;
+  }
+
+  if (status !== 200) {
+    return `GHCR answered ${String(status)} for ${IMAGE.repository}:${short}`;
+  }
+
+  return DIGEST.test(digest ?? '')
+    ? undefined
+    : `GHCR answered ${IMAGE.repository}:${short} with no digest`;
+}
+
 /** The two deploy tokens when the environment has both, as in the Release workflow. */
 export function deployTokensFrom(env) {
   const { RAILWAY_TOKEN, VERCEL_TOKEN } = env;
@@ -243,6 +293,30 @@ function readTokens() {
   }
 
   return tokens;
+}
+
+/**
+ * The image CI published for `sha`, by digest. Asks GHCR as a reader without credentials, as
+ * Railway will, so an image Railway couldn't pull is refused here, before anything deploys.
+ */
+async function readImage(sha) {
+  const { registry, repository, accept } = IMAGE;
+  const scope = `repository:${repository}:pull`;
+  const { token } = await fetch(
+    `https://${registry}/token?scope=${encodeURIComponent(scope)}`,
+  ).then((response) => (response.ok ? response.json() : {}));
+  const response = await fetch(`https://${registry}/v2/${repository}/manifests/${sha}`, {
+    method: 'HEAD',
+    headers: { Accept: accept.join(', '), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+  });
+  const digest = response.headers.get('docker-content-digest');
+  const reason = whyNoImage({ sha, status: response.status, digest });
+
+  if (reason) {
+    throw new Error(reason);
+  }
+
+  return imageReference(digest);
 }
 
 async function railway(token, query, variables) {
@@ -316,17 +390,27 @@ async function railwayTargets(token) {
   };
 }
 
-async function releaseService(token, { environmentId, serviceIds }, target, sha) {
+/**
+ * Points the service at the image, then deploys it. Each service keeps its own start command, and
+ * the API its pre-deploy migrations, in its Railway settings, so one image serves both.
+ */
+async function releaseService(token, { environmentId, serviceIds }, target, image) {
   const serviceId = serviceIds.get(target);
 
   if (!serviceId) {
     throw new Error(`Railway has no service called ${target}`);
   }
 
+  await railway(
+    token,
+    'mutation ($serviceId: String!, $environmentId: String!, $input: ServiceInstanceUpdateInput!) { serviceInstanceUpdate(serviceId: $serviceId, environmentId: $environmentId, input: $input) }',
+    { serviceId, environmentId, input: { source: { image } } },
+  );
+
   const { serviceInstanceDeployV2: id } = await railway(
     token,
-    'mutation ($serviceId: String!, $environmentId: String!, $commitSha: String!) { serviceInstanceDeployV2(serviceId: $serviceId, environmentId: $environmentId, commitSha: $commitSha) }',
-    { serviceId, environmentId, commitSha: sha },
+    'mutation ($serviceId: String!, $environmentId: String!) { serviceInstanceDeployV2(serviceId: $serviceId, environmentId: $environmentId) }',
+    { serviceId, environmentId },
   );
   const state = await waitFor(
     `${target} (Railway ${id})`,
@@ -400,15 +484,20 @@ async function main() {
   }
 
   const { RAILWAY_TOKEN, VERCEL_TOKEN } = readTokens();
+  const onRailway = targets.some((name) => RAILWAY.services.includes(name));
+  // `--skip-gate` can't stand in for this: a commit CI never built has no image to deploy.
+  const image = onRailway ? await readImage(head) : undefined;
 
   console.log(`Releasing ${head.slice(0, 8)} to production: ${targets.join(', ')}`);
 
-  const railwayProject = targets.some((name) => RAILWAY.services.includes(name))
-    ? await railwayTargets(RAILWAY_TOKEN)
-    : undefined;
+  if (image) {
+    console.log(`api and worker run ${image}`);
+  }
+
+  const railwayProject = onRailway ? await railwayTargets(RAILWAY_TOKEN) : undefined;
   const release = (target) =>
     RAILWAY.services.includes(target)
-      ? releaseService(RAILWAY_TOKEN, railwayProject, target, head)
+      ? releaseService(RAILWAY_TOKEN, railwayProject, target, image)
       : releaseApp(VERCEL_TOKEN, target, head, noBuildCache);
 
   for (const stage of releaseStages(targets)) {

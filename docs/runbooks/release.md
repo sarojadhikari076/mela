@@ -13,12 +13,19 @@ CI and deploys nothing (ADR 0016), so a release is always a decision.
    a gate run in a worktree counts. It skips a step that passed on the same inputs (decision 1102),
    and names a browser test that passed only on its retry as flaky. `--skip-gate` releases an
    unproven commit, for an emergency only.
-2. **It is pushed, and the tree is clean.** `pnpm release` deploys the commit GitHub has, built by
-   Railway and Vercel from GitHub, not the files on this machine. It refuses a dirty tree, another
-   branch, or a HEAD that GitHub lacks.
-3. **A migration in it is backward compatible**, so the old code runs against the new schema while
+2. **It is pushed, and the tree is clean.** `pnpm release` deploys the commit GitHub has, not the
+   files on this machine. It refuses a dirty tree, another branch, or a HEAD that GitHub lacks.
+3. **CI has published its API image.** CI's build job pushes `ghcr.io/sarojadhikari076/mela-api`,
+   tagged with the commit, and the API and the worker run that image by its digest, so Railway
+   builds nothing (decision 1145); Vercel builds the three apps from the commit. A release of
+   `api` or `worker` reads the digest first and refuses, before anything deploys, when CI never
+   published one. `--skip-gate` can't help there: run CI on `main` again (**Actions → CI → Run
+   workflow**). The image must stay **public**, since Railway's plan pulls without credentials; a
+   release that says GHCR "showed no" image to a reader without credentials means it was made
+   private, under the package's settings on GitHub.
+4. **A migration in it is backward compatible**, so the old code runs against the new schema while
    the release rolls out (decision 600). `pnpm check:migrations` is part of `pnpm check`.
-4. **The old deployment gets time to stop.** Railway gives a replaced deployment
+5. **The old deployment gets time to stop.** Railway gives a replaced deployment
    `RAILWAY_DEPLOYMENT_DRAINING_SECONDS` between SIGTERM and SIGKILL, and **its default is 0**, so
    without it the graceful shutdown of decisions 460 and 461 never runs: requests in flight, a
    payment confirmation among them, are cut, and the worker's running jobs are killed and run again
@@ -67,10 +74,9 @@ again with `--no-build-cache` (decision 1075); the build after it uses the cache
 
 1. `https://melatickets.com`, `https://app.melatickets.com` and `https://door.melatickets.com`
    load, and `pnpm ops railway logs --service api` shows no errors since the deploy.
-2. `pnpm ops sentry issue list mela-ks/` shows nothing new. Don't trust the `version` on
-   `/health/ready` yet: it is `RELEASE`, a fixed value on Railway (doc 20). The commit Railway
-   deployed is in `pnpm ops railway deployment list --service api`'s details, and the release's own
-   last line names it.
+2. `pnpm ops sentry issue list mela-ks/` shows nothing new. `/health/ready`'s `version` is the
+   commit the image was built from, once the fixed `RELEASE` variable is gone from Railway (doc 20);
+   until then, the release's own output names the commit and the image's digest.
 3. For a change to checkout, buy a test ticket (Stripe is in test mode).
 
 ## Rolling back

@@ -36,7 +36,8 @@ is stopped until the allowance resets on 1 Dec, 00:00 UTC, or the plan is upgrad
 the `production` environment's tokens, GitHub app access, staff and `security@` mail routes. Next:
 
 1. Once the database answers (`curl https://api.melatickets.com/health/ready`), run
-   `gh workflow run release.yml -f target=all` and approve it.
+   `gh workflow run release.yml -f target=all` and approve it. It is the first release to deploy
+   CI's API image (1145); then delete the stale `RELEASE` variable on `api` and `worker` (doc 20).
 2. Before customers: a paid Neon plan, and Railway past its trial (doc 20).
 
 Then: release builds of both apps for the palace visits (doc 23); K1.4 and K1.7 to their exit
@@ -68,9 +69,10 @@ tests (doc 12); the event page back under its JavaScript budget (doc 20).
 
 ## Recent work (newest first; `git log` has the rest)
 
-- **Public repository** (29 Nov, 1138-1144): history cleaned and published fresh, CI on every
-  push, a Release workflow behind CI's pass, a new README. CI's first runs found Zod on every
-  storefront page, pages over budget and specs that passed only on a fast Mac; each fixed.
+- **Build once** (30 Nov, 1145): CI publishes the API image it tested to GHCR, and a release
+  deploys it by digest to `api` and `worker`, where Railway used to build it twice more.
+- **Public repository** (29 Nov, 1138-1144): a fresh, cleaned history, CI on every push, a Release
+  workflow behind CI's pass, a new README; CI found Zod on every page and slow-runner flakes.
 - **ADR 0015** (25-29 Nov, 1128-1137): takers apart from providers, no passwords, invitations
   that travel. The suites found the policy guard blind to two-step (1134), Send invitations
   overcounting (1133), names on the storefront never saving (1136), and a route's kept state

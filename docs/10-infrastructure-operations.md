@@ -64,25 +64,30 @@ flowchart LR
   s[Build one slice] --> h[Commit hook: lint, types, boundaries, affected tests]
   h --> c[Commit on main and push]
   c --> ci[CI: the gate's steps in parallel, then CI passed]
+  ci --> img[CI's build job publishes the API image, tagged with the commit]
   ci --> q{Feature flow complete and tested?}
   q -->|no| s
   q -->|yes| r[Release workflow, production environment]
-  r --> pd[Railway builds the API from the commit, migrations first]
-  pd --> wk[Railway builds the worker]
+  img -.->|by digest| pd
+  r --> pd[Railway runs that image as the API, migrations first]
+  pd --> wk[Railway runs the same image as the worker]
   pd --> vc[Vercel builds the three frontends from the same commit]
 ```
 
 `pnpm release` deploys the commit GitHub has, not this machine's files, and the worker and the
-frontends together only after the API has succeeded, which is what doc 20's frontend-ahead-of-API outage needed. A staging
-environment, smoke tests against it and a hand promotion of the same image are **planned**: none
-exists, so production is the first place a release runs.
+frontends together only after the API has succeeded, which is what doc 20's frontend-ahead-of-API outage needed. The API and
+the worker run the image CI built and tested for that commit, `ghcr.io/sarojadhikari076/mela-api`
+pulled by its digest, so nothing is built at release (decision 1145); the frontends build on
+Vercel, since Next.js bakes each environment's public settings in at build time. A staging
+environment, with smoke tests against it before the same image reaches production, is
+**planned**: none exists, so production is the first place a release runs.
 
 - Every commit is one working vertical slice on `main`.
 - Local hooks catch most problems before a push, and CI catches the rest before a release. See doc 11.
 - Use feature flags only to hide a pushed feature until it's ready to release.
-- Build each image once. Promoting one image through a staging environment is planned; today each deploy builds its own.
+- Build each image once. CI builds the API image for every commit on main and keeps the first one for a commit; a release deploys it by digest, never by tag (decision 1145).
 - Migrations run before the new version rolls out, and must be backward compatible.
-- Rollback means redeploying the previous image. Schema changes stay compatible, so this is safe.
+- Rollback means redeploying the previous image, which still exists, so nothing is rebuilt. Schema changes stay compatible, so this is safe.
 
 ## Containers
 
@@ -109,7 +114,7 @@ that local development does not.
 | `EMAIL_REPLY_TO` | API, worker | Optional. Unset means replies go to whatever `EMAIL_FROM` accepts (doc 16) |
 | `SENTRY_DSN` | API, worker, all three Next apps | Error reporting is off without it. Servers only, by decision 301. Every process passes `errorReportDataCollection()` from `@mela/contracts`, so no body, header, cookie, query string, user or local variable is sent (decision 623) |
 | `SENTRY_TRACES_SAMPLE_RATE` | the same | Defaults to 0.1 |
-| `RELEASE` | all | The commit the image or deployment was built from, so a report names a version |
+| `RELEASE` | all | The commit the image or deployment was built from, so a report names a version. The API image carries it (decision 1145), so don't set it on `api` or `worker`: a service variable would hide the image's own |
 | `TRUSTED_PROXIES` | API | Railway's edge is usually `1`. Unset, every client shares one rate limit |
 | `TICKET_SIGNING_KEYS`, `TICKET_SIGNING_KEY_ID` | API and worker | Optional. Ticket keys by id, `k2=<secret>,k1=<secret>`, and the one new tickets take; unset, the one key is `k1`, `TICKET_SIGNING_SECRET` (decision 1060, `runbooks/leaked-secret.md`) |
 | `DISCOVERY_CACHE_SECONDS` | API | Optional, 30. How long public listings and searches are kept for everyone; 0 keeps nothing (decision 1062) |
