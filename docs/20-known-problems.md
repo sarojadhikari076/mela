@@ -19,6 +19,9 @@ What the 18 November audit asks of the owner. None of these is code; each is a s
 - **One Neon restore drill**, timed, written into `runbooks/database-restore.md`.
 - **`EDGE_PROXY_SECRET` on the API and all three Vercel projects** (decision 589), or every buyer shares one rate limit; then prove it (see Unproven).
 
+- **Production's database has been down since 25 Nov, 09:11 UTC: Neon's free plan ran out of compute.** The project (`Mela`, free plan) was active 397 hours in the period that began 8 Nov, about 110 compute-hours, past the free allowance, so Neon stopped the compute and archived the `production` branch; `/health/ready` reports the database down, and the 30 Nov release failed at its migration (`P1001`). The allowance resets on 1 Dec, 00:00 UTC. The API and worker keep the database awake around the clock, so on the free plan it runs out about two-thirds of the way through every month: a paid Neon plan (or a compute that can sleep) is needed before any customer depends on it.
+- **Railway's trial ends around 9 Dec** (its dashboard on 30 Nov: "9 days or $3.80"). The API, worker and Redis stop with it unless the workspace moves to a paid plan.
+
 ## From the 23 November platform audit
 
 Sixteen area reviews, held in full in `private/docs/audit-2026-11-23/` on the owner's Mac (its

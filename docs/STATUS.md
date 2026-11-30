@@ -30,16 +30,14 @@ every slice commit, and kept under 80 lines so it can be read at the start of an
 
 ## Next step
 
-CI is green on the public repository at `d365d4a3` (29 Nov, two green runs in a row). Doc 20 holds
-the two things CI saw once and left open: a hall-hold race's unexpected losing answer, and a
-confirmation closing after a publish. Before the next release, the owner:
+**Production is down: Neon's free plan ran out of compute on 25 Nov** (doc 20), so its database
+is stopped until the allowance resets on 1 Dec, 00:00 UTC, or the plan is upgraded. The release of
+`2e52f212` on 30 Nov failed at its migration for that reason; nothing new went out. Ready: CI green,
+the `production` environment's tokens, GitHub app access, staff and `security@` mail routes. Next:
 
-1. Grants Railway's and Vercel's GitHub apps access to the new `mela` repository, if they are
-   limited to chosen repositories; the old one is the private `mela-archive` (1139).
-2. Adds `RAILWAY_TOKEN` and `VERCEL_TOKEN` to the `production` environment
-   (`gh secret set <name> --env production`, `runbooks/release.md`).
-3. Routes mail for the `@melatickets.com` staff addresses (doc 16): after ADR 0015 they sign in
-   by an emailed code. Then `gh workflow run release.yml -f target=all` releases it.
+1. Once the database answers (`curl https://api.melatickets.com/health/ready`), run
+   `gh workflow run release.yml -f target=all` and approve it.
+2. Before customers: a paid Neon plan, and Railway past its trial (doc 20).
 
 Then: release builds of both apps for the palace visits (doc 23); K1.4 and K1.7 to their exit
 tests (doc 12); the event page back under its JavaScript budget (doc 20).
