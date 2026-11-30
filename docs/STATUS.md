@@ -32,8 +32,9 @@ every slice commit, and kept under 80 lines so it can be read at the start of an
 
 **Production is down: Neon's free plan ran out of compute on 25 Nov** (doc 20), so its database
 is stopped until the allowance resets on 1 Dec, 00:00 UTC, or the plan is upgraded. The release of
-`2e52f212` on 30 Nov failed at its migration for that reason; nothing new went out. Ready: CI green,
-the `production` environment's tokens, GitHub app access, staff and `security@` mail routes. Next:
+`2e52f212` on 30 Nov failed at its migration for that reason; nothing new went out. Ready: the
+`production` environment's tokens, GitHub app access, staff and `security@` mail routes, and CI
+green on `c62b712a` (`76a6bcbb` failed once on two flaky tests, doc 20). Next:
 
 1. Once the database answers (`curl https://api.melatickets.com/health/ready`), run
    `gh workflow run release.yml -f target=all` and approve it. It is the first release to deploy
@@ -47,10 +48,9 @@ tests (doc 12); the event page back under its JavaScript budget (doc 20).
 
 - **Released** 24 Nov: `api` and `worker` at `deb51bdb`, the apps at `f5c97376`. ADR 0015 and
   everything after it are not yet released.
-- Railway runs `api`, `worker` and `redis`; Neon runs PostgreSQL 18.6; Vercel runs the three web
-  apps, each proxying `/v1` to the API; R2 holds uploads; Cloudflare holds DNS for
-  `melatickets.com` (388). `api.melatickets.com` serves the phones (1076). `pnpm ops` runs each
-  provider's CLI with only its own keys (613).
+- Railway runs `api`, `worker` and `redis`; Neon runs PostgreSQL 18.6; Vercel runs the web apps,
+  each proxying `/v1` to the API; R2 holds uploads; Cloudflare holds DNS (388). `api.` serves the
+  phones (1076). `pnpm ops` runs each provider's CLI with only its own keys (613).
 - The live database holds the demo seed (reseeded 20 Nov; Neon branch `before-demo-seed-2026-11-20`),
   with `@melatickets.com` staff. No SMS goes out live until the Sparrow account exists (doc 20).
 
