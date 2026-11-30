@@ -34,7 +34,7 @@ every slice commit, and kept under 80 lines so it can be read at the start of an
 is stopped until the allowance resets on 1 Dec, 00:00 UTC, or the plan is upgraded. The release of
 `2e52f212` on 30 Nov failed at its migration for that reason; nothing new went out. Ready: the
 `production` environment's tokens, GitHub app access, staff and `security@` mail routes, and CI
-green on `c62b712a` (`76a6bcbb` failed once on two flaky tests, doc 20). Next:
+green on `main` (`76a6bcbb` failed once on two flaky tests, doc 20). Next:
 
 1. Once the database answers (`curl https://api.melatickets.com/health/ready`), run
    `gh workflow run release.yml -f target=all` and approve it. It is the first release to deploy
@@ -71,7 +71,7 @@ tests (doc 12); the event page back under its JavaScript budget (doc 20).
 
 - **Build once** (30 Nov, 1145): CI publishes the API image it tested to GHCR, and a release
   deploys it by digest to `api` and `worker`, where Railway used to build it twice more. NestJS
-  11.2.12 fixed `multer`'s advisory; six others have no fixed parent yet (1146, doc 20).
+  11.2.12 and `glob` 13.0.7 fixed what had a fix; six advisories wait on their parents (1146).
 - **Public repository** (29 Nov, 1138-1144): a fresh, cleaned history, CI on every push, a Release
   workflow behind CI's pass, a new README; CI found Zod on every page and slow-runner flakes.
 - **ADR 0015** (25-29 Nov, 1128-1137): takers apart from providers, no passwords, invitations
