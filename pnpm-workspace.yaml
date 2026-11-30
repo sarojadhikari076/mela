@@ -39,16 +39,16 @@ allowBuilds:
 # Each exception here is a known risk with a removal trigger. See docs/16-risks-open-questions.md.
 auditConfig:
   ignoreGhsas:
-    # multer DoS, only reachable through multipart routes, and the API has none. NestJS 11 pins
-    # the vulnerable version. Remove when Nest ships multer 2.5+, or before adding an upload route.
-    - GHSA-q7qp-rjg7-q26m
     # js-yaml 4.2.0, quadratic CPU on hostile YAML, inside @hey-api/openapi-ts (already its newest),
     # which only ever reads the OpenAPI file this repository writes. Remove when hey-api ships 4.3.2+.
     - GHSA-52cp-r559-cp3m
     - GHSA-5p4m-2wfm-xmqj
     - GHSA-2883-xcg3-v3hh
-    # glob 13 and minimatch 10, through Lighthouse CI, Sentry's Node SDK and testcontainers, which
-    # match fixed patterns, never one a request supplies. Remove when they move to glob 14.0.2+.
+    # glob 10 and 13, and minimatch 9 and 10, in build and test tools only: Jest 30, testcontainers'
+    # archiver, test-exclude, Expo's fingerprint, react-email, Sentry's bundler plugins and the lint
+    # plugins. Each matches patterns this repository wrote, never one a request supplies, and none
+    # is in the API image. Their newest releases still need the old majors for Jest, archiver and
+    # Expo, so remove these once those move to glob 14.0.2+ and minimatch 11.0.1+.
     - GHSA-3g3m-2fjr-6pw4
     - GHSA-g3hv-75wg-m249
     # effect <=3.22.0, ReDoS in Schema.TemplateLiteral, pinned at 3.20.0 by @prisma/config 7.10.1
@@ -112,12 +112,12 @@ catalog:
 
   # API
   '@nestjs/bullmq': 11.0.5
-  '@nestjs/common': 11.2.8
+  '@nestjs/common': 11.2.12
   '@nestjs/config': 4.0.4
-  '@nestjs/core': 11.2.8
-  '@nestjs/platform-express': 11.2.8
+  '@nestjs/core': 11.2.12
+  '@nestjs/platform-express': 11.2.12
   '@nestjs/swagger': 11.4.8
-  '@nestjs/testing': 11.2.8
+  '@nestjs/testing': 11.2.12
   '@nestjs/throttler': 6.7.1
   nestjs-cls: 7.0.2
   nestjs-pino: 5.3.1

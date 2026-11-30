@@ -70,10 +70,9 @@ tests (doc 12); the event page back under its JavaScript budget (doc 20).
 ## Recent work (newest first; `git log` has the rest)
 
 - **Build once** (30 Nov, 1145): CI publishes the API image it tested to GHCR, and a release
-  deploys it by digest to `api` and `worker`, where Railway used to build it twice more.
+  deploys it by digest to `api` and `worker`, where Railway used to build it twice more. NestJS
+  11.2.12 fixed `multer`'s advisory; six others have no fixed parent yet (1146, doc 20).
 - **Public repository** (29 Nov, 1138-1144): a fresh, cleaned history, CI on every push, a Release
   workflow behind CI's pass, a new README; CI found Zod on every page and slow-runner flakes.
 - **ADR 0015** (25-29 Nov, 1128-1137): takers apart from providers, no passwords, invitations
-  that travel. The suites found the policy guard blind to two-step (1134), Send invitations
-  overcounting (1133), names on the storefront never saving (1136), and a route's kept state
-  re-sending a spent code (1137); each fixed with a test.
+  that travel. The suites found four bugs (1133, 1134, 1136, 1137), each fixed with a test.
